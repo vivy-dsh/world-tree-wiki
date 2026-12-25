@@ -1,0 +1,152 @@
+import { DatabaseSync } from 'node:sqlite'
+import { readFileSync } from 'node:fs'
+import { parsePage } from '../vendor/wiki/parse.mjs'
+import { tokenizeQuery } from '../vendor/understand/search-tokenizer.ts'
+import { relatedHits } from '../vendor/knj/related-check.ts'
+import { clip } from '../vendor/weknora/render.ts'
+
+export function fail(status, message) {
+  throw Object.assign(new Error(message), { status })
+}
+
+function parse(id, body) {
+  try {
+    return parsePage(id + '.md', body)
+  } catch {
+    fail(400, 'Markdown 或 YAML 格式有误')
+  }
+}
+
+export function openLibrary(file) {
+  const db = new DatabaseSync(file)
+  db.exec(
+    'CREATE TABLE IF NOT EXISTS revisions(id TEXT, version INTEGER, body TEXT, saved TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(id,version))',
+  )
+  const latest = db.prepare(
+    'SELECT id,version,body FROM revisions WHERE id=? ORDER BY version DESC LIMIT 1',
+  )
+  const insert = db.prepare('INSERT INTO revisions(id,version,body) VALUES(?,?,?)')
+  const all = db.prepare(
+    'SELECT id,version,body FROM revisions WHERE (id,version) IN (SELECT id,max(version) FROM revisions GROUP BY id) ORDER BY rowid DESC',
+  )
+  const history = db.prepare('SELECT version,saved FROM revisions WHERE id=? ORDER BY version DESC')
+  const revision = db.prepare('SELECT * FROM revisions WHERE id=? AND version=?')
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    if (!db.prepare('SELECT 1 FROM revisions LIMIT 1').get()) {
+      for (const id of ['audit', 'ledger', 'payments', 'ADR17', 'orders'])
+        insert.run(id, 1, readFileSync(new URL('../examples/' + id + '.md', import.meta.url), 'utf8'))
+    }
+    db.exec('COMMIT')
+  } catch (e) {
+    db.exec('ROLLBACK')
+    throw e
+  }
+
+  function save({ id, body, version }, preview = false) {
+    if (
+      typeof id !== 'string' ||
+      !/^[-\p{L}\p{N}_. ]{1,100}$/u.test(id) ||
+      !id.trim() ||
+      typeof body !== 'string' ||
+      !body.trim() ||
+      Buffer.byteLength(body) > 262144 ||
+      !Number.isSafeInteger(version) ||
+      version < 0
+    )
+      fail(400, '需要有效的文档名、正文和版本，正文上限 256 KiB')
+    const parsed = parse(id, body)
+    if (preview) {
+      const { rows, byId } = snapshot()
+      const current = byId.get(id)
+      const similar = relatedHits(
+        { listPagesReadonly: () => rows, readPage: (key) => byId.get(key) },
+        new Set(),
+        { id, title: parsed.title, category: 'wiki', body },
+      )
+      return {
+        title: parsed.title,
+        conflict: (current?.version ?? 0) !== version,
+        operation: current ? 'update' : 'create',
+        similar,
+        links: parsed.links.map((l) => l.target),
+      }
+    }
+    db.exec('BEGIN IMMEDIATE')
+    try {
+      if ((latest.get(id)?.version ?? 0) !== version)
+        fail(409, '同名文档已存在或版本已更新，请保留草稿并重新核对。')
+      insert.run(id, version + 1, body)
+      db.exec('COMMIT')
+      return { id, version: version + 1 }
+    } catch (e) {
+      db.exec('ROLLBACK')
+      throw e
+    }
+  }
+  function snapshot() {
+    const rows = all.all().map((row) => ({ ...parse(row.id, row.body), ...row, category: 'wiki' }))
+    const byId = new Map(rows.map((p) => [p.id, p]))
+    for (const p of rows) {
+      p.edges = []
+      p.missing = []
+      for (const l of p.links) {
+        const key = l.target.split('#')[0].replace(/\.md$/i, '')
+        if (!key) continue
+        const matches = byId.has(key)
+          ? [byId.get(key)]
+          : rows.filter((r) => [r.title, ...r.aliases].includes(key))
+        if (matches.length === 1) p.edges.push(matches[0].id)
+        else p.missing.push(key)
+      }
+      p.edges = [...new Set(p.edges)]
+    }
+    return { rows, byId }
+  }
+  const summary = (p) => ({
+    id: p.id,
+    title: p.title,
+    version: p.version,
+    edges: p.edges,
+    missing: p.missing,
+  })
+  function search(q = '') {
+    const { rows } = snapshot()
+    const terms = tokenizeQuery(q)
+    const scored = rows.map((p) => {
+      const head = [p.id, p.title, ...p.aliases, ...p.tags].join(' ').toLowerCase()
+      const text = p.body.toLowerCase()
+      const score = terms.reduce((n, t) => n + (head.includes(t) ? 4 : text.includes(t) ? 1 : 0), 0)
+      return { ...summary(p), score, reason: 'direct', excerpt: clip(p.body, 150).text }
+    })
+    if (!q.trim()) return scored
+    const direct = scored.filter((p) => p.score > 0).sort((a, b) => b.score - a.score)
+    const from = new Map()
+    for (const p of direct.slice(0, 3)) for (const id of p.edges) if (!from.has(id)) from.set(id, p.id)
+    return direct.concat(
+      scored
+        .filter((p) => !p.score && from.has(p.id))
+        .slice(0, 6)
+        .map((p) => ({ ...p, reason: 'neighbor', from: from.get(p.id) })),
+    )
+  }
+  function read(id, version) {
+    const { byId, rows } = snapshot()
+    const p = byId.get(id)
+    if (!p) fail(404, '页面不存在')
+    if (version !== undefined) return revision.get(id, version) ?? fail(404, '版本不存在')
+    const related = relatedHits(
+      { listPagesReadonly: () => rows, readPage: (key) => byId.get(key) },
+      new Set(p.edges),
+      p,
+    )
+    return {
+      ...summary(p),
+      body: p.body,
+      related,
+      history: history.all(id),
+      backlinks: rows.filter((r) => r.edges.includes(id)).map((r) => r.id),
+    }
+  }
+  return { read, save, search, close: () => db.close() }
+}

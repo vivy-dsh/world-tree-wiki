@@ -1,0 +1,126 @@
+import { createServer } from 'node:http'
+import { readFileSync, mkdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import MarkdownIt from 'markdown-it'
+import { openLibrary, fail } from './library.mjs'
+import { connect } from './weknora.mjs'
+import { placeLabels } from '../vendor/knj/graph-layout.ts'
+
+const md = new MarkdownIt({ html: false, maxNesting: 32 })
+md.renderer.rules.image = () => '[图片]'
+const assets = new Map([
+  ['/', 'index.html'],
+  ['/app.js', 'app.js'],
+  ['/style.css', 'style.css'],
+])
+function layout(rows) {
+  const nodes = rows.slice(0, 40).map(({ id, title, edges }, i, list) => {
+    const a = ((i - 1) * Math.PI * 2) / (list.length - 1 || 1)
+    return {
+      id,
+      title,
+      edges,
+      x: i ? 460 + 290 * Math.cos(a) : 460,
+      y: i ? 250 + 185 * Math.sin(a) : 250,
+    }
+  })
+  placeLabels(nodes, 920, 500)
+  return nodes
+}
+async function payload(req) {
+  let size = 0
+  const chunks = []
+  for await (const c of req) {
+    size += c.length
+    if (size > 600000) fail(413, '请求过大')
+    chunks.push(c)
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString()) ?? {}
+  } catch {
+    fail(400, 'JSON 格式有误')
+  }
+}
+export function createApp(file, env = {}) {
+  const remote = connect(env)
+  const local = openLibrary(file)
+  const server = createServer(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'",
+    )
+    const send = (data, status = 200, type = 'application/json') => {
+      res.writeHead(status, { 'Content-Type': type + '; charset=utf-8' })
+      res.end(type === 'application/json' ? JSON.stringify(data) : data)
+    }
+    try {
+      const host = '127.0.0.1:' + server.address().port
+      if (
+        req.headers.host !== host ||
+        (req.headers.origin && req.headers.origin !== 'http://' + host) ||
+        ['cross-site', 'same-site'].includes(req.headers['sec-fetch-site'])
+      )
+        fail(403, '仅支持本机同源访问')
+      const url = new URL(req.url, 'http://' + host)
+      const route = url.pathname
+      const params = url.searchParams
+      const source = params.get('source') ?? 'local'
+      if (source !== 'local' && source !== 'weknora') fail(400, '未知来源')
+      const upstream = source === 'weknora'
+      if (upstream && !remote) fail(503, '未配置 WeKnora')
+      if (req.method === 'POST' && ['/api/v1/pages', '/api/v1/preview'].includes(route)) {
+        if (upstream) fail(405, '远程库只读')
+        if (!req.headers['content-type']?.startsWith('application/json')) fail(415, '只接受 JSON')
+        return send(local.save(await payload(req), route === '/api/v1/preview'))
+      }
+      if (req.method !== 'GET') fail(405, '不支持的方法')
+      if (assets.has(route)) {
+        const type = route === '/' ? 'text/html' : route.endsWith('js') ? 'text/javascript' : 'text/css'
+        return send(readFileSync(new URL('../web/' + assets.get(route), import.meta.url)), 200, type)
+      }
+      const q = params.get('q') ?? ''
+      const signal = AbortSignal.timeout(15000)
+      if (q.length > 256) fail(400, '检索词过长')
+      if (route === '/api/v1/status') return send({ weknora: !!remote })
+      if (route === '/api/v1/pages') {
+        const pages = upstream ? await remote.search(q, signal) : local.search(q)
+        return send({ pages, graph: layout(pages) })
+      }
+      if (route === '/api/v1/page') {
+        const id = params.get('id') ?? ''
+        const v = params.get('version')
+        if (upstream && v !== null) fail(400, '远程版本回读尚未开放')
+        const p = upstream
+          ? await remote.read(id, signal)
+          : local.read(id, v === null ? undefined : Number(v))
+        return send({ ...p, html: md.render(p.body ?? '') })
+      }
+      if (route === '/api/v1/evidence' && upstream) return send(await remote.evidence(q, signal))
+      fail(404, '未找到接口')
+    } catch (e) {
+      const status = [400, 403, 404, 405, 409, 413, 415, 502, 503].includes(e.status) ? e.status : 502
+      send(
+        {
+          error:
+            !e.status || e.name === 'WeknoraApiError' || e.constructor.name === 'WeknoraApiError'
+              ? '请求失败，请检查服务配置与权限'
+              : e.message,
+        },
+        status,
+      )
+    }
+  })
+  server.on('close', () => local.close())
+  return server
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const dir = resolve(process.env.WORLD_TREE_DATA || '.data')
+  mkdirSync(dir, { recursive: true })
+  const app = createApp(resolve(dir, 'world-tree.sqlite'), process.env)
+  app.listen(Number(process.env.PORT ?? 4488), '127.0.0.1', () =>
+    console.log('世界树 http://127.0.0.1:' + app.address().port),
+  )
+}

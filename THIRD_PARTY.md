@@ -1,0 +1,12 @@
+# 上游代码与改动
+
+本次仅引入下列文件，未整体分发第三方项目。运行依赖与完整版本记录在 package-lock.json。以下路径均相对项目根目录。
+
+| 来源 | 本地落点与调整 | 许可 |
+|---|---|---|
+| [Tencent/WeKnora 官方客户端](https://github.com/Tencent/WeKnora/tree/4818e29f8a7dd6d33402181e4eb7441a6691270f/packages/dsh-weknora/src) | vendor/weknora/client.ts 内联必要配置类型，调整构造函数以直接使用 Node TS 类型擦除，开放 fetchJson，禁止凭证请求跟随重定向。render.ts 调整截断以保留完整码点 | [上游许可的 MIT 主体](vendor/weknora/LICENSE)，仅取项目自身这两个文件 |
+| [yangdongzhen590/dsh-knj-obsidian](https://github.com/yangdongzhen590/dsh-knj-obsidian/tree/15609883e2d1cbe5b1d8f0e1cdc86e3913bb4a4f/src) | vendor/knj/graph-layout.ts 保留标签布局。related-check.ts 用最小只读类型替换 VaultStore 和 WikiCategory 的外部类型依赖 | [MIT](vendor/knj/LICENSE) |
+| [KnowifyLab/Understand-Anything](https://github.com/KnowifyLab/Understand-Anything/blob/964fd1f5ff5f825c3200d4c3826258c5fe23df89/understand-anything-plugin/packages/core/src/search-tokenizer.ts) | vendor/understand/search-tokenizer.ts 原始分词器 | [MIT](vendor/understand/LICENSE) |
+| 自有 dsh-wiki 提交 13e7423c1cc2f421026c7a67f784d8c839f1228a 的 src/wiki/parse.mjs | vendor/wiki/parse.mjs，保留原始解析逻辑。与 skillre 的同名包无关 | 源包声明 MIT，原仓没有独立版权文件。[来源记录](vendor/wiki/NOTICE.md) |
+
+dsh-knowledge、Basic Memory、skillre/dsh-wiki 仅作为设计参考。未复制其实现、模板和技能文本。原型不加载任何宿主插件。

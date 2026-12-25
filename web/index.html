@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>世界树 · 知识工作台</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          width="38"
+          height="40"
+          viewBox="0 0 40 40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path
+            d="M20 37V6M20 32L6 23M20 32L34 23M20 24L9 15M20 24L31 15M20 15L14 9M20 15L26 9M11 37Q20 32 29 37"
+          />
+          <circle cx="20" cy="4" r="2" />
+          <circle cx="7" cy="13" r="2" />
+          <circle cx="33" cy="13" r="2" />
+          <circle cx="4" cy="22" r="2" />
+          <circle cx="36" cy="22" r="2" />
+        </svg>
+        <div>世界树<small>WORLD TREE</small></div>
+      </div>
+      <select id="source" aria-label="知识库">
+        <option value="local">本地知识库</option>
+        <option value="weknora" disabled>WeKnora · 未配置</option>
+      </select>
+      <div class="space"></div>
+      <button id="graph">关系图谱</button><button id="import">导入 Markdown</button
+      ><input type="file" hidden id="file" accept=".md,.markdown" /><button class="primary" id="new">
+        ＋ 新建页面
+      </button>
+    </header>
+    <div class="layout">
+      <nav>
+        <input
+          id="search"
+          type="search"
+          placeholder="搜索标题、正文或符号"
+          aria-label="搜索"
+          maxlength="256"
+        />
+        <div class="bar">
+          <small id="count">知识目录</small><button hidden id="evidence">查原文</button>
+        </div>
+        <div id="list"></div>
+      </nav>
+      <main>
+        <div role="alert" hidden id="error"></div>
+        <section id="reader"></section>
+        <form hidden id="edit">
+          <h2 id="action"></h2>
+          <label>页面标识<input required id="slug" maxlength="100" /></label
+          ><textarea required id="body" aria-label="Markdown 正文"></textarea>
+          <div class="bar">
+            <span>使用 [[页面标识|显示名]] 建立关联</span><button type="button" id="cancel">取消</button
+            ><button id="check" type="button">检查关联</button><button class="primary">保存版本</button>
+          </div>
+        </form>
+      </main>
+      <aside id="relations"></aside>
+    </div>
+    <dialog id="dialog">
+      <div class="bar">
+        <h2 id="heading"></h2>
+        <button id="close">关闭 ×</button>
+      </div>
+      <div id="detail"></div>
+    </dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
