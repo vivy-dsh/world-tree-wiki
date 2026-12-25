@@ -1,3 +1,4 @@
+import { lifecycle } from './lifecycle.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import { parsePage } from '../vendor/wiki/parse.mjs'
@@ -23,15 +24,7 @@ export function openLibrary(file) {
   db.exec(
     'CREATE TABLE IF NOT EXISTS revisions(id TEXT, version INTEGER, body TEXT, saved TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(id,version))',
   )
-  const latest = db.prepare(
-    'SELECT id,version,body FROM revisions WHERE id=? ORDER BY version DESC LIMIT 1',
-  )
   const insert = db.prepare('INSERT INTO revisions(id,version,body) VALUES(?,?,?)')
-  const all = db.prepare(
-    'SELECT id,version,body FROM revisions WHERE (id,version) IN (SELECT id,max(version) FROM revisions GROUP BY id) ORDER BY rowid DESC',
-  )
-  const history = db.prepare('SELECT version,saved FROM revisions WHERE id=? ORDER BY version DESC')
-  const revision = db.prepare('SELECT * FROM revisions WHERE id=? AND version=?')
   db.exec('BEGIN IMMEDIATE')
   try {
     if (!db.prepare('SELECT 1 FROM revisions LIMIT 1').get()) {
@@ -44,7 +37,22 @@ export function openLibrary(file) {
     throw e
   }
 
-  function save({ id, body, version }, preview = false) {
+  const revision = {
+    get: (id, v) =>
+      db
+        .prepare(
+          'SELECT r.*,p.hash,p.action,p.restored FROM revisions r LEFT JOIN publications p USING(id,version) WHERE id=? AND version=?',
+        )
+        .get(id, v),
+  }
+  const wiki = lifecycle(db, { snapshot, parse, revision, insert, validate })
+  const all = db.prepare(
+    "SELECT * FROM heads WHERE action!='archive' ORDER BY saved DESC, (SELECT rowid FROM revisions r WHERE r.id=heads.id AND r.version=heads.version) DESC",
+  )
+  const history = db.prepare(
+    'SELECT version,saved,action,restored FROM revisions LEFT JOIN publications USING(id,version) WHERE id=? ORDER BY version DESC',
+  )
+  function validate({ id, body, version }) {
     if (
       typeof id !== 'string' ||
       !/^[-\p{L}\p{N}_. ]{1,100}$/u.test(id) ||
@@ -56,7 +64,11 @@ export function openLibrary(file) {
       version < 0
     )
       fail(400, '需要有效的文档名、正文和版本，正文上限 256 KiB')
-    const parsed = parse(id, body)
+    return parse(id, body)
+  }
+  function save(input, preview = false) {
+    const { id, version, body } = input
+    const parsed = validate(input)
     if (preview) {
       const { rows, byId } = snapshot()
       const current = byId.get(id)
@@ -73,17 +85,7 @@ export function openLibrary(file) {
         links: parsed.links.map((l) => l.target),
       }
     }
-    db.exec('BEGIN IMMEDIATE')
-    try {
-      if ((latest.get(id)?.version ?? 0) !== version)
-        fail(409, '同名文档已存在或版本已更新，请保留草稿并重新核对。')
-      insert.run(id, version + 1, body)
-      db.exec('COMMIT')
-      return { id, version: version + 1 }
-    } catch (e) {
-      db.exec('ROLLBACK')
-      throw e
-    }
+    return wiki.write(input)
   }
   function snapshot() {
     const rows = all.all().map((row) => ({ ...parse(row.id, row.body), ...row, category: 'wiki' }))
@@ -158,11 +160,12 @@ export function openLibrary(file) {
     )
     return {
       ...summary(p),
+      hash: p.hash,
       body: p.body,
       related,
       history: history.all(id),
       backlinks: rows.filter((r) => r.edges.includes(id)).map((r) => r.id),
     }
   }
-  return { read, save, search, close: () => db.close() }
+  return { ...wiki, read, save, search, close: () => db.close() }
 }

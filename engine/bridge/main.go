@@ -10,10 +10,22 @@ import (
 	"worldtree/searchutil"
 )
 
+type identity struct {
+	ID    string
+	Names []string
+}
+
+func (i identity) surface() dedupSurface {
+	return dedupSurface{slugTokens: slugBaseTokens(i.ID), nameGramSets: gramsPerSurface(i.Names)}
+}
+
 type request struct {
-	Body  string
-	Query string
-	Check bool
+	Source     string
+	Target     identity
+	Candidates []identity
+	Body       string
+	Query      string
+	Check      bool
 }
 type passage struct {
 	Text    string `json:"text"`
@@ -30,11 +42,21 @@ func main() {
 	}
 	if input.Check {
 		// An imported draft is itself a source, not an expanded model rewrite.
-		err := validateWikiRewrite(input.Body, map[string]string{"NewContent": input.Body})
+		if input.Source == "" {
+			input.Source = input.Body
+		}
+		err := validateWikiRewrite(input.Body, map[string]string{"NewContent": input.Source})
 		if e := json.NewEncoder(os.Stdout).Encode(map[string]bool{"repeated": err != nil}); e != nil {
 			panic(e)
 		}
 		return
+	}
+	matches := map[string]float64{}
+	target := input.Target.surface()
+	for _, p := range input.Candidates {
+		if score := dedupPairScore(target, p.surface()); score >= 0.6 {
+			matches[p.ID] = score
+		}
 	}
 	cfg := chunker.DefaultConfig()
 	cfg.Strategy = chunker.StrategyAuto
@@ -43,7 +65,7 @@ func main() {
 	for _, c := range chunks {
 		items = append(items, passage{c.Content, c.ContextHeader, c.Start, c.End, searchutil.ExtractSnippet(c.Content, regexp.QuoteMeta(input.Query))})
 	}
-	if err := json.NewEncoder(os.Stdout).Encode(map[string]any{"strategy": diag.SelectedTier, "passages": items}); err != nil {
+	if err := json.NewEncoder(os.Stdout).Encode(map[string]any{"matches": matches, "strategy": diag.SelectedTier, "passages": items}); err != nil {
 		panic(err)
 	}
 }

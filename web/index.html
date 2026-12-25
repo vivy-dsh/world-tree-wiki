@@ -30,10 +30,10 @@
       </div>
       <select id="source" aria-label="知识库">
         <option value="local">本地知识库</option>
-        <option value="weknora" disabled>WeKnora · 未配置</option>
       </select>
       <div class="space"></div>
-      <button id="graph">关系图谱</button><button id="import">导入 Markdown</button
+      <button id="maintain">知识维护</button><button id="graph">关系图谱</button
+      ><button id="import">导入 Markdown</button
       ><input type="file" hidden id="file" accept=".md,.markdown" /><button class="primary" id="new">
         ＋ 新建页面
       </button>
@@ -61,7 +61,9 @@
           ><textarea required id="body" aria-label="Markdown 正文"></textarea>
           <div class="bar">
             <span>使用 [[页面标识|显示名]] 建立关联</span><button type="button" id="cancel">取消</button
-            ><button id="check" type="button">检查关联</button><button class="primary">保存版本</button>
+            ><button id="check" type="button">检查关联</button
+            ><button type="button" id="stage">存为草稿</button
+            ><button id="save" class="primary">保存版本</button>
           </div>
         </form>
       </main>

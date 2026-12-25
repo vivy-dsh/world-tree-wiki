@@ -11,6 +11,7 @@ function el(tag, text) {
   n.textContent = text
   return n
 }
+let withModel = false
 let withKernel = false
 let current,
   graph = [],
@@ -60,24 +61,26 @@ function showDialog(title) {
   $('detail').replaceChildren()
   $('dialog').showModal()
 }
-function edit(id, body, version) {
+function edit(id, body, version, extra = {}) {
   if (editing || mode !== 'local') return
   ticket++
-  editing = { version }
+  editing = { version, ...extra }
+  $('save').hidden = !!(extra.token || extra.raw)
+  $('stage').textContent = extra.token ? '更新草稿' : '存为草稿'
   $('edit').hidden = false
   $('reader').hidden = true
   $('action').textContent = version ? '编辑页面' : '新建页面'
   $('slug').value = id
-  $('slug').readOnly = version > 0
+  $('slug').readOnly = version > 0 || !!extra.token
   $('body').value = body
-  for (const key of ['new', 'import', 'source', 'graph']) $(key).disabled = true
+  for (const key of ['new', 'import', 'source', 'graph', 'maintain', 'evidence']) $(key).disabled = true
   $(version ? 'body' : 'slug').focus()
 }
 function finish() {
   editing = null
   $('edit').hidden = true
   $('reader').hidden = false
-  for (const key of ['new', 'import', 'source', 'graph']) $(key).disabled = false
+  for (const key of ['new', 'import', 'source', 'graph', 'maintain', 'evidence']) $(key).disabled = false
 }
 function highlight() {
   for (const b of $('list').children) b.classList.toggle('active', b.dataset.id === current?.id)
@@ -113,6 +116,32 @@ async function openPage(id) {
         }
       }),
     )
+  if (mode === 'local') {
+    if (page.hash)
+      bar.append(
+        button('查看原文', async () => {
+          const { sources, chunks } = await api('original', { id, version: page.version })
+          showDialog('来源 · ' + id + ' v' + page.version)
+          for (const [i, raw] of sources.entries()) {
+            const section = el('details', '')
+            section.open = sources.length === 1
+            section.append(el('summary', '资料 ' + (i + 1)), el('pre', raw))
+            $('detail').append(section)
+          }
+          showChunks(chunks, $('detail'))
+        }),
+      )
+    bar.append(
+      button('追加资料', () => pickFile(page, true)),
+      button('替换来源', () => pickFile(page)),
+      button('归档', async () => {
+        if (confirm('归档「' + id + '」？可在知识维护中恢复。')) {
+          await api('transition', {}, { action: 'archive', id, version: page.version })
+          await start()
+        }
+      }),
+    )
+  }
   const article = el('article', '')
   article.innerHTML = page.html
   for (const a of article.querySelectorAll('a')) {
@@ -154,20 +183,30 @@ async function openPage(id) {
     for (const h of page.history)
       history.append(
         button(
-          'v' + h.version + ' · ' + h.saved + ' UTC',
+          'v' +
+            h.version +
+            ' · ' +
+            h.saved +
+            ' UTC' +
+            ({
+              publish: ' · 发布',
+              archive: ' · 归档',
+              unarchive: ' · 取消归档',
+              restore: ' · 恢复 v' + h.restored,
+            }[h.action] || ''),
           async () => {
             if (editing) return
             const old = await api('page', { id, version: h.version })
             if (current !== page) return
             showDialog('版本 ' + h.version)
             $('detail').append(el('pre', old.body))
-            if (h.version !== page.version)
+            if (h.version !== page.version && h.action !== 'archive')
               $('detail').append(
                 button(
                   '恢复为新版本',
                   () => {
                     $('dialog').close()
-                    return save({ id, body: old.body, version: page.version })
+                    return save({ id, body: old.body, restore: h.version, version: page.version })
                   },
                   'primary',
                 ),
@@ -237,6 +276,10 @@ $('check').onclick = () =>
   })
 $('edit').onsubmit = (e) => {
   e.preventDefault()
+  if (editing.token || editing.raw) {
+    $('stage').click()
+    return
+  }
   run(() => save({ id: $('slug').value.trim(), body: $('body').value, version: editing.version }))
 }
 $('cancel').onclick = () => {
@@ -244,14 +287,27 @@ $('cancel').onclick = () => {
   $('error').hidden = true
 }
 $('new').onclick = () => edit('', '# ', 0)
-$('import').onclick = () => $('file').click()
+let replacing, appending
+function pickFile(page, append = false) {
+  appending = append
+  replacing = page
+  $('file').click()
+}
+$('import').onclick = () => pickFile(null)
 $('file').onchange = () =>
   run(async () => {
     const f = $('file').files[0]
     $('file').value = ''
     if (!f) return
     if (f.size > 262144) throw Error('文件超过 256 KiB')
-    edit(f.name.replace(/\.(md|markdown)$/i, ''), await f.text(), 0)
+    const raw = await f.text()
+    if (!raw.trim()) throw Error('原文为空')
+    edit(
+      replacing?.id ?? f.name.replace(/\.(md|markdown)$/i, ''),
+      appending ? replacing.body + '\n\n' + raw : raw,
+      replacing?.version ?? 0,
+      { raw, append: appending },
+    )
   })
 $('close').onclick = () => $('dialog').close()
 $('graph').onclick = () => {
@@ -292,13 +348,13 @@ $('graph').onclick = () => {
 $('evidence').onclick = () =>
   run(async () => {
     const data = await api('evidence', { q: $('search').value })
-    if (mode !== 'weknora') return
+    if (editing) return
     showDialog('原文检索')
     if (!data.length) $('detail').append(el('p', '没有匹配的原文'))
     for (const h of data)
       $('detail').append(
         el('h3', h.title || h.id),
-        el('small', h.id + ' · ' + h.chunk),
+        el('small', h.id + (h.version ? ' · v' + h.version : '') + ' · 第 ' + h.chunk + ' 段'),
         el('pre', h.text),
       )
   })
@@ -309,7 +365,8 @@ async function start() {
   catalog.clear()
   graph = []
   mode = $('source').value
-  $('evidence').hidden = mode === 'local'
+  $('evidence').hidden = false
+  $('maintain').hidden = mode !== 'local'
   $('new').hidden = $('import').hidden = mode !== 'local'
   $('search').value = ''
   for (const k of ['list', 'reader', 'relations']) $(k).replaceChildren()
@@ -322,11 +379,126 @@ window.onbeforeunload = (e) => {
 }
 run(async () => {
   const status = await api('status')
+  withModel = status.model
   withKernel = status.kernel
   if (status.weknora) {
-    const option = $('source').options[1]
-    option.disabled = false
-    option.textContent = 'WeKnora · 只读'
+    $('source').add(new Option('WeKnora · 只读', 'weknora'))
   }
   await start()
 })
+$('stage').onclick = () =>
+  run(async () => {
+    const { version, token, raw, append } = editing
+    const body = $('body').value
+    const id = $('slug').value.trim()
+    $('stage').disabled = true
+    try {
+      const result = await api('drafts', {}, { id, version, body, token, raw, append })
+      if (!editing) return
+      if ($('body').value !== body || $('slug').value.trim() !== id)
+        throw Error('提交时编辑内容有变化，先前草稿已存入知识维护。')
+      finish()
+      await review(result.token)
+    } finally {
+      $('stage').disabled = false
+    }
+  })
+function showChunks(chunks, parent) {
+  const list = el('details', '')
+  list.append(el('summary', '片段引用 · ' + chunks.length))
+  for (const [i, c] of chunks.entries())
+    list.append(el('small', '〔原文 ' + (i + 1) + '〕 · 资料 ' + (c.source ?? 1)), el('pre', c.text))
+  parent.append(list)
+}
+async function review(token) {
+  const d = await api('draft', { token })
+  const stale = d.base !== d.current
+  showDialog('发布复核 · ' + d.id)
+  const detail = $('detail')
+  detail.append(el('small', '基于 v' + d.base + ' · 原文 ' + d.report.count + ' 段'))
+  if (stale) detail.append(el('p', '当前已是 v' + d.current + '。请对照现版，合并后更新草稿。'))
+  if (d.report.quality?.repeated) detail.append(el('p', '正文存在重复段落，请核对。'))
+  const matches = Object.keys(d.report.matches ?? {})
+  if (matches.length) detail.append(el('p', '相似页面 · ' + matches.join('、')))
+  if (d.current) {
+    if (!d.existing) detail.append(el('p', '请先恢复归档页面'))
+    else {
+      const before = el('details', '')
+      before.append(el('summary', '查看当前已发布版本'), el('pre', d.existing))
+      detail.append(before)
+    }
+  }
+  const source = el('details', '')
+  source.append(el('summary', '查看导入原文'), el('pre', d.raw))
+  detail.append(source)
+  showChunks(d.chunks, detail)
+  detail.append(el('pre', d.body))
+  const actions = el('div', '')
+  actions.className = 'bar'
+  const generate = async (mode) => {
+    const result = await api('generate', {}, { mode, token })
+    if (!$('dialog').open || !detail.contains(actions) || editing) return
+    $('dialog').close()
+    edit(d.id, result.body, d.current, { token })
+  }
+  actions.append(button('提取摘要', () => generate('extract')))
+  if (withModel && withKernel) actions.append(button('本地模型改写', () => generate('model')))
+  actions.append(
+    button('继续编辑', () => {
+      $('dialog').close()
+      edit(d.id, d.body, d.current, { token })
+    }),
+    button('丢弃草稿', async () => {
+      if (!confirm('确认丢弃草稿？')) return
+      await api('transition', {}, { action: 'discard', token })
+      await maintain()
+    }),
+  )
+  if (!stale)
+    actions.append(
+      button(
+        '发布页面',
+        async () => {
+          const p = await api('transition', {}, { action: 'publish', token })
+          $('dialog').close()
+          $('search').value = ''
+          await refresh()
+          await openPage(p.id)
+        },
+        'primary',
+      ),
+    )
+  detail.append(actions)
+}
+async function maintain() {
+  const { drafts, archived, issues } = await api('maintenance')
+  showDialog('知识维护')
+  const detail = $('detail')
+  detail.append(el('h3', '待发布 · ' + drafts.length))
+  for (const d of drafts)
+    detail.append(
+      button(
+        d.id + ' · ' + (d.base !== d.current ? '需合并' : d.saved + ' UTC'),
+        () => review(d.token),
+        'row',
+      ),
+    )
+  detail.append(el('h3', '归档 · ' + archived.length))
+  for (const { id, version } of archived)
+    detail.append(
+      button(
+        '恢复 · ' + id,
+        async () => {
+          await api('transition', {}, { action: 'unarchive', id, version })
+          $('dialog').close()
+          $('search').value = ''
+          await refresh()
+          await openPage(id)
+        },
+        'row',
+      ),
+    )
+  detail.append(el('h3', '链接巡检 · ' + issues.length))
+  for (const p of issues) detail.append(button(p.id + ' · ' + p.issue, () => go(p.id), 'row'))
+}
+$('maintain').onclick = () => run(maintain)

@@ -23,4 +23,28 @@
 
 首次移植对 4,440 个文件逐个校验上游 Git blob ID。`node engine/verify.mjs` 检查 Git 索引中路径与 blob ID 的汇总摘要，并检查工作区改动。升级时固定新提交、核验选取范围和许可、重新计算基准并执行分块与应用测试。不要手工修补快照再更新摘要。
 
-完整服务尚未启动联调。自动生成、远端存储、完整权限与模型调用尚未切换到本地服务。直接运行上游服务仍需其 Go 模块、相关原生依赖及运行配置。详见 [许可](weknora/LICENSE)、[第三方说明](weknora/THIRD_PARTY_NOTICES.md) 和 [附属许可](weknora/licenses)。
+世界树自行编排本地 Wiki 生命周期。上游的多租户权限、远程存储、分布式队列和完整 Go 服务不参与这条路径。直接运行上游服务仍需其 Go 模块、相关原生依赖及运行配置。详见 [许可](weknora/LICENSE)、[第三方说明](weknora/THIRD_PARTY_NOTICES.md) 和 [附属许可](weknora/licenses)。
+
+## 本地 Wiki 生命周期
+
+世界树复用现有 revisions 表，在同一 SQLite 库中增加原文、来源清单、草稿与发布记录。与嵌入整套 Go 服务相比，这样可以沿用单用户版本检查，避免维护第二个数据库和队列。首次打开旧库时自动增加表和视图，旧页面仍可编辑。备份时先停服，复制整个数据目录。
+
+- **摄入**。导入 Markdown、追加资料或替换来源。每页原文合计和正文各限 256 KiB。原文按内容摘要存储。追加保留旧片段编号，替换建立新的编号。手工编辑沿用原来源，未附原文的旧页面用当前正文检索。
+- **查重与生成**。Go 构建直接抽取上游 wiki_ingest_dedup.go 的 dedupPairScore、slugBaseTokens、gramsPerSurface、surfaceGrams 和 searchutil.Jaccard。分数达到 0.6 提示相似页面，由用户决定合并。没有 Go 产物时按整份资料作为一个片段，仍可精确去重、提取摘要和发布。摘要从每段提取首句，最多 30 条，每条最多 200 字，附原文编号。始终保留原文。
+- **模型可选**。显式设置 WORLD_TREE_CHAT_URL 为本机 HTTP 的聊天补全完整地址（仅 127.0.0.1 或 [::1]），WORLD_TREE_MODEL 为模型名，且已构建 Go 内核时，复核面板提供「本地模型改写」。点击后把当前已发布正文和编号原文发给该地址。模型需兼容 Chat Completions 非流式格式。拒绝重定向、缺失或越界引用、截断和异常重复。引用编号校验不能证明内容属实，需人工复核。输入超过 96000 字节时可改用本地摘录。
+- **发布与撤回**。草稿独立存储，更新后原令牌失效。发布时在同一写事务中核对基础版本、写入正文与来源、记录回执、移除草稿。重复发布同一令牌返回已有回执。发生冲突时对照现版并手动合并。归档保留历史，从搜索、原文检索和反链中移除。恢复和历史回滚均产生新版本。巡检按当前版本计算，点击问题跳转人工修正。
+- **边界**。这是单机实现。没有复刻上游异步多页实体抽取、自动消歧合并、定时巡检和无人值守修复。检索在本地扫描，未做大规模吞吐验收。
+
+### 本地 API
+
+以下路径统一加前缀 /api/v1。写入使用 POST application/json，读取使用 GET。
+
+| 路径 | 输入与效果 |
+| --- | --- |
+| POST /drafts | id、version、body，可传 raw 和 append。编辑已有草稿传 token，返回新 token |
+| GET /draft?token=… | 当前正文、草稿、来源与分块 |
+| POST /generate | token 和 mode，extract 或 model。只返回预览，更新草稿要另行提交 |
+| POST /transition | publish、discard 使用 action 和 token。archive、unarchive 使用 action、id 和 version |
+| GET /maintenance | 待发布、归档、待补或歧义链接、孤立页 |
+| GET /original?id=…&version=… | 该版本原文、资料列表和引用编号对应的片段 |
+| POST /pages | 直接保存。恢复时另传 restore 指定历史版本，服务端回读该版本正文和来源 |

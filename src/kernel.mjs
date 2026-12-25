@@ -11,7 +11,7 @@ export function kernelReady() {
 }
 
 // Page text stays on stdin; the executable receives no filesystem paths or service keys.
-export function passages(body, query, check = false) {
+export function passages(body, query, check = false, identities = {}) {
   if (!kernelReady()) fail(503, '本地文本内核尚未构建')
   return new Promise((resolve, reject) => {
     const child = execFile(
@@ -34,6 +34,6 @@ export function passages(body, query, check = false) {
       },
     )
     child.stdin.on('error', reject)
-    child.stdin.end(JSON.stringify({ body, query, check }))
+    child.stdin.end(JSON.stringify({ body, query, check, ...identities }))
   })
 }

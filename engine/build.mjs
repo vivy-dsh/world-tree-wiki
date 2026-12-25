@@ -32,6 +32,29 @@ const quality = readFileSync(join(source, 'application', 'service', 'wiki_rewrit
 writeFileSync(join(work, 'quality.go'), quality.replace(/^package service/m, 'package main'))
 mkdirSync(join(work, 'searchutil'))
 copyFileSync(join(source, 'searchutil', 'snippet.go'), join(work, 'searchutil', 'snippet.go'))
+const dedup = readFileSync(join(source, 'application', 'service', 'wiki_ingest_dedup.go'), 'utf8')
+const util = readFileSync(join(source, 'searchutil', 'textutil.go'), 'utf8')
+function block(text, prefix) {
+  const start = text.indexOf(prefix)
+  const end = text.indexOf('\n}', start)
+  if (start < 0 || end < 0) throw Error('Missing upstream symbol ' + prefix)
+  return text.slice(start, end + 2)
+}
+writeFileSync(
+  join(work, 'dedup.go'),
+  [
+    'package main',
+    'import ("strings";"unicode";"worldtree/searchutil")',
+    block(dedup, 'type dedupSurface struct'),
+    ...['dedupPairScore', 'slugBaseTokens', 'gramsPerSurface', 'surfaceGrams'].map((name) =>
+      block(dedup, 'func ' + name + '('),
+    ),
+  ].join('\n'),
+)
+writeFileSync(
+  join(work, 'searchutil', 'similarity.go'),
+  'package searchutil\n' + block(util, 'func Jaccard('),
+)
 mkdirSync(join(work, 'chunker'))
 const dir = join(source, 'infrastructure', 'chunker')
 for (const name of readdirSync(dir)) {

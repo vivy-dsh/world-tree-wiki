@@ -1,3 +1,4 @@
+import { generate, localModel } from './generate.mjs'
 import { kernelReady, passages } from './kernel.mjs'
 import { createServer } from 'node:http'
 import { readFileSync, mkdirSync } from 'node:fs'
@@ -34,7 +35,7 @@ async function payload(req) {
   const chunks = []
   for await (const c of req) {
     size += c.length
-    if (size > 600000) fail(413, '请求过大')
+    if (size > 3400000) fail(413, '请求过大')
     chunks.push(c)
   }
   try {
@@ -44,7 +45,13 @@ async function payload(req) {
   }
 }
 export function createApp(file, env = {}) {
-  const remote = connect(env)
+  const model = localModel(env)
+  let remote
+  try {
+    remote = connect(env)
+  } catch {
+    console.warn('可选远程配置无效，使用本地库')
+  }
   const local = openLibrary(file)
   const server = createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
@@ -72,10 +79,23 @@ export function createApp(file, env = {}) {
       if (source !== 'local' && source !== 'weknora') fail(400, '未知来源')
       const upstream = source === 'weknora'
       if (upstream && !remote) fail(503, '未配置 WeKnora')
-      if (req.method === 'POST' && ['/api/v1/pages', '/api/v1/preview'].includes(route)) {
+      if (
+        req.method === 'POST' &&
+        [
+          '/api/v1/pages',
+          '/api/v1/preview',
+          '/api/v1/drafts',
+          '/api/v1/transition',
+          '/api/v1/generate',
+        ].includes(route)
+      ) {
         if (upstream) fail(405, '远程库只读')
         if (!req.headers['content-type']?.startsWith('application/json')) fail(415, '只接受 JSON')
         const input = await payload(req)
+        if (route === '/api/v1/generate')
+          return send(await generate(local.getDraft(input.token), input.mode, model))
+        if (route === '/api/v1/drafts') return send(await local.stage(input))
+        if (route === '/api/v1/transition') return send(local.transition(input))
         const preview = route === '/api/v1/preview'
         const result = local.save(input, preview)
         if (preview && kernelReady()) result.quality = await passages(input.body, '', true)
@@ -89,7 +109,15 @@ export function createApp(file, env = {}) {
       const q = params.get('q') ?? ''
       const signal = AbortSignal.timeout(15000)
       if (q.length > 256) fail(400, '检索词过长')
-      if (route === '/api/v1/status') return send({ weknora: !!remote, kernel: kernelReady() })
+      if (!upstream) {
+        if (route === '/api/v1/maintenance') return send(local.maintenance())
+        if (route === '/api/v1/draft') return send(local.getDraft(params.get('token')))
+        if (route === '/api/v1/evidence') return send(local.evidence(q, params.get('id')))
+        if (route === '/api/v1/original')
+          return send(local.original(params.get('id'), Number(params.get('version'))))
+      }
+      if (route === '/api/v1/status')
+        return send({ model: !!model, weknora: !!remote, kernel: kernelReady() })
       if (route === '/api/v1/passages' && !upstream) {
         const page = local.read(params.get('id') ?? '')
         if (params.has('version') && Number(params.get('version')) !== page.version)
