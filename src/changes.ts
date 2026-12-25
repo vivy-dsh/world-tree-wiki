@@ -111,7 +111,8 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
   }
   function authorize(actor: Actor, cap: keyof typeof rank) {
     if (actor.valid && !actor.valid()) fail(403, '会话已失效')
-    if (actor.id === 'owner') return
+    if (actor === human) return
+    if (actor.id === 'owner' || actor.id === 'legacy' || actor.id === '*') fail(403, '无效主体')
     const p = policy(actor.id)
     if (actor.epoch !== p.epoch || modes.indexOf(p.mode) < rank[cap]) fail(403, '库授权不足或已经变更')
   }
@@ -329,7 +330,7 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
           body = h?.body,
           hash = h?.hash,
           action = c.op
-        if (data.locked && actor.id !== 'owner' && !internal) fail(409, '人工锁定')
+        if (data.locked && (actor.id !== 'owner' || internal)) fail(409, '人工锁定')
         if (op) {
           const before = at(id, op.items[i].before)
           action = !before || before.archived ? 'archive' : 'revert'
@@ -376,6 +377,20 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
         }
         return { id, v: c.expected, body, hash, action, data }
       })
+      // Inverse operations append new revisions. Rebind only citations to the
+      // exact source revision restored in this same transaction.
+      if (op)
+        for (const c of changes)
+          for (const fact of c.data.claims ?? []) {
+            const s = changes.find((x) => x.id === fact.ref.pageId)
+            if (
+              s &&
+              s.action !== 'archive' &&
+              op.items.find((x) => x.id === s.id)?.before === fact.ref.revision
+            ) {
+              fact.ref = { ...fact.ref, revision: s.v + 1, sourceRevision: s.v + 1 }
+            }
+          }
       const items = changes.map((c) => persist(c.id, c.v, c.body, c.action, c.hash, c.data))
       validateNames()
       const after = snapshot()

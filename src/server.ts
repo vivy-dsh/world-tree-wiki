@@ -91,14 +91,31 @@ export function createHandler(spaces: Spaces, env: NodeJS.ProcessEnv = {}, prefi
       if (scoped) {
         const action = scoped[2]
         if (req.method === 'GET') {
+          if (action === 'jobs') return send(local.jobs.list())
+          if (action === 'job') return send(local.jobs.read(url.searchParams.get('id')))
           if (action === 'settings')
-            return send({ ...local.settings(), backups: spaces.backups(libraryId) })
+            return send({
+              ...local.settings(),
+              budget: local.jobs.budget(),
+              backups: spaces.backups(libraryId),
+            })
           if (action === 'operations') return send(local.history())
           if (action === 'detail') return send(local.detail(url.searchParams.get('id')))
         }
-        if (req.method === 'POST' && ['grant', 'backup', 'apply', 'revert', 'resolve'].includes(action)) {
+        if (
+          req.method === 'POST' &&
+          ['grant', 'backup', 'apply', 'revert', 'resolve', 'compile', 'budget', 'job'].includes(action)
+        ) {
           if (!req.headers['content-type']?.startsWith('application/json')) fail(415, '请使用 JSON')
           const body = await payload(req)
+          if (action === 'budget') return send(local.jobs.budget(body))
+          if (action === 'compile') return send(local.jobs.start(body, model))
+          if (action === 'job') {
+            if (body.action === 'cancel') return send(local.jobs.cancel(body.id))
+            if (body.action === 'resume' || body.action === 'publish')
+              return send(local.jobs.resume(body.id, model, undefined, body.action === 'publish'))
+            fail(400, '未知任务动作')
+          }
           if (action === 'grant') return send(local.configure(body.mode, body.actor))
           if (action === 'backup') return send(spaces.backup(libraryId))
           if (action === 'resolve') return send(local.resolve(body.ref, body.historical === true))

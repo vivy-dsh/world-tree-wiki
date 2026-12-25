@@ -1,0 +1,4202 @@
+[
+  {
+    "repeat": 0,
+    "i": 0,
+    "event": "create",
+    "expected": "P6303",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P6303",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P6303",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P6303",
+        "chars": 86
+      },
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P6303",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 1,
+    "event": "replace",
+    "expected": "P6475",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P6475",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P6475",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P6475",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P6475",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 2,
+    "event": "repeat",
+    "expected": "P5464",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P5464",
+        "chars": 50
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P5464",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5464",
+        "chars": 86
+      },
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5464",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 3,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "B": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "D": {
+        "ok": false,
+        "tokens": 67,
+        "answer": "P001",
+        "chars": 8
+      },
+      "C": {
+        "ok": false,
+        "tokens": 67,
+        "answer": "P001",
+        "chars": 8
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 4,
+    "event": "multiple",
+    "expected": "P9893",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P9893",
+        "chars": 127
+      },
+      "B": {
+        "ok": true,
+        "tokens": 131,
+        "answer": "P9893",
+        "chars": 101
+      },
+      "A": {
+        "ok": true,
+        "tokens": 92,
+        "answer": "P9893",
+        "chars": 47
+      },
+      "C": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P9893",
+        "chars": 127
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 5,
+    "event": "locked",
+    "expected": "P2209",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": "人工锁定 · 松柏临时开柜"
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P2209",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P2209",
+        "chars": 36
+      },
+      "C": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P2209",
+        "chars": 36
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P2209",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 6,
+    "event": "create",
+    "expected": "P8887",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P8887",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P8887",
+        "chars": 23
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P8887",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P8887",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 7,
+    "event": "replace",
+    "expected": "P3216",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P3216",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P3216",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P3216",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P3216",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 8,
+    "event": "repeat",
+    "expected": "P3435",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P3435",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P3435",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P3435",
+        "chars": 86
+      },
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P3435",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 9,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 302,
+        "output": 70,
+        "reused": 0,
+        "error": "条目或原文引用无法核验"
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "C": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "A": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "D": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 10,
+    "event": "multiple",
+    "expected": "P2115",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P2115",
+        "chars": 127
+      },
+      "B": {
+        "ok": true,
+        "tokens": 131,
+        "answer": "P2115",
+        "chars": 101
+      },
+      "A": {
+        "ok": true,
+        "tokens": 92,
+        "answer": "P2115",
+        "chars": 47
+      },
+      "C": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P2115",
+        "chars": 127
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 11,
+    "event": "locked",
+    "expected": "P8055",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": "人工锁定 · 山茶临时开柜"
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P8055",
+        "chars": 23
+      },
+      "C": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P8055",
+        "chars": 36
+      },
+      "D": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P8055",
+        "chars": 36
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P8055",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 12,
+    "event": "create",
+    "expected": "P7536",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P7536",
+        "chars": 23
+      },
+      "C": {
+        "ok": true,
+        "tokens": 114,
+        "answer": "P7536",
+        "chars": 79
+      },
+      "D": {
+        "ok": true,
+        "tokens": 114,
+        "answer": "P7536",
+        "chars": 79
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P7536",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 13,
+    "event": "replace",
+    "expected": "P5586",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5586",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P5586",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5586",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P5586",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 14,
+    "event": "repeat",
+    "expected": "P4909",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 99,
+        "answer": "P4909",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 124,
+        "answer": "P4909",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 80,
+        "answer": "P4909",
+        "chars": 23
+      },
+      "C": {
+        "ok": true,
+        "tokens": 124,
+        "answer": "P4909",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 15,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": false,
+        "tokens": 69,
+        "answer": "P001",
+        "chars": 8
+      },
+      "A": {
+        "ok": false,
+        "tokens": 62,
+        "answer": "P001",
+        "chars": 0
+      },
+      "C": {
+        "ok": false,
+        "tokens": 69,
+        "answer": "P001",
+        "chars": 8
+      },
+      "B": {
+        "ok": false,
+        "tokens": 62,
+        "answer": "P001",
+        "chars": 0
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 16,
+    "event": "multiple",
+    "expected": "P4411",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 147,
+        "answer": "P4411",
+        "chars": 127
+      },
+      "B": {
+        "ok": true,
+        "tokens": 134,
+        "answer": "P4411",
+        "chars": 101
+      },
+      "C": {
+        "ok": true,
+        "tokens": 147,
+        "answer": "P4411",
+        "chars": 127
+      },
+      "A": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P4411",
+        "chars": 47
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 17,
+    "event": "locked",
+    "expected": "P2881",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": "人工锁定 · 白桦临时开柜"
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 91,
+        "answer": "P2881",
+        "chars": 36
+      },
+      "D": {
+        "ok": true,
+        "tokens": 91,
+        "answer": "P2881",
+        "chars": 36
+      },
+      "A": {
+        "ok": true,
+        "tokens": 80,
+        "answer": "P2881",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 99,
+        "answer": "P2881",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 18,
+    "event": "create",
+    "expected": "P8021",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P8021",
+        "chars": 86
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P8021",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P8021",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P8021",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 19,
+    "event": "replace",
+    "expected": "P3736",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P3736",
+        "chars": 23
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P3736",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P3736",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P3736",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 20,
+    "event": "repeat",
+    "expected": "P6576",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P6576",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P6576",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P6576",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P6576",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 21,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": false,
+        "tokens": 67,
+        "answer": "P001",
+        "chars": 8
+      },
+      "A": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "C": {
+        "ok": false,
+        "tokens": 67,
+        "answer": "P001",
+        "chars": 8
+      },
+      "B": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 22,
+    "event": "multiple",
+    "expected": "P8097",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 92,
+        "answer": "P8097",
+        "chars": 47
+      },
+      "C": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P8097",
+        "chars": 127
+      },
+      "B": {
+        "ok": true,
+        "tokens": 131,
+        "answer": "P8097",
+        "chars": 101
+      },
+      "D": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P8097",
+        "chars": 127
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 23,
+    "event": "locked",
+    "expected": "P4518",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": "人工锁定 · 海棠临时开柜"
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P4518",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P4518",
+        "chars": 36
+      },
+      "C": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P4518",
+        "chars": 36
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P4518",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 24,
+    "event": "create",
+    "expected": "P4958",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P4958",
+        "chars": 23
+      },
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P4958",
+        "chars": 86
+      },
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P4958",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P4958",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 25,
+    "event": "replace",
+    "expected": "P5421",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P5421",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5421",
+        "chars": 86
+      },
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5421",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P5421",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 26,
+    "event": "repeat",
+    "expected": "P3267",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 124,
+        "answer": "P3267",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 80,
+        "answer": "P3267",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 124,
+        "answer": "P3267",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 99,
+        "answer": "P3267",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 27,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": false,
+        "tokens": 62,
+        "answer": "P001",
+        "chars": 0
+      },
+      "D": {
+        "ok": false,
+        "tokens": 69,
+        "answer": "P001",
+        "chars": 8
+      },
+      "B": {
+        "ok": false,
+        "tokens": 62,
+        "answer": "P001",
+        "chars": 0
+      },
+      "C": {
+        "ok": false,
+        "tokens": 69,
+        "answer": "P001",
+        "chars": 8
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 28,
+    "event": "multiple",
+    "expected": "P1700",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P1700",
+        "chars": 47
+      },
+      "C": {
+        "ok": true,
+        "tokens": 147,
+        "answer": "P1700",
+        "chars": 127
+      },
+      "D": {
+        "ok": true,
+        "tokens": 147,
+        "answer": "P1700",
+        "chars": 127
+      },
+      "B": {
+        "ok": true,
+        "tokens": 134,
+        "answer": "P1700",
+        "chars": 101
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 0,
+    "i": 29,
+    "event": "locked",
+    "expected": "P3563",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 152,
+        "output": 42,
+        "reused": 0,
+        "error": "人工锁定 · 秋实临时开柜"
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 99,
+        "answer": "P3563",
+        "chars": 50
+      },
+      "A": {
+        "ok": true,
+        "tokens": 80,
+        "answer": "P3563",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 91,
+        "answer": "P3563",
+        "chars": 36
+      },
+      "C": {
+        "ok": true,
+        "tokens": 91,
+        "answer": "P3563",
+        "chars": 36
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 0,
+    "event": "create",
+    "expected": "P6303",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P6303",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P6303",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P6303",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P6303",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 1,
+    "event": "replace",
+    "expected": "P6475",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P6475",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P6475",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P6475",
+        "chars": 86
+      },
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P6475",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 2,
+    "event": "repeat",
+    "expected": "P5464",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5464",
+        "chars": 86
+      },
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5464",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P5464",
+        "chars": 50
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P5464",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 3,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": false,
+        "tokens": 67,
+        "answer": "P001",
+        "chars": 8
+      },
+      "A": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "B": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "D": {
+        "ok": false,
+        "tokens": 67,
+        "answer": "P001",
+        "chars": 8
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 4,
+    "event": "multiple",
+    "expected": "P9893",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 131,
+        "answer": "P9893",
+        "chars": 101
+      },
+      "C": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P9893",
+        "chars": 127
+      },
+      "D": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P9893",
+        "chars": 127
+      },
+      "A": {
+        "ok": true,
+        "tokens": 92,
+        "answer": "P9893",
+        "chars": 47
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 5,
+    "event": "locked",
+    "expected": "P2209",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": "人工锁定 · 松柏临时开柜"
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P2209",
+        "chars": 50
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P2209",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P2209",
+        "chars": 36
+      },
+      "C": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P2209",
+        "chars": 36
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 6,
+    "event": "create",
+    "expected": "P8887",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P8887",
+        "chars": 86
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P8887",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P8887",
+        "chars": 50
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P8887",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 7,
+    "event": "replace",
+    "expected": "P3216",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P3216",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P3216",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P3216",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P3216",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 8,
+    "event": "repeat",
+    "expected": "P3435",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P3435",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P3435",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P3435",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P3435",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 9,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 302,
+        "output": 70,
+        "reused": 0,
+        "error": "条目或原文引用无法核验"
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "A": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "B": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "C": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 10,
+    "event": "multiple",
+    "expected": "P2115",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 131,
+        "answer": "P2115",
+        "chars": 101
+      },
+      "D": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P2115",
+        "chars": 127
+      },
+      "C": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P2115",
+        "chars": 127
+      },
+      "A": {
+        "ok": true,
+        "tokens": 92,
+        "answer": "P2115",
+        "chars": 47
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 11,
+    "event": "locked",
+    "expected": "P8055",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": "人工锁定 · 山茶临时开柜"
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P8055",
+        "chars": 36
+      },
+      "C": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P8055",
+        "chars": 36
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P8055",
+        "chars": 50
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P8055",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 12,
+    "event": "create",
+    "expected": "P7536",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P7536",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 114,
+        "answer": "P7536",
+        "chars": 79
+      },
+      "C": {
+        "ok": true,
+        "tokens": 114,
+        "answer": "P7536",
+        "chars": 79
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P7536",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 13,
+    "event": "replace",
+    "expected": "P5586",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5586",
+        "chars": 86
+      },
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5586",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P5586",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P5586",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 14,
+    "event": "repeat",
+    "expected": "P4909",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 80,
+        "answer": "P4909",
+        "chars": 23
+      },
+      "C": {
+        "ok": true,
+        "tokens": 124,
+        "answer": "P4909",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 99,
+        "answer": "P4909",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 124,
+        "answer": "P4909",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 15,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": false,
+        "tokens": 62,
+        "answer": "P001",
+        "chars": 0
+      },
+      "D": {
+        "ok": false,
+        "tokens": 69,
+        "answer": "P001",
+        "chars": 8
+      },
+      "C": {
+        "ok": false,
+        "tokens": 69,
+        "answer": "P001",
+        "chars": 8
+      },
+      "B": {
+        "ok": false,
+        "tokens": 62,
+        "answer": "P001",
+        "chars": 0
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 16,
+    "event": "multiple",
+    "expected": "P4411",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P4411",
+        "chars": 47
+      },
+      "D": {
+        "ok": true,
+        "tokens": 147,
+        "answer": "P4411",
+        "chars": 127
+      },
+      "B": {
+        "ok": true,
+        "tokens": 134,
+        "answer": "P4411",
+        "chars": 101
+      },
+      "C": {
+        "ok": true,
+        "tokens": 147,
+        "answer": "P4411",
+        "chars": 127
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 17,
+    "event": "locked",
+    "expected": "P2881",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": "人工锁定 · 白桦临时开柜"
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 91,
+        "answer": "P2881",
+        "chars": 36
+      },
+      "C": {
+        "ok": true,
+        "tokens": 91,
+        "answer": "P2881",
+        "chars": 36
+      },
+      "A": {
+        "ok": true,
+        "tokens": 80,
+        "answer": "P2881",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 99,
+        "answer": "P2881",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 18,
+    "event": "create",
+    "expected": "P8021",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P8021",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P8021",
+        "chars": 86
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P8021",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P8021",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 19,
+    "event": "replace",
+    "expected": "P3736",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P3736",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P3736",
+        "chars": 86
+      },
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P3736",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P3736",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 20,
+    "event": "repeat",
+    "expected": "P6576",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P6576",
+        "chars": 86
+      },
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P6576",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P6576",
+        "chars": 50
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P6576",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 21,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": false,
+        "tokens": 67,
+        "answer": "P001",
+        "chars": 8
+      },
+      "D": {
+        "ok": false,
+        "tokens": 67,
+        "answer": "P001",
+        "chars": 8
+      },
+      "B": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "A": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 22,
+    "event": "multiple",
+    "expected": "P8097",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 131,
+        "answer": "P8097",
+        "chars": 101
+      },
+      "D": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P8097",
+        "chars": 127
+      },
+      "C": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P8097",
+        "chars": 127
+      },
+      "A": {
+        "ok": true,
+        "tokens": 92,
+        "answer": "P8097",
+        "chars": 47
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 23,
+    "event": "locked",
+    "expected": "P4518",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": "人工锁定 · 海棠临时开柜"
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P4518",
+        "chars": 36
+      },
+      "C": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P4518",
+        "chars": 36
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P4518",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P4518",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 24,
+    "event": "create",
+    "expected": "P4958",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P4958",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P4958",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P4958",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P4958",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 25,
+    "event": "replace",
+    "expected": "P5421",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5421",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P5421",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5421",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P5421",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 26,
+    "event": "repeat",
+    "expected": "P3267",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 124,
+        "answer": "P3267",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 80,
+        "answer": "P3267",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 99,
+        "answer": "P3267",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 124,
+        "answer": "P3267",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 27,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": false,
+        "tokens": 69,
+        "answer": "P001",
+        "chars": 8
+      },
+      "D": {
+        "ok": false,
+        "tokens": 69,
+        "answer": "P001",
+        "chars": 8
+      },
+      "B": {
+        "ok": false,
+        "tokens": 62,
+        "answer": "P001",
+        "chars": 0
+      },
+      "A": {
+        "ok": false,
+        "tokens": 62,
+        "answer": "P001",
+        "chars": 0
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 28,
+    "event": "multiple",
+    "expected": "P1700",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 147,
+        "answer": "P1700",
+        "chars": 127
+      },
+      "D": {
+        "ok": true,
+        "tokens": 147,
+        "answer": "P1700",
+        "chars": 127
+      },
+      "A": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P1700",
+        "chars": 47
+      },
+      "B": {
+        "ok": true,
+        "tokens": 134,
+        "answer": "P1700",
+        "chars": 101
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 1,
+    "i": 29,
+    "event": "locked",
+    "expected": "P3563",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 152,
+        "output": 42,
+        "reused": 0,
+        "error": "人工锁定 · 秋实临时开柜"
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 91,
+        "answer": "P3563",
+        "chars": 36
+      },
+      "A": {
+        "ok": true,
+        "tokens": 80,
+        "answer": "P3563",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 99,
+        "answer": "P3563",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 91,
+        "answer": "P3563",
+        "chars": 36
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 0,
+    "event": "create",
+    "expected": "P6303",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P6303",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P6303",
+        "chars": 86
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P6303",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P6303",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 1,
+    "event": "replace",
+    "expected": "P6475",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P6475",
+        "chars": 86
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P6475",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P6475",
+        "chars": 50
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P6475",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 2,
+    "event": "repeat",
+    "expected": "P5464",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P5464",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5464",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P5464",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5464",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 3,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "D": {
+        "ok": false,
+        "tokens": 67,
+        "answer": "P001",
+        "chars": 8
+      },
+      "C": {
+        "ok": false,
+        "tokens": 67,
+        "answer": "P001",
+        "chars": 8
+      },
+      "A": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 4,
+    "event": "multiple",
+    "expected": "P9893",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P9893",
+        "chars": 127
+      },
+      "A": {
+        "ok": true,
+        "tokens": 92,
+        "answer": "P9893",
+        "chars": 47
+      },
+      "D": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P9893",
+        "chars": 127
+      },
+      "B": {
+        "ok": true,
+        "tokens": 131,
+        "answer": "P9893",
+        "chars": 101
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 5,
+    "event": "locked",
+    "expected": "P2209",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": "人工锁定 · 松柏临时开柜"
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P2209",
+        "chars": 36
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P2209",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P2209",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P2209",
+        "chars": 36
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 6,
+    "event": "create",
+    "expected": "P8887",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P8887",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P8887",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P8887",
+        "chars": 23
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P8887",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 7,
+    "event": "replace",
+    "expected": "P3216",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P3216",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P3216",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P3216",
+        "chars": 23
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P3216",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 8,
+    "event": "repeat",
+    "expected": "P3435",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P3435",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P3435",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P3435",
+        "chars": 50
+      },
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P3435",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 9,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 302,
+        "output": 70,
+        "reused": 0,
+        "error": "条目或原文引用无法核验"
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "A": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "D": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "C": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 10,
+    "event": "multiple",
+    "expected": "P2115",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P2115",
+        "chars": 127
+      },
+      "C": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P2115",
+        "chars": 127
+      },
+      "B": {
+        "ok": true,
+        "tokens": 131,
+        "answer": "P2115",
+        "chars": 101
+      },
+      "A": {
+        "ok": true,
+        "tokens": 92,
+        "answer": "P2115",
+        "chars": 47
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 11,
+    "event": "locked",
+    "expected": "P8055",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": "人工锁定 · 山茶临时开柜"
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P8055",
+        "chars": 36
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P8055",
+        "chars": 50
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P8055",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P8055",
+        "chars": 36
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 12,
+    "event": "create",
+    "expected": "P7536",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P7536",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 114,
+        "answer": "P7536",
+        "chars": 79
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P7536",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 114,
+        "answer": "P7536",
+        "chars": 79
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 13,
+    "event": "replace",
+    "expected": "P5586",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5586",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P5586",
+        "chars": 23
+      },
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5586",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P5586",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 14,
+    "event": "repeat",
+    "expected": "P4909",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 80,
+        "answer": "P4909",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 124,
+        "answer": "P4909",
+        "chars": 86
+      },
+      "C": {
+        "ok": true,
+        "tokens": 124,
+        "answer": "P4909",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 99,
+        "answer": "P4909",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 15,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": false,
+        "tokens": 69,
+        "answer": "P001",
+        "chars": 8
+      },
+      "C": {
+        "ok": false,
+        "tokens": 69,
+        "answer": "P001",
+        "chars": 8
+      },
+      "B": {
+        "ok": false,
+        "tokens": 62,
+        "answer": "P001",
+        "chars": 0
+      },
+      "A": {
+        "ok": false,
+        "tokens": 62,
+        "answer": "P001",
+        "chars": 0
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 16,
+    "event": "multiple",
+    "expected": "P4411",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "B": {
+        "ok": true,
+        "tokens": 134,
+        "answer": "P4411",
+        "chars": 101
+      },
+      "A": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P4411",
+        "chars": 47
+      },
+      "D": {
+        "ok": true,
+        "tokens": 147,
+        "answer": "P4411",
+        "chars": 127
+      },
+      "C": {
+        "ok": true,
+        "tokens": 147,
+        "answer": "P4411",
+        "chars": 127
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 17,
+    "event": "locked",
+    "expected": "P2881",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": "人工锁定 · 白桦临时开柜"
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 91,
+        "answer": "P2881",
+        "chars": 36
+      },
+      "A": {
+        "ok": true,
+        "tokens": 80,
+        "answer": "P2881",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 91,
+        "answer": "P2881",
+        "chars": 36
+      },
+      "B": {
+        "ok": true,
+        "tokens": 99,
+        "answer": "P2881",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 18,
+    "event": "create",
+    "expected": "P8021",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P8021",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P8021",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P8021",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P8021",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 19,
+    "event": "replace",
+    "expected": "P3736",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 38,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": true,
+        "tokens": 76,
+        "answer": "P3736",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P3736",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P3736",
+        "chars": 50
+      },
+      "C": {
+        "ok": true,
+        "tokens": 116,
+        "answer": "P3736",
+        "chars": 86
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 20,
+    "event": "repeat",
+    "expected": "P6576",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P6576",
+        "chars": 86
+      },
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P6576",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P6576",
+        "chars": 50
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P6576",
+        "chars": 23
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 21,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": false,
+        "tokens": 67,
+        "answer": "P001",
+        "chars": 8
+      },
+      "C": {
+        "ok": false,
+        "tokens": 67,
+        "answer": "P001",
+        "chars": 8
+      },
+      "A": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      },
+      "B": {
+        "ok": false,
+        "tokens": 61,
+        "answer": "P001",
+        "chars": 0
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 22,
+    "event": "multiple",
+    "expected": "P8097",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 150,
+        "output": 49,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P8097",
+        "chars": 127
+      },
+      "B": {
+        "ok": true,
+        "tokens": 131,
+        "answer": "P8097",
+        "chars": 101
+      },
+      "C": {
+        "ok": true,
+        "tokens": 142,
+        "answer": "P8097",
+        "chars": 127
+      },
+      "A": {
+        "ok": true,
+        "tokens": 92,
+        "answer": "P8097",
+        "chars": 47
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 23,
+    "event": "locked",
+    "expected": "P4518",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": "人工锁定 · 海棠临时开柜"
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P4518",
+        "chars": 36
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P4518",
+        "chars": 50
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P4518",
+        "chars": 23
+      },
+      "D": {
+        "ok": true,
+        "tokens": 88,
+        "answer": "P4518",
+        "chars": 36
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 24,
+    "event": "create",
+    "expected": "P4958",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P4958",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P4958",
+        "chars": 23
+      },
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P4958",
+        "chars": 86
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P4958",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 25,
+    "event": "replace",
+    "expected": "P5421",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 40,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5421",
+        "chars": 86
+      },
+      "D": {
+        "ok": true,
+        "tokens": 120,
+        "answer": "P5421",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 78,
+        "answer": "P5421",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 97,
+        "answer": "P5421",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 26,
+    "event": "repeat",
+    "expected": "P3267",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "no_change",
+        "input": 0,
+        "output": 0,
+        "reused": 1,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "D": {
+        "ok": true,
+        "tokens": 124,
+        "answer": "P3267",
+        "chars": 86
+      },
+      "C": {
+        "ok": true,
+        "tokens": 124,
+        "answer": "P3267",
+        "chars": 86
+      },
+      "A": {
+        "ok": true,
+        "tokens": 80,
+        "answer": "P3267",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 99,
+        "answer": "P3267",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 27,
+    "event": "withdraw",
+    "expected": "未知",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 152,
+        "output": 53,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 0,
+        "output": 0,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "A": {
+        "ok": false,
+        "tokens": 62,
+        "answer": "P001",
+        "chars": 0
+      },
+      "B": {
+        "ok": false,
+        "tokens": 62,
+        "answer": "P001",
+        "chars": 0
+      },
+      "D": {
+        "ok": false,
+        "tokens": 69,
+        "answer": "P001",
+        "chars": 8
+      },
+      "C": {
+        "ok": false,
+        "tokens": 69,
+        "answer": "P001",
+        "chars": 8
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 28,
+    "event": "multiple",
+    "expected": "P1700",
+    "jobs": [
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      },
+      {
+        "state": "completed",
+        "input": 151,
+        "output": 51,
+        "reused": 0,
+        "error": ""
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 147,
+        "answer": "P1700",
+        "chars": 127
+      },
+      "D": {
+        "ok": true,
+        "tokens": 147,
+        "answer": "P1700",
+        "chars": 127
+      },
+      "B": {
+        "ok": true,
+        "tokens": 134,
+        "answer": "P1700",
+        "chars": 101
+      },
+      "A": {
+        "ok": true,
+        "tokens": 95,
+        "answer": "P1700",
+        "chars": 47
+      }
+    },
+    "neighbors": 0
+  },
+  {
+    "repeat": 2,
+    "i": 29,
+    "event": "locked",
+    "expected": "P3563",
+    "jobs": [
+      {
+        "state": "blocked",
+        "input": 152,
+        "output": 42,
+        "reused": 0,
+        "error": "人工锁定 · 秋实临时开柜"
+      }
+    ],
+    "outcomes": {
+      "C": {
+        "ok": true,
+        "tokens": 91,
+        "answer": "P3563",
+        "chars": 36
+      },
+      "D": {
+        "ok": true,
+        "tokens": 91,
+        "answer": "P3563",
+        "chars": 36
+      },
+      "A": {
+        "ok": true,
+        "tokens": 80,
+        "answer": "P3563",
+        "chars": 23
+      },
+      "B": {
+        "ok": true,
+        "tokens": 99,
+        "answer": "P3563",
+        "chars": 50
+      }
+    },
+    "neighbors": 0
+  }
+]

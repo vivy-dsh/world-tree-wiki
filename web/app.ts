@@ -93,7 +93,17 @@ function edit(id, body, version, extra: { raw?: string; token?: string; append?:
   $('slug').value = id
   $('slug').readOnly = version > 0 || !!extra.token
   $('body').value = body
-  for (const key of ['new', 'import', 'source', 'graph', 'maintain', 'evidence', 'settings', 'activity'])
+  for (const key of [
+    'new',
+    'import',
+    'source',
+    'graph',
+    'maintain',
+    'evidence',
+    'settings',
+    'jobs',
+    'activity',
+  ])
     $(key).disabled = true
   $(version ? 'body' : 'slug').focus()
 }
@@ -101,7 +111,17 @@ function finish() {
   editing = null
   $('edit').hidden = true
   $('reader').hidden = false
-  for (const key of ['new', 'import', 'source', 'graph', 'maintain', 'evidence', 'settings', 'activity'])
+  for (const key of [
+    'new',
+    'import',
+    'source',
+    'graph',
+    'maintain',
+    'evidence',
+    'settings',
+    'jobs',
+    'activity',
+  ])
     $(key).disabled = false
 }
 function highlight() {
@@ -118,7 +138,8 @@ async function openPage(id) {
   const bar = el('div', '')
   bar.className = 'bar'
   bar.append(el('small', id + '   /   v' + page.version))
-  if (mode === 'local') bar.append(button('编辑页面', () => edit(id, page.body, page.version)))
+  if (mode === 'local')
+    bar.append(button('编辑页面', () => edit(id, page.manual ?? page.body, page.version)))
   if (mode === 'local' && withKernel)
     bar.append(
       button('查看分块', async () => {
@@ -167,6 +188,7 @@ async function openPage(id) {
   }
   if (page.meta)
     bar.append(
+      ...(page.meta.claims.length ? [] : [button('编纂知识', () => compilePanel(page))]),
       button('页面属性', () => propertiesPanel(page)),
       el(
         'small',
@@ -175,6 +197,36 @@ async function openPage(id) {
     )
   const article = el('article', '')
   article.innerHTML = page.html
+  if (page.stale) article.prepend(el('p', '有 ' + page.stale + ' 条依据已更新，相关条款已隐藏。'))
+  if (page.meta?.claims.length) {
+    const list = el('section', '')
+    list.append(el('h3', '核验来源'))
+    for (const [i, fact] of page.meta.claims.entries()) {
+      list.append(
+        button(
+          i +
+            1 +
+            ' · ' +
+            fact.ref.pageId +
+            ' · v' +
+            fact.ref.revision +
+            ' · 第 ' +
+            fact.ref.chunkId +
+            ' 段',
+          async () => {
+            const hit = await api('resolve', {}, { ref: fact.ref })
+            showDialog('核验原文')
+            $('detail').append(
+              el('blockquote', fact.quote),
+              el('pre', hit.text),
+              button('打开资料', () => go(fact.ref.pageId)),
+            )
+          },
+        ),
+      )
+    }
+    article.append(list)
+  }
   for (const a of article.querySelectorAll('a')) {
     a.target = '_blank'
     a.rel = 'noopener noreferrer'
@@ -340,7 +392,7 @@ $('file').onchange = () =>
     if (!raw.trim()) throw Error('原文为空')
     edit(
       replacing?.id ?? f.name.replace(/\.(md|markdown)$/i, ''),
-      appending ? replacing.body + '\n\n' + raw : raw,
+      appending ? (replacing.manual ?? replacing.body) + '\n\n' + raw : raw,
       replacing?.version ?? 0,
       { raw, append: appending },
     )
@@ -406,6 +458,7 @@ async function start() {
   $('workspace').hidden = mode !== 'local'
   $('detail').replaceChildren()
   $('error').hidden = true
+  for (const k of ['list', 'reader', 'relations']) $(k).replaceChildren()
   if (mode === 'local') await updatePolicy()
   $('evidence').hidden = false
   $('maintain').hidden = mode !== 'local'
@@ -611,6 +664,30 @@ async function settingsPanel() {
   )
   for (const b of p.backups)
     box.append(button('恢复为新库 · ' + b.saved + ' UTC', () => create(b.id), 'row'))
+  box.append(el('h3', '单任务预算'))
+  const inputs = Object.entries({
+    tokens: 'Token 上限',
+    pages: '页面上限',
+    calls: '调用次数',
+    seconds: '运行秒数',
+    money: '金额上限（元，可空）',
+    inputPrice: '输入单价（元/百万 Token）',
+    outputPrice: '输出单价（元/百万 Token）',
+  }).map(([k, label]) => [k, field(box, label, String(p.budget[k] ?? ''))] as const)
+  box.append(
+    button('保存预算', async () => {
+      await api(
+        'budget',
+        {},
+        {
+          ...Object.fromEntries(
+            inputs.map(([k, node]) => [k, node.value.trim() === '' ? null : Number(node.value)]),
+          ),
+        },
+      )
+      await settingsPanel()
+    }),
+  )
   box.append(el('h3', '最近授权和活动'))
   for (const e of p.events)
     box.append(el('p', e.saved + ' · ' + e.actor + ' · ' + e.action + ' · ' + e.detail))
@@ -752,3 +829,128 @@ async function inspect(id) {
 }
 $('settings').onclick = () => run(settingsPanel)
 $('activity').onclick = () => run(activities)
+const phases = {
+  queued: '等待',
+  extracting: '提取中',
+  resolving: '身份核对',
+  planning: '规划中',
+  validating: '校验中',
+  committing: '发布中',
+  completed: '已完成',
+  no_change: '无变化',
+  preview: '待发布',
+  interrupted: '已中断',
+  blocked: '已暂停',
+  failed: '失败',
+  cancelled: '已取消',
+}
+async function compilePanel(page) {
+  const { pages } = await api('pages')
+  showDialog('编纂知识')
+  const d = $('detail')
+  d.append(el('p', '所选资料的原文将交给已配置的本机模型。自动条款与人工正文分开保存。'))
+  const choices = pages
+    .filter((p) => !p.meta.claims.length && !p.meta.target)
+    .map((p) => {
+      const input = field(d, p.title + ' · ' + p.id + ' v' + p.version)
+      input.type = 'checkbox'
+      input.checked = p.id === page.id
+      return { input, ref: p.ref }
+    })
+  const reason = field(d, '变更依据', '依据最新资料编纂条款')
+  const key = crypto.randomUUID()
+  async function submit(mode: string) {
+    const sources = choices.filter((c) => c.input.checked).map((c) => c.ref)
+    if (!sources.length) throw Error('请至少选择一份资料')
+    if (mode === 'retract' && !confirm('将归档所选来源，并撤回对应的自动条款。确认继续？')) return
+    const result = await api('compile', {}, { sources, mode, reason: reason.value, idempotencyKey: key })
+    await jobPanel(result.id)
+  }
+  if (withModel)
+    d.append(
+      button('预览计划', () => submit('preview')),
+      button('编纂并发布', () => submit('publish'), 'primary'),
+    )
+  else d.append(el('p', '未配置本地模型，可用离线摘要、人工编辑或撤回来源。'))
+  d.append(button('撤回来源', () => submit('retract')))
+}
+function cost(j) {
+  return [
+    j.calls + ' 次调用',
+    '复用 ' + j.reused + ' 段',
+    '输入 ' + j.input,
+    '输出 ' + j.output,
+    (j.estimated ? '估算' : '已报告') + ' Token',
+    j.reserved ? '未确认预留 ' + j.reserved : '',
+    Math.round(j.elapsed / 100) / 10 + ' 秒',
+    j.cost == null ? '价格未知' : '约 ' + j.cost.toFixed(6) + ' 元',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+async function jobList() {
+  const rows = await api('jobs')
+  showDialog('编纂任务')
+  const d = $('detail')
+  if (!rows.length) d.append(el('p', '从资料页点击「编纂知识」开始。'))
+  for (const j of rows)
+    d.append(
+      button(
+        phases[j.state] + ' · ' + j.sources.map((s) => s.pageId).join('、') + ' · ' + j.actor,
+        () => jobPanel(j.id),
+        'row',
+      ),
+      el('small', cost(j)),
+    )
+}
+async function jobPanel(id) {
+  const j = await api('job', { id })
+  showDialog('编纂任务 · ' + phases[j.state])
+  const d = $('detail'),
+    stamp = el(
+      'small',
+      new Date(j.created).toLocaleString() + ' · ' + (j.model ?? '无模型') + ' · ' + j.actor,
+    )
+  d.append(
+    stamp,
+    el('p', j.reason),
+    el('small', cost(j)),
+    el('p', '资料 · ' + j.sources.map((s) => s.pageId + ' v' + s.revision).join('、')),
+  )
+  if (j.error) d.append(el('p', j.error))
+  for (const page of j.plan) {
+    d.append(
+      el('h3', (page.op === 'create' ? '新建' : '更新') + ' · ' + page.id + ' / v' + page.expected),
+    )
+    for (const item of page.items)
+      d.append(
+        el('blockquote', item.quote),
+        el('small', item.ref.pageId + ' · 第 ' + item.ref.chunkId + ' 段'),
+      )
+  }
+  const act = async (action) => {
+    await api('job', {}, { id, action })
+    await jobPanel(id)
+  }
+  if (j.operationId) {
+    d.append(button('查看变更与回滚', () => inspect(j.operationId), 'primary'))
+    await refresh()
+    if (current && catalog.has(current.id) && j.mode !== 'retract') await openPage(current.id)
+    else if (j.mode === 'retract') {
+      current = null
+      $('reader').replaceChildren()
+      $('relations').replaceChildren()
+    }
+  } else if (j.state === 'preview') d.append(button('发布计划', () => act('publish'), 'primary'))
+  else if (['failed', 'interrupted', 'blocked'].includes(j.state))
+    d.append(button('从检查点继续', () => act('resume')))
+  else if (!['cancelled', 'no_change'].includes(j.state)) {
+    setTimeout(() => {
+      if ($('dialog').open && stamp.isConnected) run(() => jobPanel(id))
+    }, 900)
+  }
+  if (!['cancelled', 'completed', 'no_change'].includes(j.state))
+    d.append(button('取消任务', () => act('cancel')))
+  d.append(button('全部任务', jobList))
+}
+$('jobs').onclick = () => run(jobList)

@@ -62,7 +62,24 @@ export function openSpaces(file: string, seed = false) {
       }
       const cloned = new DatabaseSync(location(id))
       try {
-        cloned.exec("UPDATE policy SET mode='off',epoch=epoch+1; DELETE FROM grants;")
+        cloned.exec("BEGIN IMMEDIATE;UPDATE policy SET mode='off',epoch=epoch+1; DELETE FROM grants;")
+        const remap = (s) =>
+          JSON.stringify(JSON.parse(s, (key, value) => (key === 'libraryId' ? id : value)))
+        for (const row of cloned.prepare('SELECT rowid,data FROM attributes').all())
+          cloned.prepare('UPDATE attributes SET data=? WHERE rowid=?').run(remap(row.data), row.rowid)
+        for (const row of cloned.prepare('SELECT seq,record FROM operations').all())
+          cloned.prepare('UPDATE operations SET record=? WHERE seq=?').run(remap(row.record), row.seq)
+        if (cloned.prepare("SELECT 1 FROM sqlite_master WHERE name='jobs'").get()) {
+          for (const row of cloned.prepare('SELECT id,data FROM jobs').all()) {
+            const j = JSON.parse(remap(row.data))
+            if (!['completed', 'no_change', 'cancelled'].includes(j.state)) {
+              j.state = 'cancelled'
+              j.error = '从备份恢复后需重新授权并发起任务'
+            }
+            cloned.prepare('UPDATE jobs SET data=?,lease=NULL WHERE id=?').run(JSON.stringify(j), row.id)
+          }
+        }
+        cloned.exec('COMMIT')
       } finally {
         cloned.close()
       }

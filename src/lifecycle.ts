@@ -194,6 +194,8 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate, get
     const issues = rows.flatMap((p) =>
       [...new Set(p.missing)].map((target) => ({ id: p.id, issue: '待补或歧义链接 · ' + target })),
     )
+    for (const p of rows)
+      if (p.stale) issues.push({ id: p.id, issue: '来源已变更，已隔离 ' + p.stale + ' 条知识' })
     const linked = new Set(rows.flatMap((p) => p.edges))
     for (const p of rows)
       if (!linked.has(p.id) && !p.edges.length) issues.push({ id: p.id, issue: '孤立页面' })

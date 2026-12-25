@@ -1,0 +1,164 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { setTimeout as delay } from 'node:timers/promises'
+import { openLibrary } from '../src/library.ts'
+import { segments, parseFacts } from '../src/extract.ts'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+const sources = (...ids) => ids.map((pageId) => ({ pageId, revision: 1 }))
+const request = (id, mode = 'publish', refs = sources('memo')) => ({
+  sources: refs,
+  mode,
+  reason: '纪要',
+  idempotencyKey: id,
+})
+async function wait(db, job, actor) {
+  for (let i = 0; i < 200; i++) {
+    const j = db.jobs.read(job.id, actor)
+    if (
+      ['blocked', 'failed', 'preview', 'cancelled', 'completed', 'no_change', 'interrupted'].includes(
+        j.state,
+      )
+    )
+      return j
+    await delay(10)
+  }
+  throw Error('job timeout')
+}
+async function setup(t, respond, file = ':memory:') {
+  const db = openLibrary(file, false)
+  const server = createServer(async (req, res) => {
+    let body = ''
+    for await (const c of req) body += c
+    const chunks = JSON.parse(JSON.parse(body).messages[1].content)
+    const items = respond
+      ? await respond(chunks)
+      : chunks.flatMap((c) =>
+          c.text
+            .split('\n')
+            .filter(Boolean)
+            .map((quote) => ({ quote, title: quote.split('：')[0], kind: 'concept', handle: c.handle })),
+        )
+    res.end(
+      JSON.stringify({
+        choices: [{ message: { content: JSON.stringify({ items }) } }],
+        usage: { prompt_tokens: 200, completion_tokens: 51 },
+      }),
+    )
+  })
+  await new Promise((r) => server.listen(0, '127.0.0.1', r))
+  t.after(() => {
+    server.close()
+    if (file === ':memory:') db.close()
+  })
+  const model = { url: new URL('http://127.0.0.1:' + server.address().port), name: 'fixture' }
+  db.save({ id: 'memo', version: 0, body: '退款：封账后冲正。\n支付：原路退回。' })
+  return { db, model, run: (input, actor) => wait(db, db.jobs.start(input, model, actor), actor) }
+}
+test('preview and publication use the same checkpoint; a multi-page retraction preserves other evidence', async (t) => {
+  const { db, model, run } = await setup(t)
+  db.save({ id: 'second', version: 0, body: '退款：封账后冲正。' })
+  db.save({ id: 'human', version: 0, body: '# 支付\n人工段' })
+  const j = await run(request('p', 'preview', sources('memo', 'second')))
+  assert.equal(j.state, 'preview')
+  assert.equal(j.plan.length, 2)
+  assert.throws(() => db.read('退款'), { status: 404 })
+  const result = await wait(db, db.jobs.resume(j.id, model, undefined, true))
+  assert.equal(result.state, 'completed', result.error)
+  assert.equal(result.reused, 2)
+  assert.equal(result.input, 400)
+  assert.equal(db.read('退款').meta.claims.length, 2)
+  assert.match(db.read('human').body, /人工段/)
+  assert.match(db.read('human').body, /原路退回/)
+  assert.equal((await run(request('same'))).state, 'no_change')
+  const removed = await run(request('delete', 'retract'))
+  assert.equal(removed.state, 'completed', removed.error)
+  assert.throws(() => db.read('memo'), { status: 404 })
+  assert.match(db.read('退款').body, /冲正/)
+  assert.doesNotMatch(db.read('human').body, /原路退回/)
+  assert.equal(db.read('human').manual, '# 支付\n人工段')
+  db.apply({ operationId: removed.operationId, reason: '撤销来源回收', idempotencyKey: 'inverse' })
+  assert.match(db.read('human').body, /原路退回/)
+  assert.equal(db.read('human').meta.claims[0].ref.revision, 3)
+})
+test('new revision hides stale knowledge before replacement or when model unavailable', async (t) => {
+  const { db, run } = await setup(t)
+  await run(request('a'))
+  db.save({ id: 'memo', version: 1, body: '退款：需要审核。' })
+  assert.doesNotMatch(db.read('退款').body, /冲正/)
+  assert.equal(db.search('冲正').length, 0)
+  assert.equal(db.read('退款').stale, 1)
+  const r = request('b', 'publish', [{ pageId: 'memo', revision: 2 }])
+  assert.equal((await wait(db, db.jobs.start(r, null))).state, 'blocked')
+  const j = await run({ ...r, idempotencyKey: 'c' })
+  assert.equal(j.state, 'completed', j.error)
+  assert.match(db.read('退款').body, /需要审核/)
+  assert.equal(db.read('支付').meta.claims.length, 0)
+})
+test('bad evidence, locked pages and tight budgets cannot publish', async (t) => {
+  const { db, run } = await setup(t, () => [
+    { title: '退款', kind: 'concept', handle: 'c1', quote: '退款：捏造' },
+  ])
+  const bad = await run(request('a'))
+  assert.equal(bad.state, 'blocked')
+  assert.equal(bad.calls, 2)
+  db.jobs.budget({ calls: 1, tokens: 10, pages: 2, seconds: 30 })
+  const low = await run(request('b'))
+  assert.equal(low.calls, 0)
+  assert.equal(low.state, 'blocked')
+  assert.equal(db.search().length, 1)
+  const second = await setup(t)
+  second.db.apply({
+    changes: [{ op: 'create', slug: '支付', locked: true, body: '人工', expected: 0 }],
+    idempotencyKey: 'lock',
+    reason: '人工',
+  })
+  assert.equal((await second.run(request('abc'))).state, 'blocked')
+  assert.throws(() => second.db.read('退款'), { status: 404 })
+})
+test('cancellation, concurrent source edits, and revocation fence off late model results', async (t) => {
+  for (const action of ['cancel', 'edit', 'revoke']) {
+    const { db, model } = await setup(t, async ([c]) => {
+      await delay(70)
+      return [{ title: '支付', kind: 'concept', quote: '支付：原路退回。', handle: c.handle }]
+    })
+    const actor = { id: 'user', epoch: db.configure('auto').epoch }
+    const j = db.jobs.start(request('k'), model, actor)
+    await delay(15)
+    if (action === 'cancel') db.jobs.cancel(j.id)
+    if (action === 'edit') db.save({ id: 'memo', body: '修改', version: 1 })
+    if (action === 'revoke') db.configure('off')
+    const end = await wait(db, j)
+    assert.ok(['cancelled', 'blocked'].includes(end.state), end.state)
+    assert.throws(() => db.read('支付'), { status: 404 })
+  }
+})
+test('checkpoint after restart, duplicate request and long Unicode segments', async (t) => {
+  const file = join(mkdtempSync(join(tmpdir(), 'compile-')), 'db')
+  const { db, model, run } = await setup(t, null, file)
+  const job = await run(request('a', 'preview'))
+  db.close()
+  const restored = openLibrary(file, false)
+  t.after(restored.close)
+  const published = await wait(restored, restored.jobs.resume(job.id, model, undefined, true))
+  assert.equal(published.state, 'completed')
+  assert.equal(restored.jobs.start(request('a', 'preview'), model).operationId, published.operationId)
+  const parts = segments([{ handle: 'x', text: '🍏'.repeat(8100), ref: {} }])
+  assert.ok(parts.length >= 3)
+  assert.throws(() => parseFacts('{"items":[{"handle":"c99"}]}', parts[0]))
+})
+
+test('money limit requires pricing before inference and records actual cost', async (t) => {
+  const { db, run } = await setup(t)
+  const limits = { calls: 2, tokens: 10000, pages: 4, seconds: 30, money: 1 }
+  db.jobs.budget(limits)
+  const denied = await run(request('no-price'))
+  assert.equal(denied.state, 'blocked')
+  assert.equal(denied.calls, 0)
+  db.jobs.budget({ ...limits, inputPrice: 1, outputPrice: 2 })
+  const result = await run(request('priced'))
+  assert.equal(result.state, 'completed', result.error)
+  assert.equal(result.cost, 302 / 1e6)
+})

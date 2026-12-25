@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { isAbsolute, join } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { localModel } from './generate.ts'
 import { openSpaces, type Spaces } from './space.ts'
 import { fail } from './library.ts'
 import { createHandler } from './server.ts'
@@ -86,6 +87,18 @@ function provider(ctx: Host, spaces: Spaces, active: () => boolean) {
     ],
     ['draft', 'Stage Markdown for review', { id: text, version: integer, body: text }, 'draft'],
     ['evidence', 'Find original passages or verify a ref', { query: text, ref: obj }, 'evidence'],
+    [
+      'compile',
+      'Compile an array of {pageId,revision} sources. Mode preview, publish or retract.',
+      { mode: text, sources: list, idempotencyKey: text, reason: text },
+      'compile',
+    ],
+    [
+      'job',
+      'Read, cancel, resume or publish a preview by job id.',
+      { id: text, action: text },
+      'compile',
+    ],
     ['history', 'List changes or inspect one operation', { operationId: text }, 'history'],
     [
       'apply',
@@ -154,6 +167,15 @@ function provider(ctx: Host, spaces: Spaces, active: () => boolean) {
               return db.stage(a, actor)
             case 'evidence':
               return a.ref ? db.resolve(a.ref) : db.evidence(a.query ?? '', null).slice(0, 12)
+            case 'compile':
+              return db.jobs.start(a, localModel(process.env), actor)
+            case 'job': {
+              if (a.action === 'read') return db.jobs.read(a.id, actor)
+              if (a.action === 'cancel') return db.jobs.cancel(a.id, actor)
+              if (a.action === 'publish' || a.action === 'resume')
+                return db.jobs.resume(a.id, localModel(process.env), actor, a.action === 'publish')
+              fail(400, '未知任务动作')
+            }
             case 'history':
               return a.operationId ? db.detail(a.operationId) : db.history().slice(0, 20)
             case 'revert':

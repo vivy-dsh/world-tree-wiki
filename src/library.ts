@@ -1,5 +1,7 @@
 import { migrate, checkedBackup } from './space.ts'
 import { changes } from './changes.ts'
+import { compiler } from './jobs.ts'
+import { renderClaims } from './extract.ts'
 import { lifecycle } from './lifecycle.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
@@ -52,6 +54,7 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
   let ops: ReturnType<typeof changes>
   const wiki = lifecycle(db, { snapshot, parse, revision, insert, validate, getOps: () => ops })
   ops = changes(db, libraryId, { validate, snapshot, revision }, legacy)
+  const jobs = compiler(db, libraryId, ops, snapshot)
   const all = db.prepare(
     "SELECT * FROM heads WHERE action!='archive' ORDER BY saved DESC, (SELECT rowid FROM revisions r WHERE r.id=heads.id AND r.version=heads.version) DESC",
   )
@@ -95,14 +98,27 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
   }
   function snapshot() {
     type Row = { id: string; version: number; body: string; hash: string | null }
-    const rows = (all.all() as Row[]).map((row) => ({
-      ...parse(row.id, row.body),
-      ...row,
-      meta: ops.meta(row.id, row.version),
-      category: 'wiki',
-      edges: [] as string[],
-      missing: [] as string[],
-    }))
+    const heads = all.all() as Row[]
+    const versions = new Map(heads.map((r) => [r.id, r.version]))
+    const rows = heads.map((row) => {
+      const meta = ops.meta(row.id, row.version)
+      const claims = meta.claims ?? []
+      const active = claims.filter(
+        (c) => c.ref.libraryId === libraryId && versions.get(c.ref.pageId) === c.ref.revision,
+      )
+      const body = row.body + renderClaims(active)
+      return {
+        ...parse(row.id, body),
+        ...row,
+        manual: row.body,
+        body,
+        meta: { ...meta, claims: active },
+        stale: claims.length - active.length,
+        category: 'wiki',
+        edges: [] as string[],
+        missing: [] as string[],
+      }
+    })
     const byId = new Map(rows.map((p) => [p.id, p]))
     for (const p of rows) {
       p.edges = []
@@ -195,6 +211,8 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
           ]
         }),
       ),
+      manual: p.manual,
+      stale: p.stale,
       hash: p.hash,
       body: p.body,
       related,
@@ -203,6 +221,7 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
     }
   }
   return {
+    jobs,
     ...wiki,
     ...ops,
     libraryId,
@@ -211,6 +230,9 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
     read,
     save,
     search,
-    close: () => db.close(),
+    close: () => {
+      jobs.close()
+      db.close()
+    },
   }
 }
