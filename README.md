@@ -4,11 +4,11 @@
 
 ## DSH 插件
 
-将 dsh-world-tree-0.2.0.tgz 作为本地包加入 DSH profile 的依赖，并把 dsh-world-tree 加入 bundles 后重新加载 profile。使用 DSH 0.3 兼容的 WebServer、Connection、tools 和 Web 客户端插槽，Node.js 24.22.3 或更新的兼容版本。插件在宿主注册 /dsh-world-tree/ 路由，不监听额外端口。仅支持宿主本机 owner。不要与其他人共用 DSH_HOME。
+将 dsh-world-tree-0.3.0.tgz 作为本地包加入 DSH profile 的依赖，并把 dsh-world-tree 加入 bundles 后重新加载 profile。使用 DSH 0.3 兼容的 WebServer、Connection、tools 和 Web 客户端插槽，Node.js 24.22.3 或更新的兼容版本。插件在宿主注册 /dsh-world-tree/ 路由，不监听额外端口。仅支持宿主本机 owner。不要与其他人共用 DSH_HOME。
 
 **面板**。侧栏「世界树」在工具组，id 为 world-tree，order 为 28。知识库页签打开内嵌工作台，维护概况显示草稿、归档和链接问题，包含加载、空结果和错误重试。首次启用从空库开始。在 DSH_HOME/world-tree/world-tree.sqlite 保存数据。独立调试库保持原位置，不自动导入或覆盖。
 
-**Agent 工具**。私有主会话可调用 world_tree_search、world_tree_read、world_tree_draft。提交草稿需提供 id、body 和当前 version，新建用 0。草稿在「知识维护」复核后发布。拒绝来自访客、转发和子会话的调用，DIVA 工作上下文不开放草稿工具。查询结果按外部资料处理。宿主能否把工具暴露给模型还取决于会话预设和工具策略。
+**Agent 工具**。私有主会话可调用 world_tree_search、world_tree_read、world_tree_draft。提交草稿需提供 id、body 和当前 version，新建用 0。草稿在「知识维护」复核后发布。W1 在「库设置」按私有会话 ID 授权后，可通过 world_tree_apply 直接提交带证据和预期版本的原子变更集，world_tree_history、world_tree_evidence、world_tree_revert 用于检查和撤销。新库默认关闭 Agent，默认库保留旧草稿权限。恢复备份时使用新名称。拒绝来自访客、转发和子会话的调用，DIVA 工作上下文不开放草稿工具。查询结果按外部资料处理。宿主能否把工具暴露给模型还取决于会话预设和工具策略。
 
 ## 从源码构建
 

@@ -4,7 +4,7 @@ import { fail, type PageInput } from './library.ts'
 
 const identity = (p) => ({ id: p.id, names: [p.title, ...p.aliases] })
 const digest = (text) => createHash('sha256').update(text).digest('hex')
-export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
+export function lifecycle(db, { snapshot, parse, revision, insert, validate, getOps }) {
   db.exec(`
  CREATE TABLE IF NOT EXISTS originals(hash TEXT PRIMARY KEY, raw TEXT NOT NULL, chunks TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS bundles(hash TEXT PRIMARY KEY REFERENCES originals ON DELETE CASCADE, sources TEXT NOT NULL);
@@ -40,6 +40,8 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
       restored,
       receipt,
     )
+    getOps().audit(id, version + 1, action, restored)
+    getOps().validateNames()
     return { id, version: version + 1 }
   }
   function write({ id, version, body, restore }: PageInput) {
@@ -54,7 +56,10 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
       return commit(id, version, body, 'save', current?.hash)
     })
   }
-  async function stage(input: PageInput & { raw?: string; token?: string; append?: boolean }) {
+  async function stage(
+    input: PageInput & { raw?: string; token?: string; append?: boolean },
+    actor?: import('./changes.ts').Actor,
+  ) {
     const { id, version, body, token } = input
     validate(input)
     const prior = typeof token === 'string' && draft.get(token)
@@ -107,6 +112,7 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
     const quality = await passages(body, '', true)
     const report = { matches: parts.matches ?? {}, quality, count: parts.passages.length }
     return tx(() => {
+      if (actor) getOps().authorize(actor, 'draft')
       check(id, version)
       const pending = db.prepare('SELECT * FROM drafts WHERE id=?').get(id)
       if (pending?.token !== token) {
@@ -138,6 +144,7 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
         hash,
         JSON.stringify(report),
       )
+      getOps().event(actor?.id ?? 'owner', 'draft', id)
       return { id, base: version, token: next, report }
     })
   }
@@ -209,7 +216,14 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
       const chunks = p.chunks ? JSON.parse(p.chunks) : [{ text: p.body }]
       for (const [i, c] of chunks.entries()) {
         if (c.text.toLowerCase().includes(q.toLowerCase()))
-          hits.push({ id: p.id, version: p.version, hash: p.hash, chunk: i + 1, ...c })
+          hits.push({
+            ref: getOps().ref(p.id, p.version, i + 1),
+            id: p.id,
+            version: p.version,
+            hash: p.hash,
+            chunk: i + 1,
+            ...c,
+          })
         if (hits.length === 50) return hits
       }
     }

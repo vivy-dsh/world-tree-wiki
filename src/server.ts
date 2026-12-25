@@ -5,7 +5,8 @@ import { readFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import MarkdownIt from 'markdown-it'
-import { openLibrary, fail } from './library.ts'
+import { openSpaces, type Spaces } from './space.ts'
+import { fail } from './library.ts'
 import { connect } from './weknora.ts'
 import { placeLabels } from '../vendor/knj/graph-layout.ts'
 
@@ -44,11 +45,7 @@ async function payload(req) {
     fail(400, 'JSON 格式有误')
   }
 }
-export function createHandler(
-  local: ReturnType<typeof openLibrary>,
-  env: NodeJS.ProcessEnv = {},
-  prefix = '',
-) {
+export function createHandler(spaces: Spaces, env: NodeJS.ProcessEnv = {}, prefix = '') {
   const model = localModel(env)
   let remote
   try {
@@ -80,7 +77,36 @@ export function createHandler(
         fail(403, '仅支持本机同源访问')
       const url = new URL(req.url, 'http://' + host)
       if (!url.pathname.startsWith(prefix + '/')) fail(404, '未知路径')
-      const route = url.pathname.slice(prefix.length)
+      let route = url.pathname.slice(prefix.length)
+      if (route === '/api/v2/libraries') {
+        if (req.method === 'GET') return send(spaces.list())
+        if (req.method !== 'POST' || !req.headers['content-type']?.startsWith('application/json'))
+          fail(415, '请使用 JSON')
+        const body = await payload(req)
+        return send(spaces.create(body.name, body.backup))
+      }
+      const scoped = /^\/api\/v2\/libraries\/([a-z0-9-]+)\/([a-z-]+)$/.exec(route)
+      const libraryId = scoped?.[1] ?? 'default'
+      const local = spaces.get(libraryId)
+      if (scoped) {
+        const action = scoped[2]
+        if (req.method === 'GET') {
+          if (action === 'settings')
+            return send({ ...local.settings(), backups: spaces.backups(libraryId) })
+          if (action === 'operations') return send(local.history())
+          if (action === 'detail') return send(local.detail(url.searchParams.get('id')))
+        }
+        if (req.method === 'POST' && ['grant', 'backup', 'apply', 'revert', 'resolve'].includes(action)) {
+          if (!req.headers['content-type']?.startsWith('application/json')) fail(415, '请使用 JSON')
+          const body = await payload(req)
+          if (action === 'grant') return send(local.configure(body.mode, body.actor))
+          if (action === 'backup') return send(spaces.backup(libraryId))
+          if (action === 'resolve') return send(local.resolve(body.ref, body.historical === true))
+          if ((action === 'revert') !== !!body.operationId) fail(400, '操作类型无效')
+          return send(local.apply(body))
+        }
+        route = '/api/v1/' + action
+      }
       const params = url.searchParams
       const source = params.get('source') ?? 'local'
       if (source !== 'local' && source !== 'weknora') fail(400, '未知来源')
@@ -161,7 +187,7 @@ export function createHandler(
   }
 }
 export function createApp(file: string, env: NodeJS.ProcessEnv = {}) {
-  const local = openLibrary(file)
+  const local = openSpaces(file, true)
   const server = createServer(createHandler(local, env))
   server.on('close', () => local.close())
   return server

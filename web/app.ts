@@ -20,6 +20,8 @@ function el(tag, text) {
   n.textContent = text
   return n
 }
+let library = 'default',
+  generation = 0
 let withModel = false
 let withKernel = false
 let current,
@@ -34,13 +36,21 @@ async function run(fn) {
   try {
     await fn()
   } catch (e) {
+    if (e.name === 'AbortError') return
     $('dialog').close()
     $('error').textContent = e.message
     $('error').hidden = false
   }
 }
 async function api(route, params = {}, data?: unknown) {
-  const url = './api/v1/' + route + '?' + new URLSearchParams({ ...params, source: mode })
+  const seq = generation
+  const path =
+    route === 'libraries'
+      ? './api/v2/libraries'
+      : mode === 'local'
+        ? './api/v2/libraries/' + library + '/' + route
+        : './api/v1/' + route
+  const url = path + '?' + new URLSearchParams({ ...params, source: mode })
   const res = await fetch(
     url,
     data
@@ -48,6 +58,7 @@ async function api(route, params = {}, data?: unknown) {
       : {},
   )
   const body = await res.json()
+  if (seq !== generation) throw new DOMException('切库', 'AbortError')
   if (!res.ok) throw Error(body.error)
   return body
 }
@@ -82,14 +93,16 @@ function edit(id, body, version, extra: { raw?: string; token?: string; append?:
   $('slug').value = id
   $('slug').readOnly = version > 0 || !!extra.token
   $('body').value = body
-  for (const key of ['new', 'import', 'source', 'graph', 'maintain', 'evidence']) $(key).disabled = true
+  for (const key of ['new', 'import', 'source', 'graph', 'maintain', 'evidence', 'settings', 'activity'])
+    $(key).disabled = true
   $(version ? 'body' : 'slug').focus()
 }
 function finish() {
   editing = null
   $('edit').hidden = true
   $('reader').hidden = false
-  for (const key of ['new', 'import', 'source', 'graph', 'maintain', 'evidence']) $(key).disabled = false
+  for (const key of ['new', 'import', 'source', 'graph', 'maintain', 'evidence', 'settings', 'activity'])
+    $(key).disabled = false
 }
 function highlight() {
   for (const b of $('list').children)
@@ -152,6 +165,14 @@ async function openPage(id) {
       }),
     )
   }
+  if (page.meta)
+    bar.append(
+      button('页面属性', () => propertiesPanel(page)),
+      el(
+        'small',
+        (page.meta.folder || '未分类') + ' · ' + page.meta.slug + (page.meta.locked ? ' · 已锁定' : ''),
+      ),
+    )
   const article = el('article', '')
   article.innerHTML = page.html
   for (const a of article.querySelectorAll('a')) {
@@ -171,7 +192,10 @@ async function openPage(id) {
           if (i % 2 === 0) return x
           const [key, label] = x.slice(2, -2).split('|')
           const target = key.split('#')[0].trim().replace(/\.md$/i, '')
-          const dest = page.edges.find((e) => e === target || pageName(e) === target)
+          const dest =
+            page.targets?.[target] && page.edges.includes(page.targets[target])
+              ? page.targets[target]
+              : page.edges.find((e) => e === target || pageName(e) === target)
           return dest ? button(label || target, () => go(dest), 'link') : x
         }),
       )
@@ -240,6 +264,7 @@ async function refresh() {
   for (const p of data.pages) {
     catalog.set(p.id, p)
     const b = button(p.title, () => go(p.id), 'row')
+    if (p.meta?.folder) b.append(el('small', p.meta.folder))
     b.dataset.id = p.id
     if (q)
       b.append(el('small', p.reason === 'neighbor' ? '经 ' + pageName(p.from) + ' 发现' : '直接命中'))
@@ -375,7 +400,13 @@ async function start() {
   current = null
   catalog.clear()
   graph = []
-  mode = $('source').value
+  generation++
+  mode = $('source').value === 'weknora' ? 'weknora' : 'local'
+  library = mode === 'local' ? $('source').value : 'default'
+  $('workspace').hidden = mode !== 'local'
+  $('detail').replaceChildren()
+  $('error').hidden = true
+  if (mode === 'local') await updatePolicy()
   $('evidence').hidden = false
   $('maintain').hidden = mode !== 'local'
   $('new').hidden = $('import').hidden = mode !== 'local'
@@ -389,6 +420,7 @@ window.onbeforeunload = (e) => {
   if (editing) e.preventDefault()
 }
 run(async () => {
+  await loadSpaces()
   const status = await api('status')
   withModel = status.model
   withKernel = status.kernel
@@ -513,3 +545,210 @@ async function maintain() {
   for (const p of issues) detail.append(button(p.id + ' · ' + p.issue, () => go(p.id), 'row'))
 }
 $('maintain').onclick = () => run(maintain)
+const policies = { off: '禁止访问', read: '仅读取', draft: '读取与草稿', auto: '自治发布与回滚' }
+function field<K extends keyof HTMLElementTagNameMap = 'input'>(
+  parent: HTMLElement,
+  label: string,
+  value = '',
+  tag: K = 'input' as K,
+): HTMLElementTagNameMap[K] {
+  const wrap = el('label', label),
+    input = document.createElement(tag)
+  if ('value' in input) input.value = value
+  wrap.className = 'field'
+  wrap.append(input)
+  parent.append(wrap)
+  return input
+}
+async function updatePolicy() {
+  const p = await api('settings')
+  $('policy').textContent =
+    'Agent · ' + policies[p.mode] + (p.grants.length ? ' · ' + p.grants.length + ' 个例外' : '')
+}
+async function loadSpaces(next = 'default') {
+  const libs = await api('libraries')
+  const remote = Array.from($('source').options).find((o) => o.value === 'weknora')
+  $('source').replaceChildren(...libs.map((l) => new Option(l.name, l.id)))
+  if (remote) $('source').add(remote)
+  $('source').value = next
+}
+async function settingsPanel() {
+  const p = await api('settings')
+  showDialog('库设置')
+  const box = $('detail')
+  box.append(el('small', '当前库 · ' + library), el('h3', 'Agent 授权'))
+  const scope = field(box, '私有会话 ID（* 表示所有私有主会话）', '*')
+  const select = field(box, '访问级别', '', 'select')
+  for (const [id, title] of Object.entries(policies)) select.add(new Option(title, id))
+  select.value = p.mode
+  const apply = button(
+    '保存授权',
+    async () => {
+      if (!confirm('修改 ' + scope.value + ' 的权限？设置 * 将清除单独授权。自治允许直接改写并撤销。'))
+        return
+      await api('grant', {}, { mode: select.value, actor: scope.value })
+      await updatePolicy()
+      await settingsPanel()
+    },
+    'primary',
+  )
+  box.append(el('p', '新库默认禁止 Agent 访问。自治仅限已授权范围。资料不会自动发送给模型。'), apply)
+  for (const g of p.grants) box.append(el('p', g.actor + ' · ' + policies[g.mode]))
+  box.append(el('h3', '知识库与备份'))
+  const title = field(box, '新库名称')
+  async function create(backup?: string) {
+    const result = await api('libraries', {}, { name: title.value, backup })
+    $('dialog').close()
+    await loadSpaces(result.id)
+    await start()
+  }
+  box.append(
+    button('创建知识库', () => create()),
+    button('创建备份', async () => {
+      await api('backup', {}, {})
+      await settingsPanel()
+    }),
+  )
+  for (const b of p.backups)
+    box.append(button('恢复为新库 · ' + b.saved + ' UTC', () => create(b.id), 'row'))
+  box.append(el('h3', '最近授权和活动'))
+  for (const e of p.events)
+    box.append(el('p', e.saved + ' · ' + e.actor + ' · ' + e.action + ' · ' + e.detail))
+}
+function propertiesPanel(page) {
+  showDialog('页面属性')
+  const d = $('detail'),
+    slug = field(d, '名称（原名称保留作别名）', page.meta.slug),
+    folder = field(d, '目录', page.meta.folder),
+    aliases = field(d, '别名，用逗号分隔', page.meta.aliases.join(','))
+  const lock = field(d, '保护人工修改')
+  lock.type = 'checkbox'
+  lock.checked = page.meta.locked
+  d.append(
+    el('small', '稳定标识 · ' + page.id),
+    button(
+      '保存属性',
+      async () => {
+        await api(
+          'apply',
+          {},
+          {
+            reason: '调整页面属性',
+            idempotencyKey: crypto.randomUUID(),
+            changes: [
+              {
+                op: slug.value === page.meta.slug ? 'metadata' : 'rename',
+                pageId: page.id,
+                expected: page.version,
+                slug: slug.value,
+                aliases: aliases.value
+                  .split(/[,，]/)
+                  .map((x) => x.trim())
+                  .filter(Boolean),
+                folder: folder.value,
+                locked: lock.checked,
+              },
+            ],
+          },
+        )
+        $('dialog').close()
+        await refresh()
+        await openPage(page.id)
+      },
+      'primary',
+    ),
+  )
+}
+async function activities() {
+  const rows = await api('operations')
+  showDialog('变更记录')
+  const d = $('detail')
+  const search = field(d, '搜索页面、操作者、日期或理由')
+  const list = el('section', '')
+  d.append(list)
+  function filter() {
+    const hits = rows.filter((r) => JSON.stringify(r).includes(search.value))
+    list.replaceChildren()
+    if (!hits.length) list.append(el('p', '暂无记录'))
+    for (const op of hits)
+      list.append(
+        button(
+          op.saved + ' · ' + op.actor + ' · ' + op.reason + ' · ' + op.items.length + ' 页',
+          () => inspect(op.operationId),
+          'row',
+        ),
+      )
+  }
+  search.oninput = filter
+  filter()
+}
+async function inspect(id) {
+  const op = await api('detail', { id })
+  showDialog('变更与撤销预览')
+  const d = $('detail')
+  d.append(el('small', op.actor + ' · ' + op.operationId), el('h3', op.reason))
+  if (op.reverts) d.append(button('查看原操作', () => inspect(op.reverts)))
+  for (const r of op.evidence)
+    d.append(
+      button('核验依据 · ' + r.pageId + ' v' + r.revision, async () => {
+        try {
+          const v = await api('resolve', {}, { ref: r })
+          d.append(el('pre', v.text ?? v.body))
+        } catch (e) {
+          d.append(el('p', e.message))
+        }
+      }),
+    )
+  let conflict = false
+  for (const i of op.items) {
+    const stale = i.current.version !== i.after
+    conflict ||= stale
+    d.append(el('h3', i.id + ' · v' + i.before + ' → v' + i.after + (stale ? ' · 后续有修改' : '')))
+    const grid = el('div', '')
+    grid.className = 'compare'
+    for (const [label, p] of [
+      ['原基准', i.base],
+      ['提交结果', i.written],
+      ...(stale ? [['当前版本', i.current]] : []),
+    ]) {
+      const col = el('section', '')
+      col.append(
+        el('small', label + (p?.archived ? ' · 归档' : '')),
+        el('pre', p?.body ?? '新建'),
+        el('small', p ? JSON.stringify(p.meta) : '撤销时归档'),
+      )
+      grid.append(col)
+    }
+    d.append(grid)
+    if (stale && !i.current.archived)
+      d.append(
+        button('以当前版为基准编辑合并', () => {
+          $('dialog').close()
+          edit(i.id, i.current.body, i.current.version)
+        }),
+      )
+  }
+  if (conflict) {
+    d.append(el('p', '存在版本冲突，整批保持不变。请对照各版本手动合并。'))
+    return
+  }
+  d.append(
+    button(
+      op.reverts ? '重做整批' : '撤销整批',
+      async () => {
+        if (!confirm('为本批所有对象创建逆向修订？')) return
+        const receipt = await api(
+          'revert',
+          {},
+          { operationId: id, idempotencyKey: crypto.randomUUID(), reason: '工作台撤销 ' + id },
+        )
+        $('dialog').close()
+        await start()
+        await inspect(receipt.operationId)
+      },
+      'primary',
+    ),
+  )
+}
+$('settings').onclick = () => run(settingsPanel)
+$('activity').onclick = () => run(activities)

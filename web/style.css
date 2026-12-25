@@ -289,3 +289,56 @@ g:hover text {
     font-size: 15px;
   }
 }
+.workspace:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 3%;
+  border-bottom: 1px solid var(--line);
+}
+.workspace small {
+  margin-left: auto;
+}
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  margin: 10px 0;
+}
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+}
+.field input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+}
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 12px;
+}
+.compare section {
+  min-width: 0;
+}
+#detail button {
+  margin: 4px 3px 4px 0;
+}
+#detail pre {
+  max-height: 45vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+#detail {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .workspace small {
+    width: 100%;
+  }
+  .compare {
+    grid-template-columns: 1fr;
+  }
+}

@@ -113,6 +113,31 @@ test('owner-only DSH route and private Agent share one persisted library', async
     )[0].id,
     'policy',
   )
+  const grant = async (mode) =>
+    fetch(base + 'api/v2/libraries/default/grant', {
+      ...post,
+      body: JSON.stringify({ actor: agent.id, mode }),
+    })
+  assert.equal((await grant('auto')).status, 200)
+  const evidence = JSON.parse(
+    (await tools.get('world_tree_evidence', agent).execute({ query: 'Example' }, { agent })).text,
+  )[0].ref
+  const command = tools.get('world_tree_apply', agent)
+  const input = {
+    idempotencyKey: 'a',
+    reason: 'from example',
+    evidence: [evidence],
+    changes: [{ op: 'create', slug: 'agent-page', expected: 0, body: '[[policy]]' }],
+  }
+  const receipt = JSON.parse((await command.execute(input, { agent })).text)
+  assert.equal(receipt.actor, agent.id)
+  await tools
+    .get('world_tree_revert', agent)
+    .execute({ idempotencyKey: 'b', operationId: receipt.operationId, reason: 'undo' }, { agent })
+  assert.equal((await fetch(api + 'page?id=agent-page')).status, 404)
+  assert.equal((await grant('off')).status, 200)
+  await assert.rejects(command.execute(input, { agent }), { status: 403 })
+  await assert.rejects(read.execute({ id: 'policy' }, { agent }), { status: 403 })
   agent.session.header.origin = 'remote'
   assert.equal(tools.getAll(agent).length, 0)
   await assert.rejects(read.execute({ id: 'policy' }, { agent }), { status: 403 })

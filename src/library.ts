@@ -1,3 +1,5 @@
+import { migrate, checkedBackup } from './space.ts'
+import { changes } from './changes.ts'
 import { lifecycle } from './lifecycle.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
@@ -20,8 +22,9 @@ function parse(id: string, body: string) {
   }
 }
 
-export function openLibrary(file: string, seed = true) {
+export function openLibrary(file: string, seed = true, libraryId = 'default', legacy = true) {
   const db = new DatabaseSync(file)
+  migrate(db, file)
   db.exec(
     'CREATE TABLE IF NOT EXISTS revisions(id TEXT, version INTEGER, body TEXT, saved TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(id,version))',
   )
@@ -46,7 +49,9 @@ export function openLibrary(file: string, seed = true) {
         )
         .get(id, v),
   }
-  const wiki = lifecycle(db, { snapshot, parse, revision, insert, validate })
+  let ops: ReturnType<typeof changes>
+  const wiki = lifecycle(db, { snapshot, parse, revision, insert, validate, getOps: () => ops })
+  ops = changes(db, libraryId, { validate, snapshot, revision }, legacy)
   const all = db.prepare(
     "SELECT * FROM heads WHERE action!='archive' ORDER BY saved DESC, (SELECT rowid FROM revisions r WHERE r.id=heads.id AND r.version=heads.version) DESC",
   )
@@ -93,6 +98,7 @@ export function openLibrary(file: string, seed = true) {
     const rows = (all.all() as Row[]).map((row) => ({
       ...parse(row.id, row.body),
       ...row,
+      meta: ops.meta(row.id, row.version),
       category: 'wiki',
       edges: [] as string[],
       missing: [] as string[],
@@ -106,7 +112,7 @@ export function openLibrary(file: string, seed = true) {
         if (!key) continue
         const matches = byId.has(key)
           ? [byId.get(key)]
-          : rows.filter((r) => [r.title, ...r.aliases].includes(key))
+          : rows.filter((r) => [r.title, r.meta.slug, ...r.meta.aliases, ...r.aliases].includes(key))
         if (matches.length === 1) p.edges.push(matches[0].id)
         else p.missing.push(key)
       }
@@ -117,6 +123,8 @@ export function openLibrary(file: string, seed = true) {
   const summary = (p) => ({
     id: p.id,
     title: p.title,
+    ref: ops.ref(p.id, p.version),
+    meta: p.meta,
     version: p.version,
     edges: p.edges,
     missing: p.missing,
@@ -125,7 +133,9 @@ export function openLibrary(file: string, seed = true) {
     const { rows } = snapshot()
     const terms = tokenizeQuery(q)
     const scored = rows.map((p) => {
-      const head = [p.id, p.title, ...p.aliases, ...p.tags].join(' ').toLowerCase()
+      const head = [p.id, p.meta.slug, p.meta.folder, ...p.meta.aliases, p.title, ...p.aliases, ...p.tags]
+        .join(' ')
+        .toLowerCase()
       const text = p.body.toLowerCase()
       const count = (value) => terms.filter((t) => value.includes(t)).length
       const headline = count(head)
@@ -173,6 +183,18 @@ export function openLibrary(file: string, seed = true) {
     )
     return {
       ...summary(p),
+      targets: Object.fromEntries(
+        p.links.map((l) => {
+          const name = l.target.split('#')[0].replace(/\.md$/i, '')
+          return [
+            name,
+            p.edges.find((e) => {
+              const t = byId.get(e)
+              return t && [e, t.title, t.meta.slug, ...t.aliases, ...t.meta.aliases].includes(name)
+            }),
+          ]
+        }),
+      ),
       hash: p.hash,
       body: p.body,
       related,
@@ -180,5 +202,15 @@ export function openLibrary(file: string, seed = true) {
       backlinks: rows.filter((r) => r.edges.includes(id)).map((r) => r.id),
     }
   }
-  return { ...wiki, read, save, search, close: () => db.close() }
+  return {
+    ...wiki,
+    ...ops,
+    libraryId,
+    snapshot,
+    backup: (path: string) => checkedBackup(db, path),
+    read,
+    save,
+    search,
+    close: () => db.close(),
+  }
 }
