@@ -1,6 +1,17 @@
 import { WeknoraClient } from '../vendor/weknora/client.ts'
-import { fail } from './library.mjs'
+import { fail } from './library.ts'
 
+type RemotePage = {
+  slug: string
+  knowledge_base_id: string
+  content: string
+  in_links: string[]
+  source_refs: string[]
+  version: number
+  title: string
+  out_links: string[]
+  summary: string
+}
 function slugPath(slug) {
   const parts = slug.split('/')
   if (parts.some((p) => !p || p === '.' || p === '..' || /[\\%]/.test(p))) fail(400, '无效的页面地址')
@@ -41,16 +52,20 @@ export function connect(env) {
   })
   return {
     async search(query, signal) {
-      const result = await client.fetchJson(
+      const result = (await client.fetchJson(
         prefix,
         { method: 'GET', query: { query, page_size: 50 } },
         signal,
-      )
+      )) as { pages: RemotePage[] }
       if (!Array.isArray(result.pages)) fail(502, 'WeKnora 页面列表格式异常')
       return result.pages.map((p) => ({ ...project(p), excerpt: p.summary, reason: 'direct' }))
     },
     async read(id, signal) {
-      const p = await client.fetchJson(prefix + '/' + slugPath(id), { method: 'GET' }, signal)
+      const p = (await client.fetchJson(
+        prefix + '/' + slugPath(id),
+        { method: 'GET' },
+        signal,
+      )) as RemotePage
       if (!p.slug || p.knowledge_base_id !== kb) fail(502, '无法确认页面所属知识库')
       return {
         ...project(p),

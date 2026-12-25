@@ -1,12 +1,12 @@
-import { generate, localModel } from './generate.mjs'
-import { kernelReady, passages } from './kernel.mjs'
-import { createServer } from 'node:http'
+import { generate, localModel } from './generate.ts'
+import { passages } from './kernel.ts'
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import MarkdownIt from 'markdown-it'
-import { openLibrary, fail } from './library.mjs'
-import { connect } from './weknora.mjs'
+import { openLibrary, fail } from './library.ts'
+import { connect } from './weknora.ts'
 import { placeLabels } from '../vendor/knj/graph-layout.ts'
 
 const md = new MarkdownIt({ html: false, maxNesting: 32 })
@@ -44,7 +44,11 @@ async function payload(req) {
     fail(400, 'JSON 格式有误')
   }
 }
-export function createApp(file, env = {}) {
+export function createHandler(
+  local: ReturnType<typeof openLibrary>,
+  env: NodeJS.ProcessEnv = {},
+  prefix = '',
+) {
   const model = localModel(env)
   let remote
   try {
@@ -52,28 +56,31 @@ export function createApp(file, env = {}) {
   } catch {
     console.warn('可选远程配置无效，使用本地库')
   }
-  const local = openLibrary(file)
-  const server = createServer(async (req, res) => {
+  return async (req: IncomingMessage, res: ServerResponse) => {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'",
+      "default-src 'self'; frame-ancestors " +
+        (prefix ? "'self'" : "'none'") +
+        "; base-uri 'none'; form-action 'none'; object-src 'none'",
     )
     const send = (data, status = 200, type = 'application/json') => {
       res.writeHead(status, { 'Content-Type': type + '; charset=utf-8' })
       res.end(type === 'application/json' ? JSON.stringify(data) : data)
     }
     try {
-      const host = '127.0.0.1:' + server.address().port
+      const host = prefix ? req.headers.host : '127.0.0.1:' + req.socket.localPort
+      const origin = ('encrypted' in req.socket && req.socket.encrypted ? 'https://' : 'http://') + host
       if (
         req.headers.host !== host ||
-        (req.headers.origin && req.headers.origin !== 'http://' + host) ||
+        (req.headers.origin && req.headers.origin !== origin) ||
         ['cross-site', 'same-site'].includes(req.headers['sec-fetch-site'])
       )
         fail(403, '仅支持本机同源访问')
       const url = new URL(req.url, 'http://' + host)
-      const route = url.pathname
+      if (!url.pathname.startsWith(prefix + '/')) fail(404, '未知路径')
+      const route = url.pathname.slice(prefix.length)
       const params = url.searchParams
       const source = params.get('source') ?? 'local'
       if (source !== 'local' && source !== 'weknora') fail(400, '未知来源')
@@ -98,7 +105,7 @@ export function createApp(file, env = {}) {
         if (route === '/api/v1/transition') return send(local.transition(input))
         const preview = route === '/api/v1/preview'
         const result = local.save(input, preview)
-        if (preview && kernelReady()) result.quality = await passages(input.body, '', true)
+        if (preview) return send({ ...result, quality: await passages(input.body, '', true) })
         return send(result)
       }
       if (req.method !== 'GET') fail(405, '不支持的方法')
@@ -117,7 +124,7 @@ export function createApp(file, env = {}) {
           return send(local.original(params.get('id'), Number(params.get('version'))))
       }
       if (route === '/api/v1/status')
-        return send({ model: !!model, weknora: !!remote, kernel: kernelReady() })
+        return send({ model: !!model, weknora: !!remote, kernel: true, engine: 'typescript' })
       if (route === '/api/v1/passages' && !upstream) {
         const page = local.read(params.get('id') ?? '')
         if (params.has('version') && Number(params.get('version')) !== page.version)
@@ -151,7 +158,11 @@ export function createApp(file, env = {}) {
         status,
       )
     }
-  })
+  }
+}
+export function createApp(file: string, env: NodeJS.ProcessEnv = {}) {
+  const local = openLibrary(file)
+  const server = createServer(createHandler(local, env))
   server.on('close', () => local.close())
   return server
 }
@@ -160,6 +171,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   mkdirSync(dir, { recursive: true })
   const app = createApp(resolve(dir, 'world-tree.sqlite'), process.env)
   app.listen(Number(process.env.PORT ?? 4488), '127.0.0.1', () =>
-    console.log('世界树 http://127.0.0.1:' + app.address().port),
+    console.log('世界树 http://127.0.0.1:' + (app.address() as import('node:net').AddressInfo).port),
   )
 }

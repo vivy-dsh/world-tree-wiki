@@ -1,5 +1,5 @@
-import { fail } from './library.mjs'
-import { kernelReady, passages } from './kernel.mjs'
+import { fail } from './library.ts'
+import { passages } from './kernel.ts'
 
 // Enable a model only by explicit loopback configuration. No default URL, key or network fallback.
 export function localModel(env) {
@@ -48,7 +48,6 @@ export async function generate(d, mode, model) {
     return { body: '# ' + d.id + '\n\n## 原文摘录\n\n' + bullets.join('\n\n') }
   }
   if (mode !== 'model' || !model) fail(400, '未配置本地模型')
-  if (!kernelReady()) fail(503, '模型改写需要本地质量检查内核')
   const content = JSON.stringify({
     page: d.id,
     existing: d.existing,

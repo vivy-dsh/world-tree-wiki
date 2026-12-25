@@ -1,17 +1,18 @@
-import { lifecycle } from './lifecycle.mjs'
+import { lifecycle } from './lifecycle.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
-import { parsePage } from '../vendor/wiki/parse.mjs'
+import { parsePage } from '../vendor/wiki/parse.ts'
 import { tokenizeQuery } from '../vendor/understand/search-tokenizer.ts'
 import { relatedHits } from '../vendor/knj/related-check.ts'
 import { fuseSeedRanks } from '../vendor/knj/fusion.ts'
 import { clip } from '../vendor/weknora/render.ts'
 
-export function fail(status, message) {
+export function fail(status: number, message: string): never {
   throw Object.assign(new Error(message), { status })
 }
 
-function parse(id, body) {
+export type PageInput = { id: string; version: number; body: string; restore?: number }
+function parse(id: string, body: string) {
   try {
     return parsePage(id + '.md', body)
   } catch {
@@ -19,7 +20,7 @@ function parse(id, body) {
   }
 }
 
-export function openLibrary(file) {
+export function openLibrary(file: string, seed = true) {
   const db = new DatabaseSync(file)
   db.exec(
     'CREATE TABLE IF NOT EXISTS revisions(id TEXT, version INTEGER, body TEXT, saved TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(id,version))',
@@ -27,7 +28,7 @@ export function openLibrary(file) {
   const insert = db.prepare('INSERT INTO revisions(id,version,body) VALUES(?,?,?)')
   db.exec('BEGIN IMMEDIATE')
   try {
-    if (!db.prepare('SELECT 1 FROM revisions LIMIT 1').get()) {
+    if (seed && !db.prepare('SELECT 1 FROM revisions LIMIT 1').get()) {
       for (const id of ['audit', 'ledger', 'payments', 'ADR17', 'orders'])
         insert.run(id, 1, readFileSync(new URL('../examples/' + id + '.md', import.meta.url), 'utf8'))
     }
@@ -52,7 +53,7 @@ export function openLibrary(file) {
   const history = db.prepare(
     'SELECT version,saved,action,restored FROM revisions LEFT JOIN publications USING(id,version) WHERE id=? ORDER BY version DESC',
   )
-  function validate({ id, body, version }) {
+  function validate({ id, body, version }: PageInput) {
     if (
       typeof id !== 'string' ||
       !/^[-\p{L}\p{N}_. ]{1,100}$/u.test(id) ||
@@ -66,7 +67,7 @@ export function openLibrary(file) {
       fail(400, '需要有效的文档名、正文和版本，正文上限 256 KiB')
     return parse(id, body)
   }
-  function save(input, preview = false) {
+  function save(input: PageInput, preview = false) {
     const { id, version, body } = input
     const parsed = validate(input)
     if (preview) {
@@ -88,7 +89,14 @@ export function openLibrary(file) {
     return wiki.write(input)
   }
   function snapshot() {
-    const rows = all.all().map((row) => ({ ...parse(row.id, row.body), ...row, category: 'wiki' }))
+    type Row = { id: string; version: number; body: string; hash: string | null }
+    const rows = (all.all() as Row[]).map((row) => ({
+      ...parse(row.id, row.body),
+      ...row,
+      category: 'wiki',
+      edges: [] as string[],
+      missing: [] as string[],
+    }))
     const byId = new Map(rows.map((p) => [p.id, p]))
     for (const p of rows) {
       p.edges = []
@@ -141,18 +149,23 @@ export function openLibrary(file) {
     }))
     const from = new Map()
     for (const p of direct.slice(0, 3)) for (const id of p.edges) if (!from.has(id)) from.set(id, p.id)
-    return direct.concat(
-      scored
+    return [
+      ...direct,
+      ...scored
         .filter((p) => !p.headline && !p.body && from.has(p.id))
         .slice(0, 6)
         .map((p) => ({ ...index.get(p.id), score: 0, reason: 'neighbor', from: from.get(p.id) })),
-    )
+    ]
   }
-  function read(id, version) {
+  function read(id: string, version?: number) {
     const { byId, rows } = snapshot()
     const p = byId.get(id)
     if (!p) fail(404, '页面不存在')
-    if (version !== undefined) return revision.get(id, version) ?? fail(404, '版本不存在')
+    if (version !== undefined)
+      return (
+        (revision.get(id, version) as { id: string; body: string; version: number }) ??
+        fail(404, '版本不存在')
+      )
     const related = relatedHits(
       { listPagesReadonly: () => rows, readPage: (key) => byId.get(key) },
       new Set(p.edges),

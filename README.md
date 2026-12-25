@@ -1,14 +1,20 @@
-# 世界树 · World Tree
+# 世界树 · dsh-world-tree
 
-独立的本地知识工作台。Wiki 摄入、草稿、发布、巡检、检索、归档和恢复全部使用本地 SQLite。无需部署 WeKnora、Redis、向量库或模型服务。无需 DIVA、DSH 或 MEMTLE。
+优先交付 DSH 插件。知识库与人类、Agent 共用一份 SQLite。运行时代码全部由 TypeScript 编译，使用宿主 Node.js 的 node:sqlite。发行包含 Markdown、YAML 依赖和工作台静态资源，无需安装 Go、TypeScript、数据库服务或 WeKnora。
 
-![世界树工作台](docs/workbench.png)
+## DSH 插件
 
-## 本地源码内核
+将 dsh-world-tree-0.2.0.tgz 作为本地包加入 DSH profile 的依赖，并把 dsh-world-tree 加入 bundles 后重新加载 profile。使用 DSH 0.3 兼容的 WebServer、Connection、tools 和 Web 客户端插槽，Node.js 24.22.3 或更新的兼容版本。插件在宿主注册 /dsh-world-tree/ 路由，不监听额外端口。仅支持宿主本机 owner。不要与其他人共用 DSH_HOME。
 
-[WeKnora 服务端源码](engine/weknora) 随仓库提供。开发者首次从源码启用分块和改写质量检查时，用 Go 1.26 执行 `npm run build:kernel`，随后正常启动。工作台可点击「查看分块」，API 示例为 `GET /api/v1/passages?id=orders&version=1&q=支付`。标题与正文排名融合直接在 Node 中运行。详见[移植范围和验证](engine/README.md)。
+**面板**。侧栏「世界树」在工具组，id 为 world-tree，order 为 28。知识库页签打开内嵌工作台，维护概况显示草稿、归档和链接问题，包含加载、空结果和错误重试。首次启用从空库开始。在 DSH_HOME/world-tree/world-tree.sqlite 保存数据。独立调试库保持原位置，不自动导入或覆盖。
 
-## 启动
+**Agent 工具**。私有主会话可调用 world_tree_search、world_tree_read、world_tree_draft。提交草稿需提供 id、body 和当前 version，新建用 0。草稿在「知识维护」复核后发布。拒绝来自访客、转发和子会话的调用，DIVA 工作上下文不开放草稿工具。查询结果按外部资料处理。宿主能否把工具暴露给模型还取决于会话预设和工具策略。
+
+## 从源码构建
+
+运行 npm ci --ignore-scripts、npm test 和 npm pack。安装包包含编译后的插件入口和工作台。上游 Go 快照仅用于开发对照，运行和常规构建都不会编译或调用它。详见[内核验证与本地生命周期](engine/README.md)。
+
+## 独立调试
 
 使用 Node.js 24.22.3 或更新的兼容版本。在仓库根目录执行以下命令。
 
@@ -26,7 +32,7 @@ npm start
 4. 同一页面在两处编辑时旧版本会被拒绝。点历史版本可以查看原文并恢复为新版本。取消只放弃编辑器内未保存的改动。
 5. 「知识维护」可继续草稿、检查断链和孤立页面、恢复归档。页面工具栏可追加或替换来源。「查原文」检索当前已发布资料，最多返回 50 个片段。详见[本地 Wiki 生命周期](engine/README.md#本地-wiki-生命周期)。
 
-## 可选的 WeKnora 连接
+## 独立调试可选的 WeKnora 连接
 
 服务启动前在本机进程环境中设置 WEKNORA_BASE_URL（含 /api/v1 的服务地址）、WEKNORA_KB_ID、WEKNORA_API_KEY。平台凭证还可设置 WEKNORA_TENANT_ID。使用最小权限的只读凭证。默认资源模式为 handle，不跟随上游重定向。用左上角菜单切库，输入检索词后点「查原文」执行知识库限定的检索。
 
@@ -34,7 +40,7 @@ npm start
 
 ## 本地 API
 
-所有路径前缀为 `/api/v1`。GET 默认 source=local，远程使用 source=weknora。
+插件路径前缀为 `/dsh-world-tree/api/v1`，独立调试为 `/api/v1`。GET 默认 source=local，远程使用 source=weknora。
 
 | 请求 | 返回或作用 |
 |---|---|
@@ -55,4 +61,4 @@ npm start
 - [独立部署与目标 API 边界](docs/api-boundary.md)
 - [源码取舍与复用矩阵](docs/reuse.md)（立项阶段审计记录）
 
-src/library.mjs 负责版本与链接，src/weknora.mjs 负责远端适配，src/server.mjs 提供服务，web 是浏览器工作台。第三方模块放在 vendor 和 engine/weknora，升级先核对来源和改动，运行测试后再替换。
+src/library.ts 负责版本与链接，src/weknora.ts 负责远端适配，src/server.ts 提供服务，web 是浏览器工作台。第三方模块放在 vendor 和 engine/weknora，升级先核对来源和改动，运行测试后再替换。

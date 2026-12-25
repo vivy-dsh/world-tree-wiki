@@ -4,8 +4,8 @@ import { createServer } from 'node:http'
 import { mkdtempDisposableSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createApp } from '../src/server.mjs'
-import { openLibrary } from '../src/library.mjs'
+import { createApp } from '../src/server.ts'
+import { openLibrary } from '../src/library.ts'
 import { clip } from '../vendor/weknora/render.ts'
 
 async function listen(t, server) {

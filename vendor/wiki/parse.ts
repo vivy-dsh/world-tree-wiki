@@ -11,8 +11,8 @@ markdown.inline.ruler.before('image', 'wikilink', (state, silent) => {
   if (!match) return false
   if (!silent) {
     const token = state.push('wikilink', '', 0)
-    token.meta = match[1].trim()
-    token.content = match[2]?.trim() || token.meta
+    token.meta = {target:match[1].trim()}
+    token.content = match[2]?.trim() || match[1].trim()
   }
   state.pos += match[0].length
   return true
@@ -52,7 +52,7 @@ function inlineLinks(token, source) {
       target = href
       text = label(token.children.slice(begin, i))
     } else if (child.type === 'wikilink' && !href) {
-      target = child.meta
+      target = child.meta.target
       text = child.content
     } else if (child.type === 'image') {
       target = child.attrGet('src')
@@ -86,7 +86,7 @@ function parse(path, text) {
   const sections = [], links = [], blocks = []
   const occurrences = new Map(), stack = [], blockIds = new Set()
   const count = Math.max(first + 1, lines.length - Number(lines.at(-1) === ''))
-  let section = { title: '', start: offset(first), bodyStart: offset(first), lines: [first + 1] }
+  let section:{title:string;level?:number;anchor?:{headings:string[],occurrence:number};lines:number[];start:number;bodyStart:number} = { title: '', start: offset(first), bodyStart: offset(first), lines: [first + 1] }
   function finish(until) {
     if (!section.anchor && !text.slice(section.start, offset(until)).trim() && tokens.length) return
     sections.push({ ...section, lines: [section.lines[0], until], end: offset(until), bodyEnd: offset(until),

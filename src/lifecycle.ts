@@ -1,6 +1,6 @@
 import { randomUUID, createHash } from 'node:crypto'
-import { kernelReady, passages } from './kernel.mjs'
-import { fail } from './library.mjs'
+import { passages } from './kernel.ts'
+import { fail, type PageInput } from './library.ts'
 
 const identity = (p) => ({ id: p.id, names: [p.title, ...p.aliases] })
 const digest = (text) => createHash('sha256').update(text).digest('hex')
@@ -14,7 +14,7 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
 `)
   const head = db.prepare('SELECT * FROM heads WHERE id=?')
   const draft = db.prepare('SELECT * FROM drafts WHERE token=?')
-  function tx(fn) {
+  function tx<T>(fn: () => T): T {
     db.exec('BEGIN IMMEDIATE')
     try {
       const result = fn()
@@ -25,7 +25,7 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
       throw e
     }
   }
-  function check(id, version) {
+  function check(id: string, version: number) {
     const current = head.get(id)
     if ((current?.version ?? 0) !== version) fail(409, '页面版本已改变，请保留草稿并重新核对')
     return current
@@ -42,7 +42,7 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
     )
     return { id, version: version + 1 }
   }
-  function write({ id, version, body, restore }) {
+  function write({ id, version, body, restore }: PageInput) {
     return tx(() => {
       const current = check(id, version)
       if (current?.action === 'archive') fail(409, '请先从归档恢复页面')
@@ -54,7 +54,7 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
       return commit(id, version, body, 'save', current?.hash)
     })
   }
-  async function stage(input) {
+  async function stage(input: PageInput & { raw?: string; token?: string; append?: boolean }) {
     const { id, version, body, token } = input
     validate(input)
     const prior = typeof token === 'string' && draft.get(token)
@@ -91,10 +91,9 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
     const candidates = snapshot()
       .rows.filter((p) => p.id !== id)
       .map(identity)
-    const parts = kernelReady()
-      ? await passages(raw, '', false, { target, candidates })
-      : { passages: [{ text: raw, start: 0, end: Array.from(raw).length }], matches: {} }
-    if (!parts.passages.length) parts.passages.push({ text: raw, start: 0, end: Array.from(raw).length })
+    const parts = await passages(raw, '', false, { target, candidates })
+    if (!parts.passages.length)
+      parts.passages.push({ header: '', text: raw, start: 0, end: Array.from(raw).length })
     if (preserved) parts.passages = JSON.parse(previous.chunks)
     if (append) {
       const existing = previous
@@ -105,7 +104,7 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
         ...parts.passages.map((c) => ({ ...c, source: sources.length + 1 })),
       ]
     }
-    const quality = kernelReady() ? await passages(body, '', true) : null
+    const quality = await passages(body, '', true)
     const report = { matches: parts.matches ?? {}, quality, count: parts.passages.length }
     return tx(() => {
       check(id, version)
@@ -142,7 +141,17 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
       return { id, base: version, token: next, report }
     })
   }
-  function transition({ action, id, version, token }) {
+  function transition({
+    action,
+    id,
+    version,
+    token,
+  }: {
+    action: 'publish' | 'discard' | 'archive' | 'unarchive'
+    id?: string
+    version?: number
+    token?: string
+  }) {
     return tx(() => {
       if (action === 'archive' || action === 'unarchive') {
         if (typeof id !== 'string' || !Number.isSafeInteger(version)) fail(400, '缺少页面或版本')
@@ -190,7 +199,7 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
       archived: db.prepare("SELECT id,version FROM heads WHERE action='archive'").all(),
     }
   }
-  function evidence(q, id) {
+  function evidence(q: string, id?: string | null) {
     const hits = []
     for (const p of db
       .prepare(
@@ -220,7 +229,7 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate }) {
       current: head.get(row.id)?.version ?? 0,
     }
   }
-  function original(id, v) {
+  function original(id: string, v: number) {
     const row = db
       .prepare(
         'SELECT raw,hash,chunks,sources FROM publications JOIN originals USING(hash) LEFT JOIN bundles USING(hash) WHERE id=? AND version=?',

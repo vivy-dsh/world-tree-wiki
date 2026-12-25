@@ -3,9 +3,8 @@ import assert from 'node:assert/strict'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { openLibrary } from '../src/library.mjs'
-import { createApp } from '../src/server.mjs'
-import { kernelReady } from '../src/kernel.mjs'
+import { openLibrary } from '../src/library.ts'
+import { createApp } from '../src/server.ts'
 
 test('originals, CAS drafts, receipts, rollback and retirement survive client restarts', async (t) => {
   const file = join(mkdtempSync(join(tmpdir(), 'tree-')), 'wiki.db')
@@ -17,7 +16,7 @@ test('originals, CAS drafts, receipts, rollback and retirement survive client re
   const input = { id, version: 0, raw, body }
   const d = await w.stage(input)
   assert.equal((await w.stage(input)).token, d.token)
-  if (kernelReady()) assert.equal(d.report.matches.orders, 1)
+  assert.equal(d.report.matches.orders, 1)
   assert.throws(() => w.read(id), { status: 404 })
   assert.equal(w.evidence('结算记录', null).length, 0)
   w.close()
@@ -75,7 +74,7 @@ test('local API works with invalid remote settings and no external services', as
 
 import { DatabaseSync } from 'node:sqlite'
 import { createServer } from 'node:http'
-import { generate, localModel } from '../src/generate.mjs'
+import { generate, localModel } from '../src/generate.ts'
 test('upgrade revisions-only DB and preserve original through manual draft edits', async (t) => {
   const file = join(mkdtempSync(join(tmpdir(), 'tree-')), 'old.db')
   const old = new DatabaseSync(file)
@@ -102,7 +101,7 @@ test('generation is preview-only, model is loopback-only, citations must resolve
   const d = db.getDraft(token)
   assert.match((await generate(d, 'extract')).body, /事实一。 〔原文 1〕/)
   assert.equal(localModel({ WORLD_TREE_CHAT_URL: 'https://example.org', WORLD_TREE_MODEL: 'test' }), null)
-  if (kernelReady()) {
+  {
     let content = '# 条目\n结论〔原文 2〕'
     const server = createServer((req, res) =>
       res.end(JSON.stringify({ choices: [{ message: { content } }] })),

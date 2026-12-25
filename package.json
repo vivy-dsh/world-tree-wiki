@@ -1,18 +1,54 @@
 {
-  "name": "world-tree",
+  "name": "dsh-world-tree",
   "private": true,
-  "version": "0.1.0",
+  "bundleDependencies": [
+    "markdown-it",
+    "yaml"
+  ],
+  "version": "0.2.0",
   "type": "module",
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=24.22.3"
   },
   "scripts": {
-    "build:kernel": "node engine/build.mjs",
-    "start": "node src/server.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "build": "tsc && node engine/assets.mjs",
+    "prepack": "npm run build",
+    "start": "node dist/src/server.js",
+    "dev": "npm run build && npm start",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "oracle:build": "node engine/build.mjs",
+    "oracle:compare": "node engine/compare.mjs"
   },
   "dependencies": {
     "markdown-it": "15.0.3",
     "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^24.19.5",
+    "typescript": "^5.9.3"
+  },
+  "main": "./dist/src/plugin.js",
+  "exports": {
+    ".": "./dist/src/plugin.js",
+    "./client": "./dist/src/client.js"
+  },
+  "files": [
+    "dist",
+    "cordis.patch.yml",
+    "THIRD_PARTY.md",
+    "vendor/*/LICENSE",
+    "vendor/wiki/NOTICE.md",
+    "engine/weknora/LICENSE",
+    "engine/weknora/THIRD_PARTY_NOTICES.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
   }
 }

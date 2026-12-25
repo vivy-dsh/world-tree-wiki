@@ -1,4 +1,13 @@
-const $ = (id) => document.getElementById(id)
+type Controls = {
+  dialog: HTMLDialogElement
+  source: HTMLSelectElement
+  body: HTMLTextAreaElement
+  slug: HTMLInputElement
+  file: HTMLInputElement
+  search: HTMLInputElement
+}
+const $ = <K extends string>(id: K) =>
+  document.getElementById(id) as K extends keyof Controls ? Controls[K] : HTMLButtonElement
 const button = (text, fn, cls = '') => {
   const b = document.createElement('button')
   b.textContent = text
@@ -30,8 +39,8 @@ async function run(fn) {
     $('error').hidden = false
   }
 }
-async function api(route, params = {}, data) {
-  const url = '/api/v1/' + route + '?' + new URLSearchParams({ ...params, source: mode })
+async function api(route, params = {}, data?: unknown) {
+  const url = './api/v1/' + route + '?' + new URLSearchParams({ ...params, source: mode })
   const res = await fetch(
     url,
     data
@@ -42,7 +51,7 @@ async function api(route, params = {}, data) {
   if (!res.ok) throw Error(body.error)
   return body
 }
-function name(id) {
+function pageName(id) {
   return catalog.get(id)?.title || id
 }
 function go(id) {
@@ -52,7 +61,7 @@ function go(id) {
 function links(label, ids) {
   const section = el('section', '')
   section.append(el('small', label + ' · ' + ids.length))
-  for (const id of ids) section.append(button(name(id), () => go(id), 'row'))
+  for (const id of ids) section.append(button(pageName(id), () => go(id), 'row'))
   if (!ids.length) section.append(el('span', '暂无关联'))
   $('relations').append(section)
 }
@@ -61,7 +70,7 @@ function showDialog(title) {
   $('detail').replaceChildren()
   $('dialog').showModal()
 }
-function edit(id, body, version, extra = {}) {
+function edit(id, body, version, extra: { raw?: string; token?: string; append?: boolean } = {}) {
   if (editing || mode !== 'local') return
   ticket++
   editing = { version, ...extra }
@@ -83,7 +92,8 @@ function finish() {
   for (const key of ['new', 'import', 'source', 'graph', 'maintain', 'evidence']) $(key).disabled = false
 }
 function highlight() {
-  for (const b of $('list').children) b.classList.toggle('active', b.dataset.id === current?.id)
+  for (const b of $('list').children)
+    b.classList.toggle('active', b.getAttribute('data-id') === current?.id)
 }
 async function openPage(id) {
   if (editing) throw Error('请先保存草稿或取消编辑')
@@ -161,7 +171,7 @@ async function openPage(id) {
           if (i % 2 === 0) return x
           const [key, label] = x.slice(2, -2).split('|')
           const target = key.split('#')[0].trim().replace(/\.md$/i, '')
-          const dest = page.edges.find((e) => e === target || name(e) === target)
+          const dest = page.edges.find((e) => e === target || pageName(e) === target)
           return dest ? button(label || target, () => go(dest), 'link') : x
         }),
       )
@@ -231,7 +241,8 @@ async function refresh() {
     catalog.set(p.id, p)
     const b = button(p.title, () => go(p.id), 'row')
     b.dataset.id = p.id
-    if (q) b.append(el('small', p.reason === 'neighbor' ? '经 ' + name(p.from) + ' 发现' : '直接命中'))
+    if (q)
+      b.append(el('small', p.reason === 'neighbor' ? '经 ' + pageName(p.from) + ' 发现' : '直接命中'))
     $('list').append(b)
   }
   if (!data.pages.length) $('list').append(el('p', '没有匹配的页面'))

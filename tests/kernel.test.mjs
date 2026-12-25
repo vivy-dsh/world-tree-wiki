@@ -1,8 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { kernelReady } from '../src/kernel.mjs'
-import { createApp } from '../src/server.mjs'
-import { openLibrary } from '../src/library.mjs'
+import { createApp } from '../src/server.ts'
+import { openLibrary } from '../src/library.ts'
 
 test('title/body rank fusion preserves evidence channels; only explicit edges add neighbors', (t) => {
   const db = openLibrary(':memory:')
@@ -29,7 +28,7 @@ test('local WeKnora passages preserve rune offsets and reject stale versions', a
     body: JSON.stringify({ id: 'ledger2', body: raw, version: 0 }),
   })
   assert.equal(write.status, 200)
-  if (kernelReady()) {
+  {
     const preview = await fetch(api + 'preview', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -40,10 +39,7 @@ test('local WeKnora passages preserve rune offsets and reject stale versions', a
   const path = api + 'passages?id=ledger2&q=冲正&version='
   assert.equal((await fetch(path + '2')).status, 409)
   const result = await fetch(path + '1')
-  if (!kernelReady()) {
-    assert.equal(result.status, 503)
-    return
-  }
+
   assert.equal(result.status, 200)
   const { strategy, passages } = await result.json()
   assert.ok(strategy)
