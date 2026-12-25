@@ -394,6 +394,22 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
       const items = changes.map((c) => persist(c.id, c.v, c.body, c.action, c.hash, c.data))
       validateNames()
       const after = snapshot()
+      // A forward link may have been unresolved before its target was first created.
+      // Require proof from the audit sequence that its current revision predates the target.
+      function restoringForwardLink(page, target: string) {
+        if (
+          !page.missing.includes(target) ||
+          !op.items.some((item) => item.id === target && item.before === 0)
+        )
+          return false
+        return !!db
+          .prepare(
+            `SELECT 1 FROM operations o, json_each(o.record,'$.items') i
+          WHERE o.seq < (SELECT seq FROM operations WHERE uid=?)
+            AND json_extract(i.value,'$.id')=? AND json_extract(i.value,'$.after')=? LIMIT 1`,
+          )
+          .get(op.operationId, page.id, page.version)
+      }
       for (const c of changes) {
         const page = after.byId.get(c.id)
         if (page && page.missing.some((m) => !previous.byId.get(c.id)?.missing.includes(m)) && !op)
@@ -402,7 +418,10 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
           op &&
           after.rows.some(
             (p) =>
-              !ids.has(p.id) && previous.byId.get(p.id)?.edges.includes(c.id) && !p.edges.includes(c.id),
+              !ids.has(p.id) &&
+              previous.byId.get(p.id)?.edges.includes(c.id) &&
+              !p.edges.includes(c.id) &&
+              !restoringForwardLink(p, c.id),
           )
         )
           fail(409, 'REVERT_CONFLICT · 已有新依赖')

@@ -87,6 +87,37 @@ test('owner-only DSH route and private Agent share one persisted library', async
   kind = 'owner'
   for (const asset of ['', 'app.js', 'style.css']) assert.equal((await fetch(base + asset)).status, 200)
   assert.deepEqual((await (await fetch(api + 'pages')).json()).pages, [])
+  const snapshot = agent.session.snapshotEvents
+  agent.session.snapshotEvents = () => [
+    ...snapshot(),
+    ...[
+      'runtime-context',
+      'skill-catalog',
+      'time-context',
+      'model-selection',
+      'repeat-tool-reminder',
+    ].map((kind) => ({ type: 'user/message', data: { source: { kind } } })),
+  ]
+  const ownerEvents = agent.session.snapshotEvents
+  for (const event of [
+    { type: 'turn/start' },
+    { type: 'user/message', data: { source: { kind: 'forward' } } },
+    { type: 'user/message', data: { source: { kind: 'time-context', principal: 'visitor' } } },
+  ]) {
+    agent.session.snapshotEvents = () => [...ownerEvents(), event]
+    assert.equal(tools.get('world_tree_draft', agent), undefined)
+  }
+  agent.session.snapshotEvents = () => [
+    {
+      type: 'agent/inbox/spliced',
+      data: { target: 'next-turn', start: 0, inserted: [{ source: { kind: 'user', rpcId: 'two' } }] },
+    },
+    { type: 'turn/start' },
+  ]
+  const listed = tools.get('world_tree_draft', agent)
+  assert.ok(listed)
+  await assert.rejects(listed.execute({}, { agent }), { status: 403 })
+  agent.session.snapshotEvents = ownerEvents
   const draft = tools.get('world_tree_draft', agent)
   await assert.rejects(draft.execute({}, {}), { status: 403 })
   const { text } = await draft.execute({ id: 'policy', version: 0, body: '# Example' }, { agent })
@@ -141,4 +172,22 @@ test('owner-only DSH route and private Agent share one persisted library', async
   agent.session.header.origin = 'remote'
   assert.equal(tools.getAll(agent).length, 0)
   await assert.rejects(read.execute({ id: 'policy' }, { agent }), { status: 403 })
+})
+
+test('managed model is optional, refuses untrusted paths and does not launch after close', async () => {
+  const { managed } = await import('../dist/src/managed.js')
+  const { writeFileSync } = await import('node:fs')
+  const root = mkdtempSync(join(tmpdir(), 'world-tree-model-'))
+  const path = join(root, 'llama.local.json'),
+    weights = join(root, 'test.gguf')
+  assert.equal(managed(path), null)
+  writeFileSync(weights, '')
+  writeFileSync(path, JSON.stringify({ binary: process.execPath, weights }))
+  assert.throws(() => managed(path))
+  const binary = join(root, 'llama-server')
+  writeFileSync(binary, '')
+  writeFileSync(path, JSON.stringify({ binary, weights }))
+  const model = managed(path)
+  model.close()
+  await assert.rejects(model.request({}), /已停止/)
 })

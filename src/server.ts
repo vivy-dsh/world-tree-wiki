@@ -45,8 +45,12 @@ async function payload(req) {
     fail(400, 'JSON 格式有误')
   }
 }
-export function createHandler(spaces: Spaces, env: NodeJS.ProcessEnv = {}, prefix = '') {
-  const model = localModel(env)
+export function createHandler(
+  spaces: Spaces,
+  env: NodeJS.ProcessEnv = {},
+  prefix = '',
+  model: import('./extract.ts').Model = localModel(env),
+) {
   let remote
   try {
     remote = connect(env)
@@ -96,6 +100,8 @@ export function createHandler(spaces: Spaces, env: NodeJS.ProcessEnv = {}, prefi
           if (action === 'settings')
             return send({
               ...local.settings(),
+              model: model?.name ?? null,
+              managed: !!model?.request,
               budget: local.jobs.budget(),
               backups: spaces.backups(libraryId),
             })

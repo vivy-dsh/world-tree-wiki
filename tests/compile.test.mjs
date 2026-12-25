@@ -162,3 +162,38 @@ test('money limit requires pricing before inference and records actual cost', as
   assert.equal(result.state, 'completed', result.error)
   assert.equal(result.cost, 302 / 1e6)
 })
+
+test('managed model without a fixed URL uses versioned checkpoints', async (t) => {
+  const { db } = await setup(t)
+  const model = {
+    name: 'managed',
+    cacheKey: 'v1',
+    async request(options) {
+      const chunks = JSON.parse(JSON.parse(options.body).messages[1].content)
+      return Response.json({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                items: [
+                  {
+                    title: '退款',
+                    kind: 'concept',
+                    quote: '退款：封账后冲正。',
+                    handle: chunks[0].handle,
+                  },
+                ],
+              }),
+            },
+          },
+        ],
+      })
+    },
+  }
+  const run = (id) => wait(db, db.jobs.start(request(id, 'preview'), model))
+  const first = await run('initial')
+  assert.equal(first.state, 'preview', first.error)
+  assert.equal((await run('reuse')).reused, 1)
+  model.cacheKey = 'v2'
+  assert.equal((await run('changed')).reused, 0)
+})

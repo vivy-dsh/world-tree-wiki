@@ -1,3 +1,5 @@
+import { managed } from './managed.ts'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { isAbsolute, join } from 'node:path'
@@ -23,7 +25,13 @@ type Agent = {
     }
     snapshotEvents(): Iterable<{
       type: string
-      data: { source?: { kind: string; rpcId?: string; principal?: unknown } }
+      data: {
+        source?: { kind: string; rpcId?: string; principal?: unknown }
+        target?: string
+        start?: number
+        removedCount?: number
+        inserted?: { source?: { kind: string; rpcId?: string; principal?: unknown } }[]
+      }
     }>
   }
 }
@@ -43,7 +51,7 @@ type Host = {
   ): void
   effect(fn: () => () => void): void
 }
-function owner(ctx: Host, agent?: Agent) {
+function owner(ctx: Host, agent?: Agent, listing = false) {
   const s = agent?.session,
     h = s?.header
   if (
@@ -63,16 +71,39 @@ function owner(ctx: Host, agent?: Agent) {
     return false
   if (h.agentPreset && !['standard', 'dsh-superagent-router'].includes(h.agentPreset)) return false
   let local = false
+  const queue: boolean[] = []
   for (const event of s.snapshotEvents()) {
-    if (event.type === 'turn/start') local = false
+    // DSH captures the tool list before it materializes the user message.
+    // Only discovery may consult the pending queue. Execution requires the actual RPC.
+    if (listing && event.type === 'agent/inbox/spliced' && event.data.target === 'next-turn') {
+      queue.splice(
+        event.data.start ?? 0,
+        event.data.removedCount ?? 0,
+        ...(event.data.inserted ?? []).map(
+          ({ source }) =>
+            !!source?.rpcId && source.principal === undefined && ['user', 'retry'].includes(source.kind),
+        ),
+      )
+    }
+    if (event.type === 'turn/start') local = listing && queue.length > 0 && queue.every(Boolean)
     if (event.type !== 'user/message') continue
     const source = event.data.source
     if (source?.principal !== undefined) return false
+    if (
+      [
+        'runtime-context',
+        'skill-catalog',
+        'time-context',
+        'model-selection',
+        'repeat-tool-reminder',
+      ].includes(source?.kind)
+    )
+      continue
     local = !!source?.rpcId && ['user', 'retry'].includes(source.kind)
   }
   return local
 }
-function provider(ctx: Host, spaces: Spaces, active: () => boolean) {
+function provider(ctx: Host, spaces: Spaces, active: () => boolean, model: import('./extract.ts').Model) {
   const text = { type: 'string' },
     integer = { type: 'integer', minimum: 0 },
     obj = { type: 'object' },
@@ -86,7 +117,12 @@ function provider(ctx: Host, spaces: Spaces, active: () => boolean) {
       'read',
     ],
     ['draft', 'Stage Markdown for review', { id: text, version: integer, body: text }, 'draft'],
-    ['evidence', 'Find original passages or verify a ref', { query: text, ref: obj }, 'evidence'],
+    [
+      'evidence',
+      'Verify an exact claim ref returned by read, or search original passages by query',
+      { query: text, ref: obj },
+      'evidence',
+    ],
     [
       'compile',
       'Compile an array of {pageId,revision} sources. Mode preview, publish or retract.',
@@ -161,19 +197,26 @@ function provider(ctx: Host, spaces: Spaces, active: () => boolean) {
               if (a.revision !== undefined)
                 db.resolve({ libraryId: db.libraryId, pageId: a.id, revision: a.revision })
               const p = db.read(a.id)
-              return { id: p.id, version: p.version, body: p.body, ref: db.ref(p.id, p.version) }
+              return {
+                id: p.id,
+                version: p.version,
+                body: p.body,
+                claims: 'meta' in p ? p.meta.claims : [],
+                stale: 'stale' in p ? p.stale : 0,
+                ref: db.ref(p.id, p.version),
+              }
             }
             case 'draft':
               return db.stage(a, actor)
             case 'evidence':
               return a.ref ? db.resolve(a.ref) : db.evidence(a.query ?? '', null).slice(0, 12)
             case 'compile':
-              return db.jobs.start(a, localModel(process.env), actor)
+              return db.jobs.start(a, model, actor)
             case 'job': {
               if (a.action === 'read') return db.jobs.read(a.id, actor)
               if (a.action === 'cancel') return db.jobs.cancel(a.id, actor)
               if (a.action === 'publish' || a.action === 'resume')
-                return db.jobs.resume(a.id, localModel(process.env), actor, a.action === 'publish')
+                return db.jobs.resume(a.id, model, actor, a.action === 'publish')
               fail(400, '未知任务动作')
             }
             case 'history':
@@ -186,7 +229,20 @@ function provider(ctx: Host, spaces: Spaces, active: () => boolean) {
           }
         }
         try {
-          const result = await run()
+          let result = await run()
+          if (key === 'compile' || (key === 'job' && a.action !== 'cancel')) {
+            const until = Date.now() + 45000
+            while (
+              ['queued', 'extracting', 'resolving', 'planning', 'validating', 'committing'].includes(
+                result.state,
+              ) &&
+              Date.now() < until
+            ) {
+              await sleep(300)
+              if (!valid()) fail(403, '会话已失效')
+              result = db.jobs.read(result.id, actor)
+            }
+          }
           db.authorize(actor, cap)
           return { text: JSON.stringify(result) }
         } catch (e) {
@@ -197,7 +253,7 @@ function provider(ctx: Host, spaces: Spaces, active: () => boolean) {
     }
   })
   function getAll(agent?: Agent) {
-    if (!active() || (agent?.session && !owner(ctx, agent))) return []
+    if (!active() || (agent?.session && !owner(ctx, agent, true))) return []
     if (!agent?.session) return tools
     return tools.filter((_, i) =>
       spaces.list().some((r) => {
@@ -222,6 +278,15 @@ export function apply(ctx: Host) {
   if (!home || !isAbsolute(home)) throw Error('World Tree requires an absolute DSH_HOME')
   const dir = join(home, 'world-tree')
   mkdirSync(dir, { recursive: true })
+  const external = localModel(process.env)
+  let runtime: ReturnType<typeof managed> = null
+  if (!external)
+    try {
+      runtime = managed()
+    } catch {
+      console.warn('世界树本地模型配置不可用，保留离线知识库')
+    }
+  const model = external ?? runtime
   const db = openSpaces(join(dir, 'world-tree.sqlite'), false)
   const prefix = '/dsh-world-tree'
   const handle = createHandler(
@@ -231,6 +296,7 @@ export function apply(ctx: Host) {
       WORLD_TREE_MODEL: process.env.WORLD_TREE_MODEL,
     },
     prefix,
+    model,
   )
   let active = true
   let dispose: (() => void) | undefined
@@ -239,6 +305,7 @@ export function apply(ctx: Host) {
     try {
       dispose?.()
     } finally {
+      runtime?.close()
       db.close()
     }
   })
@@ -261,6 +328,6 @@ export function apply(ctx: Host) {
       await handle(req, res)
     },
   })
-  ctx.inject(['tools'], (child) => child.tools.include(provider(ctx, db, () => active)))
+  ctx.inject(['tools'], (child) => child.tools.include(provider(ctx, db, () => active, model)))
 }
 export default { name, inject, apply }

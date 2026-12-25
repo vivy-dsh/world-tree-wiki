@@ -76,7 +76,7 @@ try {
     await click('库设置')
     await page.getByLabel('访问级别').selectOption('auto')
     await click('保存授权')
-    await page.getByText('Agent · 自治发布与回滚').waitFor()
+    await page.getByText('默认权限 · 自治发布与回滚').waitFor()
     await page.getByLabel('新库名称').fill('新库')
     await click('创建知识库')
     await page.getByText('没有匹配的页面').waitFor()

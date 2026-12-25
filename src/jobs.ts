@@ -246,7 +246,7 @@ export function compiler(db, libraryId: string, ops, snapshot) {
                 j.epoch,
                 libraryId,
                 model.name,
-                model.url.href,
+                model.url?.href ?? model.cacheKey ?? 'local',
                 p.id,
                 input,
               ]),

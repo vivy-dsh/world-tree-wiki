@@ -54,7 +54,7 @@ export async function generate(d, mode, model) {
     source: chunks.map((c, i) => [i + 1, c.text]),
   })
   if (Buffer.byteLength(content) > 96000) fail(413, '模型输入过长，请拆分资料')
-  const res = await fetch(model.url, {
+  const res = await (model.request ?? ((options: RequestInit) => fetch(model.url, options)))({
     method: 'POST',
     redirect: 'error',
     signal: AbortSignal.timeout(90000),

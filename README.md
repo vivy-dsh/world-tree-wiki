@@ -4,7 +4,7 @@
 
 ## DSH 插件
 
-将 dsh-world-tree-0.4.0.tgz 作为本地包加入 DSH profile 的依赖，并把 dsh-world-tree 加入 bundles 后重新加载 profile。使用 DSH 0.3 兼容的 WebServer、Connection、tools 和 Web 客户端插槽，Node.js 24.22.3 或更新的兼容版本。插件在宿主注册 /dsh-world-tree/ 路由，不监听额外端口。仅支持宿主本机 owner。不要与其他人共用 DSH_HOME。
+将 dsh-world-tree-0.4.2.tgz 作为本地包加入 DSH profile 的依赖，并把 dsh-world-tree 加入 bundles 后重新加载 profile。使用 DSH 0.3 兼容的 WebServer、Connection、tools 和 Web 客户端插槽，Node.js 24.22.3 或更新的兼容版本。插件在宿主注册 /dsh-world-tree/ 路由，不监听额外端口。仅支持宿主本机 owner。不要与其他人共用 DSH_HOME。
 
 **面板**。侧栏「世界树」在工具组，id 为 world-tree，order 为 28。知识库页签打开内嵌工作台，维护概况显示草稿、归档和链接问题，包含加载、空结果和错误重试。首次启用从空库开始。在 DSH_HOME/world-tree/world-tree.sqlite 保存数据。独立调试库保持原位置，不自动导入或覆盖。
 
@@ -68,3 +68,9 @@ src/library.ts 负责版本与链接，src/weknora.ts 负责远端适配，src/s
 在宿主启动环境设置 WORLD_TREE_CHAT_URL（本机 OpenAI 兼容 chat/completions 完整地址）和 WORLD_TREE_MODEL（模型名），重新加载宿主。未配置模型时仍可编辑、搜索和使用变更集。先在库设置填写预算，再打开资料页发起编纂，检查计划中的目标页和证据，发布后可在变更历史整批撤销。金额限制需同时提供输入和输出单价。
 
 已授权的 Agent 可调用 world_tree_compile 和 world_tree_job，显式请求直接发布无需逐次审批。仅向可信的本地模型开放资料。详见[验收与限制](docs/w1-w2-delivery.md)。
+
+### 0.4.2 日常 DSH 部署
+
+也可在已安装插件的 package.json 旁放置本机专用 llama.local.json。只由部署者设置，勿将它放到资料库。内容为含 binary、weights 两个绝对路径的 JSON 对象，分别指向可信 llama-server 可执行文件与 GGUF 模型。该适配已用 Windows llama.cpp 和 Qwen3.5-0.8B-Q8_0 验证。使用 CPU、8192 上下文和本机随机端口，首次推理启动，空闲 90 秒退出。外部回环模型配置优先。未配置推理仍可使用知识库。
+
+在「库设置」检查编纂模型，复制当前库 ID，为指定私有会话授权。Agent 调用工具时传 libraryId。编纂工具最多等 45 秒，较长任务可在任务面板查看或用 world_tree_job 查询，无需重复创建。只读会话可检索和核验证据。回滚允许恢复创建前就存在的同名未解析链接，发布后增加或编辑的依赖仍会阻止整批撤销。

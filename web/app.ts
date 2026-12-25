@@ -616,7 +616,7 @@ function field<K extends keyof HTMLElementTagNameMap = 'input'>(
 async function updatePolicy() {
   const p = await api('settings')
   $('policy').textContent =
-    'Agent · ' + policies[p.mode] + (p.grants.length ? ' · ' + p.grants.length + ' 个例外' : '')
+    '默认权限 · ' + policies[p.mode] + (p.grants.length ? ' · ' + p.grants.length + ' 个例外' : '')
 }
 async function loadSpaces(next = 'default') {
   const libs = await api('libraries')
@@ -629,7 +629,16 @@ async function settingsPanel() {
   const p = await api('settings')
   showDialog('库设置')
   const box = $('detail')
-  box.append(el('small', '当前库 · ' + library), el('h3', 'Agent 授权'))
+  box.append(
+    el('small', '当前库 · ' + library),
+    el(
+      'p',
+      p.model
+        ? '编纂模型 · ' + p.model + (p.managed ? '（本机按需启动）' : '（本机服务）')
+        : '未配置编纂模型，仍可手动编辑和检索',
+    ),
+    el('h3', 'Agent 授权'),
+  )
   const scope = field(box, '私有会话 ID（* 表示所有私有主会话）', '*')
   const select = field(box, '访问级别', '', 'select')
   for (const [id, title] of Object.entries(policies)) select.add(new Option(title, id))

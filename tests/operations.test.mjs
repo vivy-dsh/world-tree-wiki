@@ -94,3 +94,17 @@ test('separate spaces, revoke in-flight draft, recover without inherited grants'
   assert.equal(restored.policy('s').mode, 'off')
   assert.equal(restored.maintenance().drafts.length, 0)
 })
+
+test('inverse restores a pre-existing unresolved wiki link but blocks a later edit', (t) => {
+  const { db, actor, request } = setup(t)
+  db.save({ id: 'project', body: '入口 [[adr]]', version: 0 })
+  assert.ok(db.read('project').missing.includes('adr'))
+  const created = db.apply(request, actor)
+  assert.ok(db.read('project').edges.includes('adr'))
+  const reverted = db.apply(undo(created), actor)
+  assert.ok(db.read('project').missing.includes('adr'))
+  assert.equal(db.read('project').version, 1)
+  const redo = db.apply(undo(reverted), actor)
+  db.save({ id: 'project', body: '更新入口 [[adr]]', version: 1 })
+  assert.throws(() => db.apply(undo(redo), actor), /REVERT_CONFLICT/)
+})

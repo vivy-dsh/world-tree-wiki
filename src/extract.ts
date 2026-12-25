@@ -11,7 +11,12 @@ export type Fact = {
   scope?: string
   relation?: string
 }
-export type Model = { url: URL; name: string }
+export type Model = {
+  cacheKey?: string
+  url?: URL
+  name: string
+  request?: (options: RequestInit) => Promise<Response>
+}
 export const promptVersion = 'wt-2'
 // Keep prompts independent of target pages, so identical source segments can be checkpointed.
 export const instruction =
@@ -51,7 +56,7 @@ export function messages(batch: Piece[]) {
   ]
 }
 export async function infer(model: Model, input, signal: AbortSignal) {
-  const r = await fetch(model.url, {
+  const r = await (model.request ?? ((options: RequestInit) => fetch(model.url, options)))({
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     redirect: 'error',
