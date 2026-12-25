@@ -1,0 +1,3 @@
+engine/weknora/** -text -diff
+engine/weknora/**/*.go -text diff=golang
+engine/weknora/**/*.sql -text diff
