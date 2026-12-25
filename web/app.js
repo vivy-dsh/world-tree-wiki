@@ -11,6 +11,7 @@ function el(tag, text) {
   n.textContent = text
   return n
 }
+let withKernel = false
 let current,
   graph = [],
   catalog = new Map(),
@@ -92,6 +93,26 @@ async function openPage(id) {
   bar.className = 'bar'
   bar.append(el('small', id + '   /   v' + page.version))
   if (mode === 'local') bar.append(button('编辑页面', () => edit(id, page.body, page.version)))
+  if (mode === 'local' && withKernel)
+    bar.append(
+      button('查看分块', async () => {
+        const result = await api('passages', { id, version: page.version, q: $('search').value })
+        if (current !== page || editing) return
+        showDialog('原文分块 · ' + result.strategy)
+        for (const [i, chunk] of result.passages.entries()) {
+          $('detail').append(
+            el('h3', '第 ' + (i + 1) + ' 段'),
+            el(
+              'small',
+              id + ' · v' + result.version + ' · 字符区间 [' + chunk.start + ', ' + chunk.end + ')',
+            ),
+          )
+          if (chunk.header) $('detail').append(el('p', chunk.header))
+          if (chunk.snippet) $('detail').append(el('blockquote', chunk.snippet))
+          $('detail').append(el('pre', chunk.text))
+        }
+      }),
+    )
   const article = el('article', '')
   article.innerHTML = page.html
   for (const a of article.querySelectorAll('a')) {
@@ -195,6 +216,9 @@ $('check').onclick = () =>
     showDialog('写入前检查')
     $('detail').append(
       el('h3', plan.title),
+      ...(plan.quality
+        ? [el('p', plan.quality.repeated ? '检测到大段重复，请核对正文。' : '未检测到大段重复。')]
+        : []),
       el(
         'p',
         plan.conflict
@@ -297,7 +321,9 @@ window.onbeforeunload = (e) => {
   if (editing) e.preventDefault()
 }
 run(async () => {
-  if ((await api('status')).weknora) {
+  const status = await api('status')
+  withKernel = status.kernel
+  if (status.weknora) {
     const option = $('source').options[1]
     option.disabled = false
     option.textContent = 'WeKnora · 只读'

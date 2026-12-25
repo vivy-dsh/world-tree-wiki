@@ -4,6 +4,10 @@
 
 ![世界树工作台](docs/workbench.png)
 
+## 本地源码内核
+
+[WeKnora 服务端源码](engine/weknora) 随仓库提供。开发者首次从源码启用分块和改写质量检查时，用 Go 1.26 执行 `npm run build:kernel`，随后正常启动。工作台可点击「查看分块」，API 示例为 `GET /api/v1/passages?id=orders&version=1&q=支付`。标题与正文排名融合直接在 Node 中运行。详见[移植范围和验证](engine/README.md)。
+
 ## 启动
 
 使用 Node.js 24.22.3 或更新的兼容版本。在仓库根目录执行以下命令。
@@ -49,4 +53,4 @@ npm start
 - [独立部署与目标 API 边界](docs/api-boundary.md)
 - [源码取舍与复用矩阵](docs/reuse.md)（立项阶段审计记录）
 
-src/library.mjs 负责版本与链接，src/weknora.mjs 负责远端适配，src/server.mjs 提供服务，web 是浏览器工作台。第三方模块放在 vendor，升级先核对来源和改动，运行测试后再替换。
+src/library.mjs 负责版本与链接，src/weknora.mjs 负责远端适配，src/server.mjs 提供服务，web 是浏览器工作台。第三方模块放在 vendor 和 engine/weknora，升级先核对来源和改动，运行测试后再替换。

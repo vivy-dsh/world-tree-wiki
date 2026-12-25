@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { parsePage } from '../vendor/wiki/parse.mjs'
 import { tokenizeQuery } from '../vendor/understand/search-tokenizer.ts'
 import { relatedHits } from '../vendor/knj/related-check.ts'
+import { fuseSeedRanks } from '../vendor/knj/fusion.ts'
 import { clip } from '../vendor/weknora/render.ts'
 
 export function fail(status, message) {
@@ -116,18 +117,33 @@ export function openLibrary(file) {
     const scored = rows.map((p) => {
       const head = [p.id, p.title, ...p.aliases, ...p.tags].join(' ').toLowerCase()
       const text = p.body.toLowerCase()
-      const score = terms.reduce((n, t) => n + (head.includes(t) ? 4 : text.includes(t) ? 1 : 0), 0)
-      return { ...summary(p), score, reason: 'direct', excerpt: clip(p.body, 150).text }
+      const count = (value) => terms.filter((t) => value.includes(t)).length
+      const headline = count(head)
+      const body = count(text)
+      return { ...summary(p), headline, body, excerpt: clip(p.body, 150).text }
     })
-    if (!q.trim()) return scored
-    const direct = scored.filter((p) => p.score > 0).sort((a, b) => b.score - a.score)
+    if (!q.trim()) return scored.map(({ headline, body, ...p }) => ({ ...p, score: 0, reason: 'direct' }))
+    // Fuse independent title/tag and body rankings, then follow explicit links once.
+    const rank = (key) =>
+      scored
+        .filter((p) => p[key] > 0)
+        .sort((a, b) => b[key] - a[key])
+        .map((p) => ({ id: p.id, category: 'wiki', matchedBy: key, snippet: p.excerpt }))
+    const fused = fuseSeedRanks(rank('headline'), rank('body')).sort((a, b) => b.rrf - a.rrf)
+    const index = new Map(scored.map(({ headline, body, ...p }) => [p.id, p]))
+    const direct = fused.map((hit) => ({
+      ...index.get(hit.id),
+      score: hit.rrf,
+      reason: 'direct',
+      channels: hit.sources,
+    }))
     const from = new Map()
     for (const p of direct.slice(0, 3)) for (const id of p.edges) if (!from.has(id)) from.set(id, p.id)
     return direct.concat(
       scored
-        .filter((p) => !p.score && from.has(p.id))
+        .filter((p) => !p.headline && !p.body && from.has(p.id))
         .slice(0, 6)
-        .map((p) => ({ ...p, reason: 'neighbor', from: from.get(p.id) })),
+        .map((p) => ({ ...index.get(p.id), score: 0, reason: 'neighbor', from: from.get(p.id) })),
     )
   }
   function read(id, version) {

@@ -1,3 +1,4 @@
+import { kernelReady, passages } from './kernel.mjs'
 import { createServer } from 'node:http'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -74,7 +75,11 @@ export function createApp(file, env = {}) {
       if (req.method === 'POST' && ['/api/v1/pages', '/api/v1/preview'].includes(route)) {
         if (upstream) fail(405, '远程库只读')
         if (!req.headers['content-type']?.startsWith('application/json')) fail(415, '只接受 JSON')
-        return send(local.save(await payload(req), route === '/api/v1/preview'))
+        const input = await payload(req)
+        const preview = route === '/api/v1/preview'
+        const result = local.save(input, preview)
+        if (preview && kernelReady()) result.quality = await passages(input.body, '', true)
+        return send(result)
       }
       if (req.method !== 'GET') fail(405, '不支持的方法')
       if (assets.has(route)) {
@@ -84,7 +89,13 @@ export function createApp(file, env = {}) {
       const q = params.get('q') ?? ''
       const signal = AbortSignal.timeout(15000)
       if (q.length > 256) fail(400, '检索词过长')
-      if (route === '/api/v1/status') return send({ weknora: !!remote })
+      if (route === '/api/v1/status') return send({ weknora: !!remote, kernel: kernelReady() })
+      if (route === '/api/v1/passages' && !upstream) {
+        const page = local.read(params.get('id') ?? '')
+        if (params.has('version') && Number(params.get('version')) !== page.version)
+          fail(409, '页面版本已改变，请重新打开')
+        return send({ id: page.id, version: page.version, ...(await passages(page.body, q)) })
+      }
       if (route === '/api/v1/pages') {
         const pages = upstream ? await remote.search(q, signal) : local.search(q)
         return send({ pages, graph: layout(pages) })
