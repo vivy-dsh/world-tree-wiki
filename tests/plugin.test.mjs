@@ -23,6 +23,10 @@ test('DSH client registers a keyed panel and tools sidebar entry', () => {
     },
   }
   runInNewContext(readFileSync(new URL('../dist/src/client.js', import.meta.url), 'utf8'), { window })
+  const source = readFileSync(new URL('../dist/src/client.js', import.meta.url), 'utf8')
+  assert.doesNotMatch(source, /iframe|wt-frame/i)
+  assert.match(source, /api\/v2\/libraries/)
+  assert.match(source, /独立工作台/)
   const [main, sidebar] = entries
   assert.equal(main.slot.name, 'main')
   assert.equal(main.slot.key, sidebar.slot.id)

@@ -4,9 +4,9 @@
   id: 'dsh-world-tree',
   factory: (require) => {
     const React = require('react')
-    const { createElement: h, useCallback, useEffect, useRef, useState } = React
+    const { createElement: h, useEffect, useRef, useState } = React
     const TITLE = '世界树'
-    const PANEL_ID = 'world-tree'
+
     const CSS = `.wt-panel{--wt-line:var(--dsw-alias-border-l2,rgba(127,127,127,.24));--wt-line-strong:var(--dsw-alias-border-l3,rgba(127,127,127,.4));--wt-brand:var(--dsw-alias-brand-primary,#2f6fed);--wt-ok:var(--dsw-alias-state-success-primary,#1a7f4b);--wt-warn:var(--dsw-alias-state-warn-primary,#a86a00);--wt-bad:var(--dsw-alias-state-error-primary,#c43b3b);--wt-fg:var(--dsw-alias-label-primary,#1f2329);--wt-fg2:var(--dsw-alias-label-secondary,rgba(0,0,0,.64));--wt-fg3:var(--dsw-alias-label-tertiary,rgba(0,0,0,.46));--wt-bg:var(--dsw-alias-bg-base,#fff);--wt-bg1:var(--dsw-alias-bg-layer-1,rgba(127,127,127,.04));--wt-bg2:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.08));height:100%;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;background:var(--wt-bg);color:var(--wt-fg);font:13.5px/1.55 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
 .wt-panel *{box-sizing:border-box}
 .wt-panel h1,.wt-panel h2,.wt-panel h3,.wt-panel p{margin:0}
@@ -28,7 +28,43 @@
 .wt-tab:focus-visible{outline:2px solid var(--wt-brand);outline-offset:-2px}
 .wt-body{flex:1;min-height:0;overflow:auto;padding:14px 20px 26px;scrollbar-gutter:stable}
 .wt-stack{display:flex;flex-direction:column;gap:13px;width:100%;max-width:1060px;margin:0 auto;outline:0}
-.wt-frame{border:0;width:100%;height:max(540px,calc(100vh - 205px));border-radius:12px}
+.wt-panel{container-type:inline-size}
+.wt-panel .wt-dots{align-items:center}
+.wt-panel a.wt-btn{text-decoration:none;color:var(--wt-fg2)}
+.wt-grid{display:grid;grid-template-columns:minmax(204px,26%) minmax(0,1fr);gap:14px;align-items:start}
+.wt-grid>*{min-width:0}
+.wt-panel .wt-list{padding:10px;position:sticky;top:0;max-height:calc(100vh - 220px);overflow:auto}
+.wt-panel .wt-list .wt-btn{padding:0 7px;height:27px}
+.wt-panel .wt-list .wt-subhead{margin:0}
+.wt-panel .wt-list input[type=text]{width:100%;margin-bottom:10px}
+.wt-panel .wt-pick{display:flex;align-items:center;gap:9px;border:0;background:none;color:var(--wt-fg);width:100%;padding:9px 10px;border-radius:8px;text-align:left;cursor:pointer;font:inherit;overflow-wrap:anywhere}
+.wt-pick svg,.wt-btn svg{flex:none}
+.wt-pick small{display:block;color:var(--wt-fg2);font-size:11.5px;margin-top:2px}
+.wt-pick:hover{background:var(--wt-bg2)}
+.wt-panel .wt-pick[aria-current=true]{background:color-mix(in srgb,var(--wt-brand) 10%,transparent);color:var(--wt-brand);font-weight:600}
+.wt-panel .wt-subhead{color:var(--wt-fg2);font-size:12px;font-weight:550;margin:10px 4px 5px}
+.wt-panel .wt-reader{padding:20px 24px;overflow-wrap:anywhere}
+.wt-panel .wt-line{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.wt-panel .wt-doc{font-size:14px;line-height:1.85;margin:18px 0 26px}
+.wt-doc p,.wt-doc li{margin:5px 0}
+.wt-panel .wt-doc h2,.wt-panel .wt-doc h3{margin:16px 0 8px;font-size:16px}
+.wt-panel .wt-doc h1,.wt-panel .wt-reader>h2{font-size:20px;line-height:1.5}
+.wt-panel pre,.wt-panel blockquote{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0;padding:10px 13px;background:var(--wt-bg2);border-radius:6px}
+.wt-panel blockquote{border-left:3px solid var(--wt-brand)}
+.wt-doc table{display:block;overflow:auto;border-collapse:collapse}
+.wt-doc td,.wt-doc th{border:1px solid var(--wt-line);padding:4px 8px}
+.wt-panel .wt-links{border-top:1px solid var(--wt-line);padding-top:11px;margin-top:15px}
+.wt-panel .wt-link{font:inherit;color:var(--wt-brand);cursor:pointer;border:0;background:none;padding:0 2px}
+.wt-panel .wt-link:hover{text-decoration:underline}
+.wt-panel textarea{width:100%;display:block;resize:vertical;min-height:260px;font:13px/1.7 monospace;background:var(--wt-bg);color:inherit;border:1px solid var(--wt-line-strong);border-radius:8px;padding:12px;margin:10px 0}
+.wt-panel .wt-btn{gap:5px}
+.wt-panel .wt-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:260px;text-align:center;color:var(--wt-fg2)}
+.wt-placeholder svg{color:var(--wt-brand)}
+.wt-panel .wt-detail{margin:8px 0 14px;padding:12px;border-radius:8px;background:var(--wt-bg2);overflow-wrap:anywhere}
+.wt-panel .wt-detail summary{cursor:pointer}
+.wt-panel .wt-card{overflow-wrap:anywhere}
+.wt-panel :is(button,a,textarea):focus-visible{outline:2px solid var(--wt-brand);outline-offset:1px}
+@container(max-width:680px){.wt-grid{grid-template-columns:100%}.wt-panel .wt-list{position:static;max-height:205px}.wt-panel .wt-reader{padding:14px}.wt-head{flex-direction:column;gap:6px}.wt-panel .wt-dots{max-width:100%;justify-content:flex-start}.wt-panel select{max-width:180px}.wt-panel .wt-body{padding:10px}.wt-panel .wt-field{max-width:100%}}
 .wt-stack[hidden]{display:none}
 .wt-card{margin:0;padding:13px 15px 15px;border:1px solid var(--wt-line);border-radius:12px;background:var(--wt-bg1);box-shadow:0 1px 2px rgba(16,24,40,.04);min-width:0}
 .wt-card-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:660;margin-bottom:6px}
@@ -66,48 +102,715 @@
           fill: 'none',
           stroke: 'currentColor',
           strokeWidth: 1.8,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
           'aria-hidden': true,
         },
-        h('path', { d: 'M4 5h16v14H4z' }),
-        h('path', { d: 'M8 9h8M8 13h5' }),
+        h('path', {
+          d: 'M8 16H6a4 4 0 0 1-1.3-7.8A7.4 7.4 0 0 1 19.3 8a4.1 4.1 0 0 1-1.1 8H16 M12 8v11m-4-8 4 4 4-4M8 21l4-2 4 2',
+        }),
       )
     }
 
+    const root = '/dsh-world-tree/api/v2/libraries'
+    async function api(path, data?, signal?) {
+      const res = await fetch(root + path, {
+        signal,
+        ...(data !== undefined
+          ? {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(data),
+            }
+          : {}),
+      })
+      const json = await res.json()
+      if (!res.ok) throw Error(json.error || '读取失败 · ' + res.status)
+      return json
+    }
+    function glyph(name) {
+      const paths = {
+        file: 'M6 3h8l5 5v13H6z M14 3v6h5 M9 13h7 M9 17h5',
+        plus: 'M5 12h14M12 5v14',
+        open: 'M13 4h7v7M20 4 10 14M9 5H4v15h15v-5',
+        back: 'M10 6 4 12l6 6M4 12h16',
+        refresh: 'M20 10a8 8 0 1 0 0 5M20 4v6h-6',
+      }
+      return h(
+        'svg',
+        {
+          width: 15,
+          height: 15,
+          viewBox: '0 0 24 24',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.7,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': true,
+        },
+        h('path', { d: paths[name] }),
+      )
+    }
+    const card = (...children) => h('section', { className: 'wt-card' }, ...children)
+    const note = (text) => h('p', { className: 'wt-card-note' }, text)
+    const row = (...children) => h('div', { className: 'wt-row' }, ...children)
+    const title = (text) => h('h2', { className: 'wt-card-title' }, text)
+    const placeholder = (text, action = null) =>
+      h('div', { className: 'wt-placeholder' }, h(Icon, { size: 38 }), text, action)
+    const phases = {
+      queued: '排队中',
+      extracting: '提取中',
+      resolving: '识别中',
+      planning: '规划中',
+      validating: '核验中',
+      committing: '发布中',
+      completed: '已完成',
+      failed: '失败',
+      blocked: '已阻止',
+      no_change: '无需修改',
+      preview: '待发布',
+      cancelled: '已取消',
+      interrupted: '已中断',
+    }
+    const running = (j) =>
+      ['queued', 'extracting', 'resolving', 'planning', 'validating', 'committing'].includes(j.state)
+    const levels = { off: '禁止访问', read: '仅读取', draft: '读取与草稿', auto: '自治发布与回滚' }
+    const tabs = [
+      { id: 'pages', label: '知识库' },
+      { id: 'jobs', label: '编纂任务' },
+      { id: 'activity', label: '变更历史' },
+      { id: 'maintenance', label: '知识维护' },
+      { id: 'settings', label: '库设置' },
+    ]
     function Panel() {
-      const [tab, setTab] = useState('overview')
-      const [status, setStatus] = useState('loading')
-      const [error, setError] = useState('')
-      const [stats, setStats] = useState(null)
-      const timer = useRef(null)
-      const load = useCallback(async () => {
-        timer.current?.abort()
-        const controller = new AbortController()
-        timer.current = controller
-        setError('')
-        setStatus('loading')
-        try {
-          const r = await fetch('/dsh-world-tree/api/v1/maintenance', { signal: controller.signal })
-          if (!r.ok) throw Error('知识库暂不可用 · ' + r.status)
-          setStats(await r.json())
-          setStatus('ready')
-        } catch (e) {
-          if (!controller.signal.aborted) {
-            setError(e.message)
-            setStatus('error')
+      const [lib, setLib] = useState('default')
+      const [libs, setLibs] = useState([])
+      return h(Workspace, { key: lib, lib, libs, setLib, setLibs })
+    }
+    function Workspace({ lib, libs, setLib, setLibs }) {
+      const [tab, setTab] = useState('pages'),
+        [q, query] = useState(''),
+        [filter, search] = useState(''),
+        [id, select] = useState(''),
+        [doc, show] = useState(null),
+        [data, update] = useState(null),
+        [error, warn] = useState(''),
+        [loading, load] = useState(true),
+        [busy, lock] = useState(false),
+        [edit, write] = useState(null),
+        [detail, inspect] = useState(null),
+        [revision, bump] = useState(0),
+        [actor, scope] = useState(''),
+        [mode, level] = useState('read'),
+        [name, rename] = useState('')
+      const base = '/' + encodeURIComponent(lib) + '/'
+      const get = (route, signal?) => api(base + route, undefined, signal)
+      const post = (route, body) => api(base + route, body)
+      const refresh = () => bump((n) => n + 1)
+      const seq = useRef(0)
+      const discard = () => !edit || confirm('放弃尚未保存的编辑？')
+      useEffect(() => {
+        if (!edit) return
+        const guard = (e) => {
+          e.preventDefault()
+          e.returnValue = ''
+        }
+        window.addEventListener('beforeunload', guard)
+        return () => window.removeEventListener('beforeunload', guard)
+      }, [!!edit])
+      useEffect(() => {
+        const timeout = setTimeout(() => search(q.trim()), 200)
+        return () => clearTimeout(timeout)
+      }, [q])
+      useEffect(() => {
+        const c = new AbortController(),
+          s = c.signal
+        let timer
+        load(true)
+        warn('')
+        async function fetchTab() {
+          const route = {
+            pages: 'pages?q=' + encodeURIComponent(filter),
+            jobs: 'jobs',
+            activity: 'operations',
+            maintenance: 'maintenance',
+            settings: 'settings',
+          }[tab]
+          const [all, result] = await Promise.all([api('', undefined, s), get(route, s)])
+          if (s.aborted) return
+          setLibs(all)
+          update(result)
+          if (tab === 'pages') {
+            const target = id || result.pages[0]?.id
+            const p = target ? await get('page?id=' + encodeURIComponent(target), s) : null
+            if (!s.aborted) show(p)
+          }
+          if (tab === 'jobs' && result.some(running)) timer = setTimeout(refresh, 2400)
+        }
+        fetchTab()
+          .catch((e) => {
+            if (!s.aborted) warn(e.message)
+          })
+          .finally(() => {
+            if (!s.aborted) load(false)
+          })
+        return () => {
+          c.abort()
+          clearTimeout(timer)
+          seq.current++
+        }
+      }, [tab, id, filter, revision])
+      function navigate(next, target = '') {
+        if (busy || !discard()) return
+        write(null)
+        inspect(null)
+        warn('')
+        if (next !== tab) update(null)
+        if (next === 'pages') {
+          select(target)
+          show(null)
+          if (!target || !data?.pages?.some((p) => p.id === target)) {
+            query('')
+            search('')
           }
         }
-      }, [])
-      useEffect(() => {
-        void load()
-        return () => timer.current?.abort()
-      }, [load])
-      const tabs = [
-        { id: 'overview', label: '知识库' },
-        { id: 'settings', label: '维护概况' },
-      ]
-      const activeTab = tabs.some((item) => item.id === tab) ? tab : 'overview'
-      const focusTab = (next) => {
         setTab(next)
+        refresh()
+      }
+      const go = (target) => navigate('pages', target)
+      async function act(fn) {
+        if (busy) return
+        lock(true)
+        warn('')
+        const stamp = seq.current
+        try {
+          await fn()
+        } catch (e) {
+          if (stamp === seq.current) warn(e.message)
+        } finally {
+          lock(false)
+        }
+      }
+      const btn = (label, fn, primary = false, icon = '') =>
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'wt-btn' + (primary ? ' wt-btn-primary' : ''),
+            disabled: busy,
+            onClick: () => act(fn),
+          },
+          icon && glyph(icon),
+          label,
+        )
+      const pick = (key, label, sub, fn, selected = false) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            key,
+            className: 'wt-pick',
+            'aria-current': selected,
+            disabled: busy,
+            onClick: () => act(fn),
+          },
+          glyph('file'),
+          h('span', null, label, sub && h('small', null, sub)),
+        )
+      const input = (label, value, set, placeholder = '') =>
+        h('input', {
+          type: 'text',
+          'aria-label': label,
+          value,
+          disabled: busy,
+          placeholder: placeholder || label,
+          onChange: (e) => set(e.target.value),
+        })
+      const routeDetail = async (route, key) => inspect({ key, value: await get(route) })
+      const change = async (route, body) => {
+        await post(route, body)
+        inspect(null)
+        refresh()
+      }
+      const transition = (action, p) => change('transition', { action, id: p.id, version: p.version })
+      const file = useRef(null)
+      function importFile(e) {
+        const f = e.target.files[0]
+        e.target.value = ''
+        if (!f || edit) return
+        act(async () => {
+          if (f.size > 262144) throw Error('文件超过 256 KiB')
+          const raw = await f.text()
+          if (!raw.trim()) throw Error('文件内容为空')
+          write({ id: f.name.replace(/\.(md|markdown)$/i, ''), version: 0, body: raw, raw })
+        })
+      }
+      async function stage() {
+        const d = await post('drafts', { ...edit, id: edit.id.trim() })
+        write(null)
+        update(null)
+        setTab('maintenance')
+        inspect({ key: 'draft', value: { ...d, body: edit.body } })
+      }
+      const startEdit = (p) => {
+        warn('')
+        inspect(null)
+        write({ id: p?.id ?? '', version: p?.version ?? 0, body: p?.manual ?? p?.body ?? '' })
+      }
+      const save = async () => {
+        const item = { ...edit, id: edit.id.trim() }
+        if (!item.id || !item.body.trim()) throw Error('请填写页面标识和正文')
+        await post('pages', item)
+        write(null)
+        select(item.id)
+        query('')
+        search('')
+        refresh()
+      }
+      const compile = async (p) => {
+        await post('compile', {
+          sources: [{ pageId: p.id, revision: p.version }],
+          mode: 'preview',
+          reason: '依据资料整理知识',
+          idempotencyKey: crypto.randomUUID(),
+        })
+        setTab('jobs')
+        update(null)
+        inspect(null)
+      }
+
+      function markdown(p) {
+        // Rebuild only inert formatting tags, never transplant document nodes into DSH.
+        const tpl = document.createElement('template')
+        tpl.innerHTML = p.html
+        function render(n) {
+          if (n.nodeType === 3)
+            return n.textContent.split(/(\[\[[^\]]+\]\])/g).map((s, i) => {
+              if (!s.startsWith('[[')) return s
+              const [name, label] = s.slice(2, -2).split('|')
+              const to = p.targets?.[name.split('#')[0].replace(/\.md$/i, '')]
+              return typeof to === 'string'
+                ? h('button', { key: i, className: 'wt-link', onClick: () => go(to) }, label || name)
+                : s
+            })
+          const tag = n.localName
+          if (tag === 'img') return n.alt
+          if (tag === 'pre' || tag === 'code') return h(tag, null, n.textContent)
+          const children = Array.from(n.childNodes).map(render)
+          if (tag === 'a' && /^https?:\/\//i.test(n.getAttribute('href') || ''))
+            return h(
+              'a',
+              { href: n.getAttribute('href'), target: '_blank', rel: 'noopener noreferrer' },
+              ...children,
+            )
+          return h(
+            /^(p|br|h[1-6]|hr|strong|em|s|ul|ol|li|blockquote|table|thead|th|td|tbody|tr)$/.test(tag)
+              ? tag
+              : 'span',
+            null,
+            ...children,
+          )
+        }
+        return h(
+          'article',
+          { className: 'wt-doc' },
+          ...Array.from(tpl.content.childNodes)
+            .filter((n) => n.nodeName !== 'H1' || n.textContent !== p.title)
+            .map(render),
+        )
+      }
+      function reader(p) {
+        if (edit)
+          return card(
+            title(edit.version ? '编辑页面' : '新建页面'),
+            edit.version
+              ? note(edit.id + ' · v' + edit.version + ' · 仅编辑人工正文')
+              : input('页面标识', edit.id, (id) => write({ ...edit, id }), '页面名称或唯一标识'),
+            h('textarea', {
+              'aria-label': 'Markdown 正文',
+              placeholder: '用 Markdown 记录内容，输入 [[页面名称]] 建立关联',
+              value: edit.body,
+              disabled: busy,
+              onChange: (e) => write({ ...edit, body: e.target.value }),
+            }),
+            row(
+              !edit.raw && btn('保存版本', save, true),
+              btn('存为草稿', stage, !!edit.raw),
+              btn('取消', () => {
+                if (discard()) write(null)
+              }),
+            ),
+          )
+        if (!p)
+          return card(
+            placeholder(
+              filter ? '没有匹配的页面' : '从一篇笔记或一份 Markdown 资料开始。',
+              filter
+                ? btn('清除搜索', () => query(''))
+                : row(
+                    btn('新建第一页', () => startEdit(null), true, 'plus'),
+                    btn('导入 Markdown', () => file.current?.click()),
+                  ),
+            ),
+          )
+        const claims = p.meta?.claims ?? []
+        const links = (label, items) =>
+          items?.length
+            ? h(
+                'div',
+                { className: 'wt-links' },
+                note(label),
+                row(...items.map((v) => btn(v, () => go(v)))),
+              )
+            : null
+        return h(
+          'section',
+          { className: 'wt-card wt-reader' },
+          h(
+            'div',
+            { className: 'wt-line' },
+            h('span', { className: 'wt-chip' }, (p.meta?.folder || '未分类') + ' · v' + p.version),
+            row(
+              btn('编辑', () => startEdit(p)),
+              !claims.length && btn('预览编纂', () => compile(p), true),
+            ),
+          ),
+          h('h2', null, p.title || p.id),
+          markdown(p),
+          p.stale > 0 && note(p.stale + ' 条来源已失效，相关条款已隐藏'),
+          claims.length > 0 &&
+            h(
+              'div',
+              { className: 'wt-links' },
+              title('来源依据'),
+              ...claims.map((c, i) =>
+                pick(
+                  i,
+                  c.ref.pageId + ' · v' + c.ref.revision + ' · 第 ' + c.ref.chunkId + ' 段',
+                  c.quote,
+                  async () =>
+                    inspect({ key: 'source', value: await post('resolve', { ref: c.ref }), ref: c.ref }),
+                ),
+              ),
+            ),
+          detail?.key === 'source' &&
+            h(
+              'div',
+              { className: 'wt-detail' },
+              title('核验原文'),
+              h('blockquote', null, detail.value.text ?? detail.value.body),
+              row(
+                btn('打开资料', () => go(detail.ref.pageId)),
+                btn('收起', () => inspect(null)),
+              ),
+            ),
+          links('关联页面', p.edges),
+          links('反向引用', p.backlinks),
+          !!p.missing?.length &&
+            h('div', { className: 'wt-links' }, note('待补全链接 · ' + p.missing.join('、'))),
+          h(
+            'details',
+            { className: 'wt-links' },
+            h('summary', null, '版本历史'),
+            ...p.history.map((v) =>
+              pick(v.version, 'v' + v.version, v.saved, () =>
+                routeDetail('page?id=' + encodeURIComponent(p.id) + '&version=' + v.version, 'version'),
+              ),
+            ),
+            detail?.key === 'version' && h('pre', null, detail.value.body),
+          ),
+        )
+      }
+      function entries(items, empty, render) {
+        return items.length ? items.map(render) : note(empty)
+      }
+      function tasks() {
+        return card(
+          title('编纂任务'),
+          ...(!data.length
+            ? [
+                placeholder(
+                  '从知识页选择「预览编纂」开始',
+                  btn('浏览知识库', () => go('')),
+                ),
+              ]
+            : data.map((j) => {
+                const action = (a) => change('job', { id: j.id, action: a })
+                return h(
+                  'div',
+                  { key: j.id, className: 'wt-links' },
+                  pick(
+                    j.id,
+                    j.sources.map((s) => s.pageId).join('、') + ' · ' + (phases[j.state] || j.state),
+                    j.actor +
+                      ' · ' +
+                      j.calls +
+                      ' 次调用 · 输入 ' +
+                      j.input +
+                      ' / 输出 ' +
+                      j.output +
+                      ' Token · ' +
+                      (j.elapsed / 1000).toFixed(1) +
+                      ' 秒',
+                    () => routeDetail('job?id=' + j.id, j.id),
+                  ),
+                  j.error && note(j.error),
+                  detail?.key === j.id &&
+                    h(
+                      'div',
+                      { className: 'wt-detail' },
+                      ...detail.value.plan.map((p) =>
+                        h(
+                          'section',
+                          { key: p.id },
+                          title((p.op === 'create' ? '新建' : '更新') + ' · ' + p.id),
+                          ...p.items.map((i) => h('blockquote', null, i.quote + ' · ' + i.ref.pageId)),
+                        ),
+                      ),
+                      row(
+                        j.state === 'preview' && btn('发布计划', () => action('publish'), true),
+                        ['blocked', 'failed', 'interrupted'].includes(j.state) &&
+                          btn('继续任务', () => action('resume')),
+                        (running(j) || j.state === 'preview') && btn('取消任务', () => action('cancel')),
+                        j.operationId &&
+                          btn('查看变更', async () => {
+                            const value = await get('detail?id=' + j.operationId)
+                            setTab('activity')
+                            update(null)
+                            inspect({ key: j.operationId, value })
+                          }),
+                        btn('收起', () => inspect(null)),
+                      ),
+                    ),
+                )
+              })),
+        )
+      }
+      function activity() {
+        return card(
+          title('变更历史'),
+          ...data.map((op) =>
+            h(
+              'div',
+              { key: op.operationId },
+              pick(
+                op.operationId,
+                op.reason,
+                op.saved + ' UTC · ' + op.actor + ' · ' + op.items.length + ' 页',
+                () => routeDetail('detail?id=' + op.operationId, op.operationId),
+              ),
+              detail?.key === op.operationId &&
+                h(
+                  'div',
+                  { className: 'wt-detail' },
+                  note(op.operationId),
+                  op.reverts && note('撤销自 ' + op.reverts),
+                  ...detail.value.items.map((i) =>
+                    h(
+                      'section',
+                      { key: i.id },
+                      title(i.id + ' · v' + i.before + ' → v' + i.after),
+                      h(
+                        'details',
+                        null,
+                        h('summary', null, '对比修订'),
+                        note('变更前'),
+                        h('pre', null, i.base?.body ?? '尚未创建'),
+                        note('变更后'),
+                        h('pre', null, i.written?.archived ? '已归档' : i.written?.body),
+                      ),
+                    ),
+                  ),
+                  ...op.evidence.map((r, i) =>
+                    pick(i, '核验依据 · ' + r.pageId, 'v' + r.revision, async () =>
+                      inspect({ ...detail, source: await post('resolve', { ref: r, historical: true }) }),
+                    ),
+                  ),
+                  detail.source && h('blockquote', null, detail.source.text ?? detail.source.body),
+                  row(
+                    btn('撤销整批', async () => {
+                      if (confirm('撤销「' + op.reason + '」涉及的全部变更？'))
+                        await change('revert', {
+                          operationId: op.operationId,
+                          idempotencyKey: crypto.randomUUID(),
+                          reason: '撤销 · ' + op.reason,
+                        })
+                    }),
+                    btn('收起', () => inspect(null)),
+                  ),
+                ),
+            ),
+          ),
+          !data.length && placeholder('尚无变更记录'),
+        )
+      }
+      function maintain() {
+        return h(
+          React.Fragment,
+          null,
+          card(
+            title('待发布草稿'),
+            entries(data.drafts, '暂无草稿', (d) =>
+              pick(d.token, d.id, d.current !== d.base ? '需合并' : d.saved, async () =>
+                inspect({
+                  key: 'draft',
+                  value: { ...(await get('draft?token=' + encodeURIComponent(d.token))), token: d.token },
+                }),
+              ),
+            ),
+            detail?.key === 'draft' &&
+              h(
+                'div',
+                { className: 'wt-detail' },
+                h('pre', null, detail.value.body),
+                btn(
+                  '发布草稿',
+                  () => change('transition', { action: 'publish', token: detail.value.token }),
+                  true,
+                ),
+              ),
+          ),
+          card(
+            title('链接检查'),
+            entries(data.issues, '暂无待处理问题', (d, i) => pick(i, d.id, d.issue, () => go(d.id))),
+          ),
+          card(
+            title('归档'),
+            entries(data.archived, '暂无归档', (d) =>
+              pick(d.id, d.id, '恢复页面', () => {
+                if (confirm('恢复「' + d.id + '」？')) return transition('unarchive', d)
+              }),
+            ),
+          ),
+        )
+      }
+      function settings() {
+        return h(
+          React.Fragment,
+          null,
+          card(
+            title('当前知识库'),
+            note(lib),
+            note(
+              data.model
+                ? '编纂模型 · ' + data.model + (data.managed ? '（本机按需启动）' : '')
+                : '未配置编纂模型',
+            ),
+            row(
+              input('新库名称', name, rename),
+              btn(
+                '新建知识库',
+                async () => {
+                  if (name.trim()) setLib((await api('', { name: name.trim() })).id)
+                },
+                false,
+                'plus',
+              ),
+            ),
+          ),
+          card(
+            title('Agent 授权'),
+            note('默认权限 · ' + levels[data.mode] + '。自治会话可以直接发布和撤销。'),
+            ...data.grants.map((g) =>
+              pick(g.actor, g.actor, levels[g.mode], () => {
+                scope(g.actor)
+                level(g.mode)
+              }),
+            ),
+            row(
+              input('私有会话 ID', actor, scope),
+              h(
+                'select',
+                { 'aria-label': '访问级别', value: mode, onChange: (e) => level(e.target.value) },
+                ...Object.entries(levels).map(([k, v]) => h('option', { key: k, value: k }, v)),
+              ),
+              btn(
+                '保存授权',
+                async () => {
+                  const id = actor.trim()
+                  if (!id || id === '*') throw Error('请指定一个私有会话 ID')
+                  if (confirm('将 ' + id + ' 权限设为「' + levels[mode] + '」？'))
+                    await change('grant', { actor: id, mode })
+                },
+                true,
+              ),
+            ),
+          ),
+          card(
+            title('编纂预算'),
+            note(
+              '每个任务最多 ' +
+                data.budget.tokens +
+                ' Token · ' +
+                data.budget.calls +
+                ' 次调用 · ' +
+                data.budget.pages +
+                ' 页 · ' +
+                data.budget.seconds +
+                ' 秒',
+            ),
+            note('更多预算、备份及导入选项可在独立工作台管理。'),
+          ),
+        )
+      }
+      const activeTab = tab
+      const status = error ? 'error' : loading ? 'loading' : 'ready'
+      function display() {
+        if (data == null) return error ? null : card(note('正在读取知识库…'))
+        if (tab === 'pages')
+          return h(
+            'div',
+            { className: 'wt-grid' },
+            h(
+              'aside',
+              { className: 'wt-card wt-list' },
+              input(
+                '搜索知识库',
+                q,
+                (v) => {
+                  query(v)
+                  select('')
+                  inspect(null)
+                },
+                '搜索标题、正文或别名',
+              ),
+              h('input', {
+                type: 'file',
+                hidden: true,
+                accept: '.md,.markdown',
+                ref: file,
+                onChange: importFile,
+              }),
+              h(
+                'div',
+                { className: 'wt-line' },
+                h('span', { className: 'wt-subhead' }, '目录 · ' + data.pages.length),
+                !edit &&
+                  row(
+                    btn('导入', () => file.current?.click()),
+                    btn('新建', () => startEdit(null), false, 'plus'),
+                  ),
+              ),
+              ...data.pages.map((p) =>
+                pick(
+                  p.id,
+                  p.title || p.id,
+                  p.reason === 'neighbor' ? '关联命中' : p.meta?.folder || '',
+                  () => go(p.id),
+                  doc?.id === p.id && !edit,
+                ),
+              ),
+            ),
+            loading && !edit ? card(note('正在读取页面…')) : reader(doc),
+          )
+        if (tab === 'jobs') return tasks()
+        if (tab === 'activity') return activity()
+        if (tab === 'maintenance') return maintain()
+        return settings()
+      }
+      const focusTab = (next) => {
+        navigate(next)
         if (typeof document !== 'undefined') document.getElementById('wt-tab-' + next)?.focus()
       }
       const onTabKeyDown = (event, index) => {
@@ -123,43 +826,6 @@
       }
       const tone = status === 'loading' ? 'warn' : status === 'error' ? 'bad' : 'ok'
       const toneLabel = status === 'loading' ? '读取中' : status === 'error' ? '需要处理' : '已就绪'
-      const overviewCard = h('iframe', {
-        className: 'wt-frame',
-        src: '/dsh-world-tree/',
-        title: '世界树知识工作台',
-      })
-      const settingsCard = h(
-        'section',
-        { className: 'wt-card' },
-        h(
-          'h2',
-          { className: 'wt-card-title' },
-          '知识维护',
-          h('button', { type: 'button', className: 'wt-btn', onClick: load }, '刷新'),
-        ),
-        error
-          ? h('div', { role: 'alert', className: 'wt-alert danger' }, error)
-          : !stats
-            ? h('p', { className: 'wt-hint', 'aria-busy': true }, '正在读取…')
-            : h(
-                'div',
-                null,
-                h(
-                  'p',
-                  { className: 'wt-card-note' },
-                  '草稿 ' +
-                    stats.drafts.length +
-                    ' · 归档 ' +
-                    stats.archived.length +
-                    ' · 链接问题 ' +
-                    stats.issues.length,
-                ),
-                stats.issues.length
-                  ? stats.issues.map((x, i) => h('p', { key: i }, x.id + ' · ' + x.issue))
-                  : h('div', { className: 'wt-empty' }, '没有待处理的链接问题'),
-              ),
-      )
-      const content = { overview: overviewCard, settings: settingsCard }
       return h(
         'main',
         { className: 'wt-panel' },
@@ -172,13 +838,36 @@
             null,
             h('p', { className: 'wt-kicker' }, 'WORLD TREE'),
             h('h1', null, TITLE),
-            h('p', { className: 'wt-sub' }, '管理共享文档、查找原文，复核并发布 Wiki。'),
+            h('p', { className: 'wt-sub' }, '与 Agent 共享知识、核验来源和追踪每次变更。'),
           ),
           h(
             'div',
             { className: 'wt-dots' },
             h('span', { className: 'wt-dot ' + tone }, toneLabel),
-            h('span', { className: 'wt-dot' }, PANEL_ID),
+            h(
+              'select',
+              {
+                'aria-label': '选择知识库',
+                value: lib,
+                disabled: busy,
+                onChange: (e) => {
+                  if (discard()) setLib(e.target.value)
+                },
+              },
+              ...libs.map((l) => h('option', { key: l.id, value: l.id }, l.name)),
+            ),
+            btn('刷新', refresh, false, 'refresh'),
+            h(
+              'a',
+              {
+                className: 'wt-btn',
+                href: '/dsh-world-tree/?library=' + encodeURIComponent(lib),
+                target: '_blank',
+                rel: 'noopener noreferrer',
+              },
+              glyph('open'),
+              '独立工作台',
+            ),
           ),
         ),
         h(
@@ -196,7 +885,7 @@
                 'aria-controls': 'wt-panel-' + item.id,
                 tabIndex: activeTab === item.id ? 0 : -1,
                 className: 'wt-tab' + (activeTab === item.id ? ' on' : ''),
-                onClick: () => setTab(item.id),
+                onClick: () => navigate(item.id),
                 onKeyDown: (event) => onTabKeyDown(event, index),
               },
               item.label,
@@ -218,7 +907,10 @@
                 hidden: activeTab !== item.id,
                 className: 'wt-stack',
               },
-              content[item.id],
+              activeTab === item.id &&
+                error &&
+                h('div', { className: 'wt-alert danger', role: 'alert' }, error, btn('重试', refresh)),
+              activeTab === item.id && display(),
             ),
           ),
         ),

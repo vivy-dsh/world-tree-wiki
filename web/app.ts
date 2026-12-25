@@ -473,7 +473,7 @@ window.onbeforeunload = (e) => {
   if (editing) e.preventDefault()
 }
 run(async () => {
-  await loadSpaces()
+  await loadSpaces(new URLSearchParams(location.search).get('library') || 'default')
   const status = await api('status')
   withModel = status.model
   withKernel = status.kernel
@@ -623,7 +623,7 @@ async function loadSpaces(next = 'default') {
   const remote = Array.from($('source').options).find((o) => o.value === 'weknora')
   $('source').replaceChildren(...libs.map((l) => new Option(l.name, l.id)))
   if (remote) $('source').add(remote)
-  $('source').value = next
+  $('source').value = libs.some((l) => l.id === next) ? next : 'default'
 }
 async function settingsPanel() {
   const p = await api('settings')
