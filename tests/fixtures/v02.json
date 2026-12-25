@@ -1,0 +1,109 @@
+{
+  "schema": "CREATE TABLE revisions(id TEXT, version INTEGER, body TEXT, saved TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(id,version));CREATE TABLE originals(hash TEXT PRIMARY KEY, raw TEXT NOT NULL, chunks TEXT NOT NULL);CREATE TABLE bundles(hash TEXT PRIMARY KEY REFERENCES originals ON DELETE CASCADE, sources TEXT NOT NULL);CREATE TABLE publications(id TEXT, version INTEGER, action TEXT NOT NULL, hash TEXT REFERENCES originals, restored INTEGER, receipt TEXT UNIQUE, PRIMARY KEY(id,version), FOREIGN KEY(id,version) REFERENCES revisions);CREATE TABLE drafts(token TEXT PRIMARY KEY,id TEXT UNIQUE,base INTEGER,body TEXT,hash TEXT REFERENCES originals,report TEXT,saved TEXT DEFAULT CURRENT_TIMESTAMP);CREATE VIEW heads AS SELECT r.*,p.hash,coalesce(p.action,'save') action FROM revisions r LEFT JOIN publications p USING(id,version) WHERE (r.id,r.version) IN (SELECT id,max(version) FROM revisions GROUP BY id)",
+  "rows": [
+    [
+      "revisions",
+      [
+        {
+          "id": "plan",
+          "version": 1,
+          "body": "# 计划\n[[old]]",
+          "saved": "2026-12-25 09:04:57"
+        },
+        {
+          "id": "plan",
+          "version": 2,
+          "body": "# 二版\n[[old]]",
+          "saved": "2026-12-25 09:04:57"
+        },
+        {
+          "id": "old",
+          "version": 1,
+          "body": "旧档",
+          "saved": "2026-12-25 09:04:57"
+        },
+        {
+          "id": "old",
+          "version": 2,
+          "body": "旧档",
+          "saved": "2026-12-25 09:04:57"
+        }
+      ]
+    ],
+    [
+      "originals",
+      [
+        {
+          "hash": "0630dc7f24ccfdfa2f76e009b46bd992b5ea2cf74b2dc974904caac5ff3615b7",
+          "raw": "第一份🌲",
+          "chunks": "[{\"text\":\"第一份🌲\",\"start\":0,\"end\":4,\"header\":\"\"}]"
+        },
+        {
+          "hash": "bundle:f304e2d04fd421a323f6bf2d98b3fc45e99152814a75adf0c97bedd7582ad298",
+          "raw": "第一份🌲\n\n---\n\n第二份",
+          "chunks": "[{\"source\":1,\"text\":\"第一份🌲\",\"start\":0,\"end\":4,\"header\":\"\"},{\"text\":\"第二份\",\"start\":0,\"end\":3,\"header\":\"\",\"source\":2}]"
+        }
+      ]
+    ],
+    [
+      "bundles",
+      [
+        {
+          "hash": "bundle:f304e2d04fd421a323f6bf2d98b3fc45e99152814a75adf0c97bedd7582ad298",
+          "sources": "[\"第一份🌲\",\"第二份\"]"
+        }
+      ]
+    ],
+    [
+      "publications",
+      [
+        {
+          "id": "plan",
+          "version": 1,
+          "action": "publish",
+          "hash": "0630dc7f24ccfdfa2f76e009b46bd992b5ea2cf74b2dc974904caac5ff3615b7",
+          "restored": null,
+          "receipt": "1f5c8b56-4002-48a6-8e48-9ef2cd5f67a9"
+        },
+        {
+          "id": "plan",
+          "version": 2,
+          "action": "publish",
+          "hash": "bundle:f304e2d04fd421a323f6bf2d98b3fc45e99152814a75adf0c97bedd7582ad298",
+          "restored": null,
+          "receipt": "4fd6209c-0851-4713-84c3-8d34f78077d9"
+        },
+        {
+          "id": "old",
+          "version": 1,
+          "action": "save",
+          "hash": null,
+          "restored": null,
+          "receipt": null
+        },
+        {
+          "id": "old",
+          "version": 2,
+          "action": "archive",
+          "hash": null,
+          "restored": null,
+          "receipt": null
+        }
+      ]
+    ],
+    [
+      "drafts",
+      [
+        {
+          "token": "ac66aae0-b05d-4d41-bae9-3da25492f014",
+          "id": "plan",
+          "base": 2,
+          "body": "未发布",
+          "hash": "bundle:f304e2d04fd421a323f6bf2d98b3fc45e99152814a75adf0c97bedd7582ad298",
+          "report": "{\"matches\":{},\"quality\":{\"repeated\":false},\"count\":2}",
+          "saved": "2026-12-25 09:04:57"
+        }
+      ]
+    ]
+  ]
+}
