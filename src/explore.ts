@@ -85,7 +85,22 @@ export function explore(library, { task, known = [], concepts = [], budget = 160
   const size = () => Buffer.byteLength(JSON.stringify(items))
   for (const c of [...candidates.values()].sort((a, b) => b.score - a.score)) {
     const p = byId.get(c.id)
+    const current = p.meta.judgments?.length ? library.topics.timeline({ id: p.id }).current : []
+    const decision = current[0]
     items.push({
+      ...(decision
+        ? {
+            ruling: {
+              scope: decision.scope,
+              from: decision.from,
+              quote: decision.selected.quote.slice(0, 130),
+              source: decision.selected.ref.pageId,
+              revision: decision.selected.ref.revision,
+            },
+            scopes: current.length,
+          }
+        : {}),
+      check: c.via.length ? '核对引用路径与适用范围' : '核对原文与当前版本',
       id: p.id,
       title: p.title,
       revision: p.version,

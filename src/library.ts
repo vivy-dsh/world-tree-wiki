@@ -319,7 +319,8 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
     ...ops,
     libraryId,
     snapshot,
-    explore: (input: Parameters<typeof explore>[1]) => explore({ search, snapshot }, input),
+    explore: (input: Parameters<typeof explore>[1]) =>
+      explore({ search, snapshot, topics: topicService }, input),
     backup: (path: string) => checkedBackup(db, path),
     read,
     save,

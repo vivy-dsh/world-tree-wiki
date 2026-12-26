@@ -421,6 +421,8 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
           }
           if (c.kind !== undefined) {
             if (typeof c.kind !== 'string' || !key(c.kind)) fail(400, '无效类型')
+            if (c.kind !== data.kind && (c.kind === 'topic' || data.kind === 'topic'))
+              fail(409, '主题类型只能由带证据的主题操作创建')
             data.kind = c.kind
           }
           if (internal?.metadata?.has(id)) data = { ...data, ...internal.metadata.get(id) }

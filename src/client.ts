@@ -1981,9 +1981,41 @@ declare function createVaultUI(require: any): any
                                   ' 字节'
                               : '没有发现新的线索',
                           ),
+                        detail?.key === 'explore' &&
+                          detail.value.dismissed?.length > 0 &&
+                          note('本次已收起 ' + detail.value.dismissed.length + ' 条，重新查找可恢复'),
                         ...(detail?.key === 'explore'
                           ? detail.value.items.map((x) =>
-                              pick(x.id, x.title, x.reason + ' · ' + x.excerpt, () => go(x.id)),
+                              h(
+                                'div',
+                                { key: x.id },
+                                pick(
+                                  x.id,
+                                  x.title,
+                                  x.reason +
+                                    ' · ' +
+                                    (x.ruling ? x.ruling.scope + ' · ' + x.ruling.quote : x.excerpt),
+                                  () => go(x.id),
+                                ),
+                                x.via.length > 0 && note([...x.via, x.id].map(pageName).join(' → ')),
+                                row(
+                                  ...['已知', '忽略'].map((action) =>
+                                    btn(action, () =>
+                                      inspect({
+                                        ...detail,
+                                        value: {
+                                          ...detail.value,
+                                          items: detail.value.items.filter((item) => item.id !== x.id),
+                                          dismissed: [
+                                            ...(detail.value.dismissed ?? []),
+                                            { id: x.id, action },
+                                          ],
+                                        },
+                                      }),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             )
                           : []),
                       ),
