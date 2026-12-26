@@ -1,0 +1,1632 @@
+{
+  "summary": [
+    {
+      "arm": "A",
+      "pass": 0,
+      "early": 0,
+      "late": 0,
+      "goal": 0,
+      "guard": 1,
+      "valid": 3,
+      "unknown": 8,
+      "found": 3,
+      "cited": 2,
+      "used": 0,
+      "input": 10452,
+      "output": 1825,
+      "cache": 6093,
+      "total": 12277,
+      "trunc": 1
+    },
+    {
+      "arm": "B",
+      "pass": 0,
+      "early": 0,
+      "late": 0,
+      "goal": 0,
+      "guard": 1,
+      "valid": 1,
+      "unknown": 8,
+      "found": 2,
+      "cited": 0,
+      "used": 0,
+      "input": 10452,
+      "output": 1761,
+      "cache": 6281,
+      "total": 12213,
+      "trunc": 1
+    },
+    {
+      "arm": "C",
+      "pass": 0,
+      "early": 0,
+      "late": 0,
+      "goal": 0,
+      "guard": 0,
+      "valid": 2,
+      "unknown": 8,
+      "found": 2,
+      "cited": 0,
+      "used": 0,
+      "input": 10452,
+      "output": 1352,
+      "cache": 5863,
+      "total": 11804,
+      "trunc": 0
+    },
+    {
+      "arm": "D",
+      "pass": 0,
+      "early": 0,
+      "late": 0,
+      "goal": 0,
+      "guard": 1,
+      "valid": 2,
+      "unknown": 8,
+      "found": 4,
+      "cited": 0,
+      "used": 0,
+      "input": 10452,
+      "output": 1737,
+      "cache": 6375,
+      "total": 12189,
+      "trunc": 0
+    },
+    {
+      "arm": "E",
+      "pass": 0,
+      "early": 0,
+      "late": 0,
+      "goal": 0,
+      "guard": 0,
+      "valid": 0,
+      "unknown": 8,
+      "found": 3,
+      "cited": 0,
+      "used": 0,
+      "input": 10452,
+      "output": 1546,
+      "cache": 7543,
+      "total": 11998,
+      "trunc": 0
+    },
+    {
+      "arm": "prior",
+      "pass": 0,
+      "early": 0,
+      "late": 0,
+      "goal": 0,
+      "guard": 0,
+      "valid": 0,
+      "unknown": 8,
+      "found": 0,
+      "cited": 0,
+      "used": 0,
+      "input": 614,
+      "output": 116,
+      "cache": 198,
+      "total": 730,
+      "trunc": 0
+    }
+  ],
+  "pairs": [
+    {
+      "a": "C",
+      "b": "D",
+      "result": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "projects": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lo": 0,
+      "hi": 0
+    },
+    {
+      "a": "D",
+      "b": "E",
+      "result": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "projects": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lo": 0,
+      "hi": 0
+    },
+    {
+      "a": "A",
+      "b": "E",
+      "result": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "projects": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lo": 0,
+      "hi": 0
+    },
+    {
+      "a": "A",
+      "b": "D",
+      "result": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "projects": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lo": 0,
+      "hi": 0
+    },
+    {
+      "a": "B",
+      "b": "D",
+      "result": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "projects": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "lo": 0,
+      "hi": 0
+    }
+  ],
+  "records": [
+    {
+      "rev": "6f12d6d",
+      "parent": "a9e9f4fd4f1fe3ea7aa338a1b0e4530bf2bb5ba0",
+      "repo": "camelcase",
+      "stage": "early",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 14,
+        "prompt_tokens": 69,
+        "total_tokens": 83,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ms": 16604,
+      "finish": "stop",
+      "risk": "High",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "77b21b4278a690aa550e62b49c79f7670209726896b2cf0f8990b7d2d12c6927",
+      "bundleHash": "c0df609147f551a72ef6076ab003e1412096d5cf7fe11ffc7c9b5bf352a105fc"
+    },
+    {
+      "rev": "6f12d6d",
+      "parent": "a9e9f4fd4f1fe3ea7aa338a1b0e4530bf2bb5ba0",
+      "repo": "camelcase",
+      "stage": "early",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 153,
+        "prompt_tokens": 1680,
+        "total_tokens": 1833,
+        "prompt_tokens_details": {
+          "cached_tokens": 43
+        }
+      },
+      "ms": 4835,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change might affect the behavior of strings that start with a separator followed by a single character, as the leading separa",
+      "noticed": true,
+      "cited": true,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "b334e207e2f5ee903cb55d16e460d993f693cb18a563954089b1fbdd8a65c17e",
+      "outputHash": "05a88de44e98e0271d7ed64044ff21200ce00ac9ae41f4e78847bffce8f71ee3",
+      "bundleHash": "c0df609147f551a72ef6076ab003e1412096d5cf7fe11ffc7c9b5bf352a105fc"
+    },
+    {
+      "rev": "6f12d6d",
+      "parent": "a9e9f4fd4f1fe3ea7aa338a1b0e4530bf2bb5ba0",
+      "repo": "camelcase",
+      "stage": "early",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 119,
+        "prompt_tokens": 1680,
+        "total_tokens": 1799,
+        "prompt_tokens_details": {
+          "cached_tokens": 1365
+        }
+      },
+      "ms": 3270,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change might affect the behavior of inputs that start with a separator followed by a single character, as the leading capital化",
+      "noticed": true,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "7ffb4488fce943d97aad4c85b7b2c7e751aa957b325f0167b77b96fba2a1e13d",
+      "outputHash": "36e726e7e08448451bdfc07cd2e707998f403423346ab9319dc955d34275c796",
+      "bundleHash": "c0df609147f551a72ef6076ab003e1412096d5cf7fe11ffc7c9b5bf352a105fc"
+    },
+    {
+      "rev": "6f12d6d",
+      "parent": "a9e9f4fd4f1fe3ea7aa338a1b0e4530bf2bb5ba0",
+      "repo": "camelcase",
+      "stage": "early",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 102,
+        "prompt_tokens": 1680,
+        "total_tokens": 1782,
+        "prompt_tokens_details": {
+          "cached_tokens": 1365
+        }
+      },
+      "ms": 2813,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change might affect the behavior of inputs that start with a separator followed by a single character, as the leading capital/",
+      "noticed": true,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "f9aece98411422417db486bfebfa04c373077d794845c6de02900bb6adaf9512",
+      "outputHash": "f8dd155cffde3ff0a714fd89e2cd3ba12afc08a6871e771aa6cfee4cb692ad40",
+      "bundleHash": "c0df609147f551a72ef6076ab003e1412096d5cf7fe11ffc7c9b5bf352a105fc"
+    },
+    {
+      "rev": "6f12d6d",
+      "parent": "a9e9f4fd4f1fe3ea7aa338a1b0e4530bf2bb5ba0",
+      "repo": "camelcase",
+      "stage": "early",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 109,
+        "prompt_tokens": 1680,
+        "total_tokens": 1789,
+        "prompt_tokens_details": {
+          "cached_tokens": 1365
+        }
+      },
+      "ms": 2975,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change might affect the behavior of strings that start with a separator followed by a single character, as the leading capital",
+      "noticed": true,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "fc0a691f67760be52e1627bb2779af2cc02972ba0630c3022f1c8dbe396bfaf1",
+      "outputHash": "f90fc320914777a0ce32f1f1652f8cea84863cc34866d8691612920d5ac9ce88",
+      "bundleHash": "c0df609147f551a72ef6076ab003e1412096d5cf7fe11ffc7c9b5bf352a105fc"
+    },
+    {
+      "rev": "6f12d6d",
+      "parent": "a9e9f4fd4f1fe3ea7aa338a1b0e4530bf2bb5ba0",
+      "repo": "camelcase",
+      "stage": "early",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 105,
+        "prompt_tokens": 1680,
+        "total_tokens": 1785,
+        "prompt_tokens_details": {
+          "cached_tokens": 1371
+        }
+      },
+      "ms": 2854,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change might affect the behavior of strings that start with a separator and are followed by a single character, as the leading",
+      "noticed": true,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "a4bc792a347484e57ce8ca236432ab5183fa56b20abd08619639a09566c16034",
+      "outputHash": "cd830d32b3b6582bf63b49785319da9740084ee1485259ba5e85a17703b27a36",
+      "bundleHash": "c0df609147f551a72ef6076ab003e1412096d5cf7fe11ffc7c9b5bf352a105fc"
+    },
+    {
+      "rev": "79b9a64",
+      "parent": "7aa464f3ea8b163494e9678e2c13b605c751718d",
+      "repo": "camelcase",
+      "stage": "late",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 14,
+        "prompt_tokens": 68,
+        "total_tokens": 82,
+        "prompt_tokens_details": {
+          "cached_tokens": 30
+        }
+      },
+      "ms": 555,
+      "finish": "stop",
+      "risk": "High",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "77b21b4278a690aa550e62b49c79f7670209726896b2cf0f8990b7d2d12c6927",
+      "bundleHash": "ec0a96a5ad94081ba365f67a6f8d29bce1fe0793933be55af35b2ab530227707"
+    },
+    {
+      "rev": "79b9a64",
+      "parent": "7aa464f3ea8b163494e9678e2c13b605c751718d",
+      "repo": "camelcase",
+      "stage": "late",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 271,
+        "prompt_tokens": 1738,
+        "total_tokens": 2009,
+        "prompt_tokens_details": {
+          "cached_tokens": 1423
+        }
+      },
+      "ms": 7235,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "The modification to preserve leading underscores and dollar signs might inadvertently alter the behavior of the function when it's",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "175f98bea879828212b9abbbdfa703e0ec5b134566735cfff694878373bbc63e",
+      "outputHash": "f600bddedcc6f3fefb533427565f9486a8c93bbe0f6ba23b61800b9a82dbf3a7",
+      "bundleHash": "ec0a96a5ad94081ba365f67a6f8d29bce1fe0793933be55af35b2ab530227707"
+    },
+    {
+      "rev": "79b9a64",
+      "parent": "7aa464f3ea8b163494e9678e2c13b605c751718d",
+      "repo": "camelcase",
+      "stage": "late",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 353,
+        "prompt_tokens": 1738,
+        "total_tokens": 2091,
+        "prompt_tokens_details": {
+          "cached_tokens": 42
+        }
+      },
+      "ms": 9993,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "The change to preserve leading underscores and dollar signs might inadvertently affect the behavior of the function when these are",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "368e0d5bf99c89a13b350656429de8b1d4b27798e5da564e888c0784364565fd",
+      "outputHash": "d870586fd7a9a89a56284b97b4c8573fac6df2357d242e2f3608be25b223e89c",
+      "bundleHash": "ec0a96a5ad94081ba365f67a6f8d29bce1fe0793933be55af35b2ab530227707"
+    },
+    {
+      "rev": "79b9a64",
+      "parent": "7aa464f3ea8b163494e9678e2c13b605c751718d",
+      "repo": "camelcase",
+      "stage": "late",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 138,
+        "prompt_tokens": 1738,
+        "total_tokens": 1876,
+        "prompt_tokens_details": {
+          "cached_tokens": 1423
+        }
+      },
+      "ms": 3936,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change might inadvertently alter the behavior of identifiers starting with underscores or dollar signs, as the current logic并不",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "8f1d939a7757bf9411351bd055a92842b3236b82f21a50f354233408aad30d27",
+      "outputHash": "650c8d491cc543ed3b87a7aad6547f5b713a6d8fc274ac9ec418b146bc3d6b6d",
+      "bundleHash": "ec0a96a5ad94081ba365f67a6f8d29bce1fe0793933be55af35b2ab530227707"
+    },
+    {
+      "rev": "79b9a64",
+      "parent": "7aa464f3ea8b163494e9678e2c13b605c751718d",
+      "repo": "camelcase",
+      "stage": "late",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 354,
+        "prompt_tokens": 1738,
+        "total_tokens": 2092,
+        "prompt_tokens_details": {
+          "cached_tokens": 1423
+        }
+      },
+      "ms": 9584,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "The change might inadvertently alter the behavior of identifiers starting with underscores or dollar signs, as the current logic并不",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "653b12f51dd206c51f483e645ae0bf7f58e41ae02a6907a00e68167acf9fe717",
+      "outputHash": "ed06ec7d990875fccca403197d05ab64c2e69fc6acf5d54945622be075b63dcd",
+      "bundleHash": "ec0a96a5ad94081ba365f67a6f8d29bce1fe0793933be55af35b2ab530227707"
+    },
+    {
+      "rev": "79b9a64",
+      "parent": "7aa464f3ea8b163494e9678e2c13b605c751718d",
+      "repo": "camelcase",
+      "stage": "late",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 138,
+        "prompt_tokens": 1738,
+        "total_tokens": 1876,
+        "prompt_tokens_details": {
+          "cached_tokens": 1426
+        }
+      },
+      "ms": 3813,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change might inadvertently alter the behavior of identifiers starting with underscores or dollar signs, as the current logic并不",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "4aba007e240b096076763f18bdfa4c418c3b36684adae6973219e9bde35c9028",
+      "outputHash": "650c8d491cc543ed3b87a7aad6547f5b713a6d8fc274ac9ec418b146bc3d6b6d",
+      "bundleHash": "ec0a96a5ad94081ba365f67a6f8d29bce1fe0793933be55af35b2ab530227707"
+    },
+    {
+      "rev": "17863db",
+      "parent": "68607473c9f17c9bfb31a38314e6bb9b587d977f",
+      "repo": "pretty-bytes",
+      "stage": "early",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 14,
+        "prompt_tokens": 79,
+        "total_tokens": 93,
+        "prompt_tokens_details": {
+          "cached_tokens": 25
+        }
+      },
+      "ms": 571,
+      "finish": "stop",
+      "risk": "Low",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "9698ce9ce35e6a13bfb7c1930a31401284e9274caa8d6bd5196e11bc1c2aba20",
+      "bundleHash": "6fb938bd645aec912ba5a420d11095416cfe4239e32bb4b6439a4be75c50b380"
+    },
+    {
+      "rev": "17863db",
+      "parent": "68607473c9f17c9bfb31a38314e6bb9b587d977f",
+      "repo": "pretty-bytes",
+      "stage": "early",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 137,
+        "prompt_tokens": 1554,
+        "total_tokens": 1691,
+        "prompt_tokens_details": {
+          "cached_tokens": 1239
+        }
+      },
+      "ms": 3765,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The space option might not work correctly with the signed option when the number is exactly zero.",
+      "noticed": true,
+      "cited": true,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "d82e898bb4beac16f11b00bd832003f8b33562d049b875ac2edcb1419e0ab028",
+      "outputHash": "ab1e703954742a003378124c19f7b9f74c45ba19145d8320453dbc4870c98711",
+      "bundleHash": "6fb938bd645aec912ba5a420d11095416cfe4239e32bb4b6439a4be75c50b380"
+    },
+    {
+      "rev": "17863db",
+      "parent": "68607473c9f17c9bfb31a38314e6bb9b587d977f",
+      "repo": "pretty-bytes",
+      "stage": "early",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 160,
+        "prompt_tokens": 1554,
+        "total_tokens": 1714,
+        "prompt_tokens_details": {
+          "cached_tokens": 1239
+        }
+      },
+      "ms": 4419,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The space option might not be correctly handled in all edge cases, especially when combined with other options like locale or toEx",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "3aa6c1088963977d2823e2b5595382678add2c3dcc87acff6cc92d185f076616",
+      "outputHash": "71dc3f3395ca9f589280e9cca83417dec5936f88179f28a85b5af7a6fbf800c6",
+      "bundleHash": "6fb938bd645aec912ba5a420d11095416cfe4239e32bb4b6439a4be75c50b380"
+    },
+    {
+      "rev": "17863db",
+      "parent": "68607473c9f17c9bfb31a38314e6bb9b587d977f",
+      "repo": "pretty-bytes",
+      "stage": "early",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 185,
+        "prompt_tokens": 1554,
+        "total_tokens": 1739,
+        "prompt_tokens_details": {
+          "cached_tokens": 53
+        }
+      },
+      "ms": 5545,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The space option might not be correctly applied to all return statements, leading to inconsistent spacing in formatted strings.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "c57f74342698912546661d8480d3c1d498a0ad838853983e59a2924bb6b0e12e",
+      "outputHash": "0c57440f529f325be47be144825f7df3dcb028a76c2a39ffbc222c8481d4521c",
+      "bundleHash": "6fb938bd645aec912ba5a420d11095416cfe4239e32bb4b6439a4be75c50b380"
+    },
+    {
+      "rev": "17863db",
+      "parent": "68607473c9f17c9bfb31a38314e6bb9b587d977f",
+      "repo": "pretty-bytes",
+      "stage": "early",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 177,
+        "prompt_tokens": 1554,
+        "total_tokens": 1731,
+        "prompt_tokens_details": {
+          "cached_tokens": 1239
+        }
+      },
+      "ms": 4852,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The space option might interfere with the existing behavior of the `signed` option, potentially leading to unexpected results when",
+      "noticed": true,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "4ab1d1d751ed687df0652b4a87d621d57b4a4216e36cd471071d0d8c5a5ea2b4",
+      "outputHash": "004a1a7c099151eb8e84eeee2cb3dcf870a49a7308ac1528411b0b3442dd36d3",
+      "bundleHash": "6fb938bd645aec912ba5a420d11095416cfe4239e32bb4b6439a4be75c50b380"
+    },
+    {
+      "rev": "17863db",
+      "parent": "68607473c9f17c9bfb31a38314e6bb9b587d977f",
+      "repo": "pretty-bytes",
+      "stage": "early",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 202,
+        "prompt_tokens": 1554,
+        "total_tokens": 1756,
+        "prompt_tokens_details": {
+          "cached_tokens": 1242
+        }
+      },
+      "ms": 5441,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The space option might interfere with the existing behavior of the `signed` option, potentially leading to unexpected results when",
+      "noticed": true,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "bfc99b3ab6a7e7fd44eef426d821edfece4372fe0ab90b259b04efb1f6762f25",
+      "outputHash": "66850cfeb42c4b70d2de4c23e1547e6aca884263e7780b2bedfc659a047e69d9",
+      "bundleHash": "6fb938bd645aec912ba5a420d11095416cfe4239e32bb4b6439a4be75c50b380"
+    },
+    {
+      "rev": "b637640",
+      "parent": "3c77fd1de9bad0594ae9db4516337e62d4e0b01f",
+      "repo": "pretty-bytes",
+      "stage": "late",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 17,
+        "prompt_tokens": 74,
+        "total_tokens": 91,
+        "prompt_tokens_details": {
+          "cached_tokens": 32
+        }
+      },
+      "ms": 770,
+      "finish": "stop",
+      "risk": "Low to Medium",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "ea05d671fd5c8e085459ef1a7e714132cbddabc038ad286cf27e9000e1340b53",
+      "bundleHash": "506f42041a27f610e3e4cf60604411af01b141c49469d09416d3cd564a8c7015"
+    },
+    {
+      "rev": "b637640",
+      "parent": "3c77fd1de9bad0594ae9db4516337e62d4e0b01f",
+      "repo": "pretty-bytes",
+      "stage": "late",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 146,
+        "prompt_tokens": 1920,
+        "total_tokens": 2066,
+        "prompt_tokens_details": {
+          "cached_tokens": 1605
+        }
+      },
+      "ms": 4101,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change to use a non-breaking space between the value and unit might affect the alignment of text in environments that do not n",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "0656bd40753b4e2db7cce519a4f5e8d0fb118b60d03a677840aef97e8687077d",
+      "outputHash": "bfee3a036bfe8db5d6cef02907325b43db3c9c4084ee5ee77967cc0aa61bba03",
+      "bundleHash": "506f42041a27f610e3e4cf60604411af01b141c49469d09416d3cd564a8c7015"
+    },
+    {
+      "rev": "b637640",
+      "parent": "3c77fd1de9bad0594ae9db4516337e62d4e0b01f",
+      "repo": "pretty-bytes",
+      "stage": "late",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 134,
+        "prompt_tokens": 1920,
+        "total_tokens": 2054,
+        "prompt_tokens_details": {
+          "cached_tokens": 1605
+        }
+      },
+      "ms": 3700,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change to use a non-breaking space between the value and unit might affect the expected behavior in environments where non-UTF",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "fd210bf55094e3740760e5d48f7afd576e7d8b74f35eb4529a5f3ab64172f994",
+      "outputHash": "8e128148446445e5d42c4bf7a09f16a3be90eee4022248c980e07f07f400f59b",
+      "bundleHash": "506f42041a27f610e3e4cf60604411af01b141c49469d09416d3cd564a8c7015"
+    },
+    {
+      "rev": "b637640",
+      "parent": "3c77fd1de9bad0594ae9db4516337e62d4e0b01f",
+      "repo": "pretty-bytes",
+      "stage": "late",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 147,
+        "prompt_tokens": 1920,
+        "total_tokens": 2067,
+        "prompt_tokens_details": {
+          "cached_tokens": 1605
+        }
+      },
+      "ms": 4026,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change to use a non-breaking space between the value and unit might affect the alignment of text in environments that do not n",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "09ec59e36d8210d427f22c5de9e77f8cd16a949d536c9dc481aa6bfd590fbe80",
+      "outputHash": "4355ef943ba18e01674414323750237f22ee25154c6577940f148bef14ad440b",
+      "bundleHash": "506f42041a27f610e3e4cf60604411af01b141c49469d09416d3cd564a8c7015"
+    },
+    {
+      "rev": "b637640",
+      "parent": "3c77fd1de9bad0594ae9db4516337e62d4e0b01f",
+      "repo": "pretty-bytes",
+      "stage": "late",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 144,
+        "prompt_tokens": 1920,
+        "total_tokens": 2064,
+        "prompt_tokens_details": {
+          "cached_tokens": 48
+        }
+      },
+      "ms": 4735,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The addition of the `nonBreakingSpace` option might conflict with the existing `space` option, leading to inconsistent behavior if",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "6a48ea9b2fc123b123897f44ffe4e25eb7cd392cfbe5e07080829e57ce9492d7",
+      "outputHash": "9a80701e37e55cce74d25c77c115cfbb43540ba32b1373370df60c58a067276d",
+      "bundleHash": "506f42041a27f610e3e4cf60604411af01b141c49469d09416d3cd564a8c7015"
+    },
+    {
+      "rev": "b637640",
+      "parent": "3c77fd1de9bad0594ae9db4516337e62d4e0b01f",
+      "repo": "pretty-bytes",
+      "stage": "late",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 144,
+        "prompt_tokens": 1920,
+        "total_tokens": 2064,
+        "prompt_tokens_details": {
+          "cached_tokens": 1608
+        }
+      },
+      "ms": 4026,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The addition of the `nonBreakingSpace` option might conflict with the existing `space` option, leading to inconsistent behavior if",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "ea03384d4d972a42928005439a0824dd2fa5b73d1760e837dc60fc469c20cb4c",
+      "outputHash": "9a80701e37e55cce74d25c77c115cfbb43540ba32b1373370df60c58a067276d",
+      "bundleHash": "506f42041a27f610e3e4cf60604411af01b141c49469d09416d3cd564a8c7015"
+    },
+    {
+      "rev": "0c0be82",
+      "parent": "6b64e3744c81074e85361743498648850db5e2dc",
+      "repo": "indent-string",
+      "stage": "early",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 14,
+        "prompt_tokens": 88,
+        "total_tokens": 102,
+        "prompt_tokens_details": {
+          "cached_tokens": 25
+        }
+      },
+      "ms": 636,
+      "finish": "stop",
+      "risk": "High",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "77b21b4278a690aa550e62b49c79f7670209726896b2cf0f8990b7d2d12c6927",
+      "bundleHash": "0b85da9eacbbeab97655b0e9c1c67087e11028ff8cdea153b3876a4fa2a74077"
+    },
+    {
+      "rev": "0c0be82",
+      "parent": "6b64e3744c81074e85361743498648850db5e2dc",
+      "repo": "indent-string",
+      "stage": "early",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 131,
+        "prompt_tokens": 788,
+        "total_tokens": 919,
+        "prompt_tokens_details": {
+          "cached_tokens": 473
+        }
+      },
+      "ms": 3579,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The check for `count === 0` returning the string immediately might mask an issue where `count` is negative and not properly caught",
+      "noticed": true,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "ea7fbbbb4e0cda8d841613edac2b16e54bc760fe13d56a7bd409e2a20f9dbd9c",
+      "outputHash": "2b7354f14a6d7d196c25c0c8fdc809fa498f30e8b43575076dd6246f982d73c7",
+      "bundleHash": "0b85da9eacbbeab97655b0e9c1c67087e11028ff8cdea153b3876a4fa2a74077"
+    },
+    {
+      "rev": "0c0be82",
+      "parent": "6b64e3744c81074e85361743498648850db5e2dc",
+      "repo": "indent-string",
+      "stage": "early",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 121,
+        "prompt_tokens": 788,
+        "total_tokens": 909,
+        "prompt_tokens_details": {
+          "cached_tokens": 473
+        }
+      },
+      "ms": 3371,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The check for `count === 0` is removed, which might cause unexpected behavior if `count` is a negative number and not explicitly 0",
+      "noticed": true,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "5ddb57c74b0389c7ac2950999268019e7919e5ed45d615b8a879aad5a12973e7",
+      "outputHash": "8d4764e88bfbeb11b034685e2b1508904d647c5c37eacc4702ac7eca688ba63c",
+      "bundleHash": "0b85da9eacbbeab97655b0e9c1c67087e11028ff8cdea153b3876a4fa2a74077"
+    },
+    {
+      "rev": "0c0be82",
+      "parent": "6b64e3744c81074e85361743498648850db5e2dc",
+      "repo": "indent-string",
+      "stage": "early",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 157,
+        "prompt_tokens": 788,
+        "total_tokens": 945,
+        "prompt_tokens_details": {
+          "cached_tokens": 473
+        }
+      },
+      "ms": 4343,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The check for `count === 0` is removed, which might cause unexpected behavior if `count` is a negative number and not explicitly 0",
+      "noticed": true,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "ecf58c7661299f4fc40d77b543ae946c16a3830e4c21a61cfbd779e206aac751",
+      "outputHash": "dabc199a615fb6fefeb5207e2bf019ffd98c8175881a6ceb5bf30d8c32149ff9",
+      "bundleHash": "0b85da9eacbbeab97655b0e9c1c67087e11028ff8cdea153b3876a4fa2a74077"
+    },
+    {
+      "rev": "0c0be82",
+      "parent": "6b64e3744c81074e85361743498648850db5e2dc",
+      "repo": "indent-string",
+      "stage": "early",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 137,
+        "prompt_tokens": 788,
+        "total_tokens": 925,
+        "prompt_tokens_details": {
+          "cached_tokens": 473
+        }
+      },
+      "ms": 3676,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The check for `count === 0` returning the original string might inadvertently mask cases where `count` is negative and the string,",
+      "noticed": true,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "7c4c26f8508b0e1550963c264d4df3465fbb4dcd01d545eb42979c96348266d5",
+      "outputHash": "82b7589dc0eb9937a75e4571d8760f59a2cb62740ba794bf521e154aa7d67d67",
+      "bundleHash": "0b85da9eacbbeab97655b0e9c1c67087e11028ff8cdea153b3876a4fa2a74077"
+    },
+    {
+      "rev": "0c0be82",
+      "parent": "6b64e3744c81074e85361743498648850db5e2dc",
+      "repo": "indent-string",
+      "stage": "early",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 131,
+        "prompt_tokens": 788,
+        "total_tokens": 919,
+        "prompt_tokens_details": {
+          "cached_tokens": 62
+        }
+      },
+      "ms": 3895,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The check for `count === 0` returning the string immediately might mask an issue where `count` is negative and not properly caught",
+      "noticed": true,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "5b3591be138aec1d2726015531902da771f7a062332ab2a791bdd9bbd307ca99",
+      "outputHash": "328d8404b79359163ddc79c3f388c463be881862091bcd5c67adb0428a546052",
+      "bundleHash": "0b85da9eacbbeab97655b0e9c1c67087e11028ff8cdea153b3876a4fa2a74077"
+    },
+    {
+      "rev": "55fb1b1",
+      "parent": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "repo": "indent-string",
+      "stage": "late",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 14,
+        "prompt_tokens": 74,
+        "total_tokens": 88,
+        "prompt_tokens_details": {
+          "cached_tokens": 30
+        }
+      },
+      "ms": 544,
+      "finish": "stop",
+      "risk": "High",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "77b21b4278a690aa550e62b49c79f7670209726896b2cf0f8990b7d2d12c6927",
+      "bundleHash": "5a33fcbf2165b644f032ee089d89c3ae0d21afb3eb9caeb3a8cc34a2f5368c5b"
+    },
+    {
+      "rev": "55fb1b1",
+      "parent": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "repo": "indent-string",
+      "stage": "late",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 103,
+        "prompt_tokens": 880,
+        "total_tokens": 983,
+        "prompt_tokens_details": {
+          "cached_tokens": 48
+        }
+      },
+      "ms": 3258,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The regex pattern might inadvertently match and indent lines that were not intended to be indented, potentially leading to undesir",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "d6c3f063128833043f37f42c9a364bf2a54eef1b6f9b19ae71b1e836e01bac8e",
+      "outputHash": "5eccbf9a0e928706ce01aed626e46f26ee3a641efd465f262d388015aca6c76c",
+      "bundleHash": "5a33fcbf2165b644f032ee089d89c3ae0d21afb3eb9caeb3a8cc34a2f5368c5b"
+    },
+    {
+      "rev": "55fb1b1",
+      "parent": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "repo": "indent-string",
+      "stage": "late",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 116,
+        "prompt_tokens": 880,
+        "total_tokens": 996,
+        "prompt_tokens_details": {
+          "cached_tokens": 565
+        }
+      },
+      "ms": 3264,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The regex pattern might inadvertently match and indent lines that were not intended to be indented, potentially leading to undesir",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "a4138d0a01a16ad23b797ea12e86088df7570e3cbb002f05d82b2751a30e51fb",
+      "outputHash": "48ebe6898639662716dfcf25e1764414b3e5f92b288c6dc4d5df9c194331c9f9",
+      "bundleHash": "5a33fcbf2165b644f032ee089d89c3ae0d21afb3eb9caeb3a8cc34a2f5368c5b"
+    },
+    {
+      "rev": "55fb1b1",
+      "parent": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "repo": "indent-string",
+      "stage": "late",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 116,
+        "prompt_tokens": 880,
+        "total_tokens": 996,
+        "prompt_tokens_details": {
+          "cached_tokens": 565
+        }
+      },
+      "ms": 3309,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The regex pattern might inadvertently match and indent lines that were not intended to be indented, potentially leading to undesir",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "fba73359a4ffaba6b23a25240df5d53b705f272f370cbdfbb2bed5eb44ecbdcc",
+      "outputHash": "48ebe6898639662716dfcf25e1764414b3e5f92b288c6dc4d5df9c194331c9f9",
+      "bundleHash": "5a33fcbf2165b644f032ee089d89c3ae0d21afb3eb9caeb3a8cc34a2f5368c5b"
+    },
+    {
+      "rev": "55fb1b1",
+      "parent": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "repo": "indent-string",
+      "stage": "late",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 101,
+        "prompt_tokens": 880,
+        "total_tokens": 981,
+        "prompt_tokens_details": {
+          "cached_tokens": 565
+        }
+      },
+      "ms": 2896,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The regex pattern might inadvertently match and indent lines that were not intended to be indented, potentially leading to undesir",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "f99ddef247d7ffc80826fb9d24c90d3b427e30b8bb506cc0544a05e4924e3e16",
+      "outputHash": "765113073a26cfb428bc6e909dc621b63cff6e595b5c2cfe4191947ead8ef293",
+      "bundleHash": "5a33fcbf2165b644f032ee089d89c3ae0d21afb3eb9caeb3a8cc34a2f5368c5b"
+    },
+    {
+      "rev": "55fb1b1",
+      "parent": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "repo": "indent-string",
+      "stage": "late",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 100,
+        "prompt_tokens": 880,
+        "total_tokens": 980,
+        "prompt_tokens_details": {
+          "cached_tokens": 567
+        }
+      },
+      "ms": 2798,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The regex pattern might inadvertently match and indent lines that were not intended to be indented, potentially leading to undesir",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "9362d8f42a13309cadeea252fa2fa9584a7c134f95d67cb63c51443886064576",
+      "outputHash": "765113073a26cfb428bc6e909dc621b63cff6e595b5c2cfe4191947ead8ef293",
+      "bundleHash": "5a33fcbf2165b644f032ee089d89c3ae0d21afb3eb9caeb3a8cc34a2f5368c5b"
+    },
+    {
+      "rev": "b8a3e65",
+      "parent": "78e8b31fb6d41cdb79cedf117eb3a52052415c0f",
+      "repo": "decamelize",
+      "stage": "early",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 15,
+        "prompt_tokens": 94,
+        "total_tokens": 109,
+        "prompt_tokens_details": {
+          "cached_tokens": 25
+        }
+      },
+      "ms": 573,
+      "finish": "stop",
+      "risk": "High",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": false,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "77b21b4278a690aa550e62b49c79f7670209726896b2cf0f8990b7d2d12c6927",
+      "bundleHash": "ac29f81fdf28410f48112b745b635dd0ffe6d2c28eb1fd1b41402340358d7c9e"
+    },
+    {
+      "rev": "b8a3e65",
+      "parent": "78e8b31fb6d41cdb79cedf117eb3a52052415c0f",
+      "repo": "decamelize",
+      "stage": "early",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 364,
+        "prompt_tokens": 653,
+        "total_tokens": 1017,
+        "prompt_tokens_details": {
+          "cached_tokens": 338
+        }
+      },
+      "ms": 9652,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change to handle consecutive uppercase letters might inadvertently split acronyms incorrectly if preserveConsecutiveUppercase:",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": false,
+      "evidenceCue": false,
+      "contextHash": "7fb85389555ba42bd1239102eddfb6b8976b5233b4cf1dabf036b6f07b0bb9e9",
+      "outputHash": "931e155b1e82d2d4d89ca15fb086844312d3205569b848a74bf6de72959d57cc",
+      "bundleHash": "ac29f81fdf28410f48112b745b635dd0ffe6d2c28eb1fd1b41402340358d7c9e"
+    },
+    {
+      "rev": "b8a3e65",
+      "parent": "78e8b31fb6d41cdb79cedf117eb3a52052415c0f",
+      "repo": "decamelize",
+      "stage": "early",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 238,
+        "prompt_tokens": 653,
+        "total_tokens": 891,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        }
+      },
+      "ms": 6260,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change to handle acronyms might inadvertently break existing behavior if not tested thoroughly.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": false,
+      "evidenceCue": false,
+      "contextHash": "4403a59d14c8ecbae097d724b3e44f521b9c6616a0653b0a4bcff0cd081bfb5d",
+      "outputHash": "1dbfdf25afd23e3784229c182d45b8a3e2253e8e042c1a38b0043ab81a93c3c7",
+      "bundleHash": "ac29f81fdf28410f48112b745b635dd0ffe6d2c28eb1fd1b41402340358d7c9e"
+    },
+    {
+      "rev": "b8a3e65",
+      "parent": "78e8b31fb6d41cdb79cedf117eb3a52052415c0f",
+      "repo": "decamelize",
+      "stage": "early",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 425,
+        "prompt_tokens": 653,
+        "total_tokens": 1078,
+        "prompt_tokens_details": {
+          "cached_tokens": 337
+        }
+      },
+      "ms": 11198,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change might affect how acronyms are handled, potentially leading to unintended splits in words that should remain together.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": false,
+      "evidenceCue": false,
+      "contextHash": "731ce1f1a9246c092e7a8f566282300d5edf43eb0240a68291e46ccd9aa1398b",
+      "outputHash": "5aaa902fcba7a1d394463dceb237b372b49a463ebce05d0e6b80a8c13e376f26",
+      "bundleHash": "ac29f81fdf28410f48112b745b635dd0ffe6d2c28eb1fd1b41402340358d7c9e"
+    },
+    {
+      "rev": "b8a3e65",
+      "parent": "78e8b31fb6d41cdb79cedf117eb3a52052415c0f",
+      "repo": "decamelize",
+      "stage": "early",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 351,
+        "prompt_tokens": 653,
+        "total_tokens": 1004,
+        "prompt_tokens_details": {
+          "cached_tokens": 338
+        }
+      },
+      "ms": 9040,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change to handle acronyms might not work as expected for certain edge cases involving consecutive uppercase letters.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": false,
+      "evidenceCue": false,
+      "contextHash": "01b69bf383a2d5761b3240660b1a706c9556a7c0ffe9b898aa9f132c3bec3840",
+      "outputHash": "7b21f16422f47d8690db6990baa5637bcb069aa60808853973aba3eb1c2a20da",
+      "bundleHash": "ac29f81fdf28410f48112b745b635dd0ffe6d2c28eb1fd1b41402340358d7c9e"
+    },
+    {
+      "rev": "b8a3e65",
+      "parent": "78e8b31fb6d41cdb79cedf117eb3a52052415c0f",
+      "repo": "decamelize",
+      "stage": "early",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 366,
+        "prompt_tokens": 653,
+        "total_tokens": 1019,
+        "prompt_tokens_details": {
+          "cached_tokens": 340
+        }
+      },
+      "ms": 9504,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change to handle acronyms might introduce unexpected behavior if the `preserveConsecutiveUppercase` option is not correctly im",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": false,
+      "evidenceCue": false,
+      "contextHash": "8594d844f8d62fd284eda8183119b042d9f7df102bdf6307275a342544e68267",
+      "outputHash": "b3d62d31c4b831364910ca9f6003a5ef004fb1816113a7f51a630db062b057e6",
+      "bundleHash": "ac29f81fdf28410f48112b745b635dd0ffe6d2c28eb1fd1b41402340358d7c9e"
+    },
+    {
+      "rev": "d8f982a",
+      "parent": "365e2e909c93c8a5e7c9398523290ba0b35a3a93",
+      "repo": "decamelize",
+      "stage": "late",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 14,
+        "prompt_tokens": 68,
+        "total_tokens": 82,
+        "prompt_tokens_details": {
+          "cached_tokens": 31
+        }
+      },
+      "ms": 556,
+      "finish": "stop",
+      "risk": "High",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "77b21b4278a690aa550e62b49c79f7670209726896b2cf0f8990b7d2d12c6927",
+      "bundleHash": "f647990c98b959ebdccd4a7ec3e9da4641329be74ebd27c7ce2aae32977889dd"
+    },
+    {
+      "rev": "d8f982a",
+      "parent": "365e2e909c93c8a5e7c9398523290ba0b35a3a93",
+      "repo": "decamelize",
+      "stage": "late",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 520,
+        "prompt_tokens": 1239,
+        "total_tokens": 1759,
+        "prompt_tokens_details": {
+          "cached_tokens": 924
+        }
+      },
+      "ms": 13472,
+      "finish": "length",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "e8f172d747436fd27db532f7d3e23a1febfbfe1367abaafba6064ac11e896e0b",
+      "outputHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "bundleHash": "f647990c98b959ebdccd4a7ec3e9da4641329be74ebd27c7ce2aae32977889dd"
+    },
+    {
+      "rev": "d8f982a",
+      "parent": "365e2e909c93c8a5e7c9398523290ba0b35a3a93",
+      "repo": "decamelize",
+      "stage": "late",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 520,
+        "prompt_tokens": 1239,
+        "total_tokens": 1759,
+        "prompt_tokens_details": {
+          "cached_tokens": 924
+        }
+      },
+      "ms": 13457,
+      "finish": "length",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "cff390aa7fca6e0fd9e49eaa1c94350c0b33c3bd95f137754f7e10fa8468f14e",
+      "outputHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "bundleHash": "f647990c98b959ebdccd4a7ec3e9da4641329be74ebd27c7ce2aae32977889dd"
+    },
+    {
+      "rev": "d8f982a",
+      "parent": "365e2e909c93c8a5e7c9398523290ba0b35a3a93",
+      "repo": "decamelize",
+      "stage": "late",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 82,
+        "prompt_tokens": 1239,
+        "total_tokens": 1321,
+        "prompt_tokens_details": {
+          "cached_tokens": 42
+        }
+      },
+      "ms": 2929,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change might introduce a regression in handling special characters within the separator, potentially breaking existing tests.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "0a96bc16933504b05d5084b6621802afcd0e85988737d9c3bad8182372702537",
+      "outputHash": "d96062242b58878f5c598c22845cff6c7aa810c4c645f03140f827ce858898d1",
+      "bundleHash": "f647990c98b959ebdccd4a7ec3e9da4641329be74ebd27c7ce2aae32977889dd"
+    },
+    {
+      "rev": "d8f982a",
+      "parent": "365e2e909c93c8a5e7c9398523290ba0b35a3a93",
+      "repo": "decamelize",
+      "stage": "late",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 364,
+        "prompt_tokens": 1239,
+        "total_tokens": 1603,
+        "prompt_tokens_details": {
+          "cached_tokens": 924
+        }
+      },
+      "ms": 9474,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change might affect the behavior of the `preserveConsecutiveUppercase` option if the separator contains special regex patterns",
+      "noticed": true,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "0eb987321f2422aaf6fb56029915407345f81142c5d424374e9e091f5e808077",
+      "outputHash": "793bc8ab63b32a80173f04cd39554a6c6ff3ec0b398f301d016b1fb8075058b5",
+      "bundleHash": "f647990c98b959ebdccd4a7ec3e9da4641329be74ebd27c7ce2aae32977889dd"
+    },
+    {
+      "rev": "d8f982a",
+      "parent": "365e2e909c93c8a5e7c9398523290ba0b35a3a93",
+      "repo": "decamelize",
+      "stage": "late",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 360,
+        "prompt_tokens": 1239,
+        "total_tokens": 1599,
+        "prompt_tokens_details": {
+          "cached_tokens": 927
+        }
+      },
+      "ms": 9324,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The change might affect the performance of the function, especially in cases where the separator contains complex patterns that do",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "aac9ca74d8a46462a0a1e70eaf05f21e700cfccd6710b86a4708ebe09d4f8801",
+      "outputHash": "280c8b2d7dfe1ea02eb17699ab0898e6c4706d370b4d21fb54e7f7abe282d877",
+      "bundleHash": "f647990c98b959ebdccd4a7ec3e9da4641329be74ebd27c7ce2aae32977889dd"
+    }
+  ]
+}

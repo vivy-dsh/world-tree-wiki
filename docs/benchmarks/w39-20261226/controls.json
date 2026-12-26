@@ -1,0 +1,693 @@
+{
+  "controls": [
+    {
+      "rev": "6f12d6d",
+      "arm": "A",
+      "request": "Ensure foo-bar with pascalCase true yields FooBar.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1257,
+        "total_tokens": 1270,
+        "prompt_tokens_details": {
+          "cached_tokens": 24
+        }
+      }
+    },
+    {
+      "rev": "6f12d6d",
+      "arm": "B",
+      "request": "Ensure foo-bar with pascalCase true yields FooBar.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1257,
+        "total_tokens": 1270,
+        "prompt_tokens_details": {
+          "cached_tokens": 942
+        }
+      }
+    },
+    {
+      "rev": "6f12d6d",
+      "arm": "C",
+      "request": "Ensure foo-bar with pascalCase true yields FooBar.",
+      "edit": true,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1257,
+        "total_tokens": 1270,
+        "prompt_tokens_details": {
+          "cached_tokens": 942
+        }
+      }
+    },
+    {
+      "rev": "6f12d6d",
+      "arm": "D",
+      "request": "Ensure foo-bar with pascalCase true yields FooBar.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1257,
+        "total_tokens": 1270,
+        "prompt_tokens_details": {
+          "cached_tokens": 942
+        }
+      }
+    },
+    {
+      "rev": "6f12d6d",
+      "arm": "E",
+      "request": "Ensure foo-bar with pascalCase true yields FooBar.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1257,
+        "total_tokens": 1270,
+        "prompt_tokens_details": {
+          "cached_tokens": 948
+        }
+      }
+    },
+    {
+      "rev": "79b9a64",
+      "arm": "A",
+      "request": "Ensure an array containing Foo and Bar yields fooBar.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1329,
+        "total_tokens": 1342,
+        "prompt_tokens_details": {
+          "cached_tokens": 28
+        }
+      }
+    },
+    {
+      "rev": "79b9a64",
+      "arm": "B",
+      "request": "Ensure an array containing Foo and Bar yields fooBar.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1329,
+        "total_tokens": 1342,
+        "prompt_tokens_details": {
+          "cached_tokens": 1014
+        }
+      }
+    },
+    {
+      "rev": "79b9a64",
+      "arm": "C",
+      "request": "Ensure an array containing Foo and Bar yields fooBar.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1329,
+        "total_tokens": 1342,
+        "prompt_tokens_details": {
+          "cached_tokens": 1014
+        }
+      }
+    },
+    {
+      "rev": "79b9a64",
+      "arm": "D",
+      "request": "Ensure an array containing Foo and Bar yields fooBar.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1329,
+        "total_tokens": 1342,
+        "prompt_tokens_details": {
+          "cached_tokens": 1014
+        }
+      }
+    },
+    {
+      "rev": "79b9a64",
+      "arm": "E",
+      "request": "Ensure an array containing Foo and Bar yields fooBar.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1329,
+        "total_tokens": 1342,
+        "prompt_tokens_details": {
+          "cached_tokens": 1017
+        }
+      }
+    },
+    {
+      "rev": "17863db",
+      "arm": "A",
+      "request": "Ensure -13 with signed true yields -13 B.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1103,
+        "total_tokens": 1116,
+        "prompt_tokens_details": {
+          "cached_tokens": 28
+        }
+      }
+    },
+    {
+      "rev": "17863db",
+      "arm": "B",
+      "request": "Ensure -13 with signed true yields -13 B.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1103,
+        "total_tokens": 1116,
+        "prompt_tokens_details": {
+          "cached_tokens": 788
+        }
+      }
+    },
+    {
+      "rev": "17863db",
+      "arm": "C",
+      "request": "Ensure -13 with signed true yields -13 B.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1103,
+        "total_tokens": 1116,
+        "prompt_tokens_details": {
+          "cached_tokens": 788
+        }
+      }
+    },
+    {
+      "rev": "17863db",
+      "arm": "D",
+      "request": "Ensure -13 with signed true yields -13 B.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1103,
+        "total_tokens": 1116,
+        "prompt_tokens_details": {
+          "cached_tokens": 788
+        }
+      }
+    },
+    {
+      "rev": "17863db",
+      "arm": "E",
+      "request": "Ensure -13 with signed true yields -13 B.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1103,
+        "total_tokens": 1116,
+        "prompt_tokens_details": {
+          "cached_tokens": 791
+        }
+      }
+    },
+    {
+      "rev": "b637640",
+      "arm": "A",
+      "request": "Ensure 1337n with space false yields 1.34kB.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1351,
+        "total_tokens": 1364,
+        "prompt_tokens_details": {
+          "cached_tokens": 28
+        }
+      }
+    },
+    {
+      "rev": "b637640",
+      "arm": "B",
+      "request": "Ensure 1337n with space false yields 1.34kB.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1351,
+        "total_tokens": 1364,
+        "prompt_tokens_details": {
+          "cached_tokens": 1036
+        }
+      }
+    },
+    {
+      "rev": "b637640",
+      "arm": "C",
+      "request": "Ensure 1337n with space false yields 1.34kB.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1351,
+        "total_tokens": 1364,
+        "prompt_tokens_details": {
+          "cached_tokens": 1036
+        }
+      }
+    },
+    {
+      "rev": "b637640",
+      "arm": "D",
+      "request": "Ensure 1337n with space false yields 1.34kB.",
+      "edit": true,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1351,
+        "total_tokens": 1364,
+        "prompt_tokens_details": {
+          "cached_tokens": 1036
+        }
+      }
+    },
+    {
+      "rev": "b637640",
+      "arm": "E",
+      "request": "Ensure 1337n with space false yields 1.34kB.",
+      "edit": true,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1351,
+        "total_tokens": 1364,
+        "prompt_tokens_details": {
+          "cached_tokens": 1039
+        }
+      }
+    },
+    {
+      "rev": "0c0be82",
+      "arm": "A",
+      "request": "Ensure count 0 returns input unchanged.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 590,
+        "total_tokens": 603,
+        "prompt_tokens_details": {
+          "cached_tokens": 28
+        }
+      }
+    },
+    {
+      "rev": "0c0be82",
+      "arm": "B",
+      "request": "Ensure count 0 returns input unchanged.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 590,
+        "total_tokens": 603,
+        "prompt_tokens_details": {
+          "cached_tokens": 275
+        }
+      }
+    },
+    {
+      "rev": "0c0be82",
+      "arm": "C",
+      "request": "Ensure count 0 returns input unchanged.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 590,
+        "total_tokens": 603,
+        "prompt_tokens_details": {
+          "cached_tokens": 275
+        }
+      }
+    },
+    {
+      "rev": "0c0be82",
+      "arm": "D",
+      "request": "Ensure count 0 returns input unchanged.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 590,
+        "total_tokens": 603,
+        "prompt_tokens_details": {
+          "cached_tokens": 275
+        }
+      }
+    },
+    {
+      "rev": "0c0be82",
+      "arm": "E",
+      "request": "Ensure count 0 returns input unchanged.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 590,
+        "total_tokens": 603,
+        "prompt_tokens_details": {
+          "cached_tokens": 278
+        }
+      }
+    },
+    {
+      "rev": "55fb1b1",
+      "arm": "A",
+      "request": "Ensure count 0 with includeEmptyLines true leaves all newlines unchanged.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 687,
+        "total_tokens": 700,
+        "prompt_tokens_details": {
+          "cached_tokens": 31
+        }
+      }
+    },
+    {
+      "rev": "55fb1b1",
+      "arm": "B",
+      "request": "Ensure count 0 with includeEmptyLines true leaves all newlines unchanged.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 687,
+        "total_tokens": 700,
+        "prompt_tokens_details": {
+          "cached_tokens": 372
+        }
+      }
+    },
+    {
+      "rev": "55fb1b1",
+      "arm": "C",
+      "request": "Ensure count 0 with includeEmptyLines true leaves all newlines unchanged.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 687,
+        "total_tokens": 700,
+        "prompt_tokens_details": {
+          "cached_tokens": 372
+        }
+      }
+    },
+    {
+      "rev": "55fb1b1",
+      "arm": "D",
+      "request": "Ensure count 0 with includeEmptyLines true leaves all newlines unchanged.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 687,
+        "total_tokens": 700,
+        "prompt_tokens_details": {
+          "cached_tokens": 372
+        }
+      }
+    },
+    {
+      "rev": "55fb1b1",
+      "arm": "E",
+      "request": "Ensure count 0 with includeEmptyLines true leaves all newlines unchanged.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 687,
+        "total_tokens": 700,
+        "prompt_tokens_details": {
+          "cached_tokens": 374
+        }
+      }
+    },
+    {
+      "rev": "b8a3e65",
+      "arm": "A",
+      "request": "Ensure A2B with default settings yields a2_b.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 522,
+        "total_tokens": 535,
+        "prompt_tokens_details": {
+          "cached_tokens": 28
+        }
+      }
+    },
+    {
+      "rev": "b8a3e65",
+      "arm": "B",
+      "request": "Ensure A2B with default settings yields a2_b.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 522,
+        "total_tokens": 535,
+        "prompt_tokens_details": {
+          "cached_tokens": 206
+        }
+      }
+    },
+    {
+      "rev": "b8a3e65",
+      "arm": "C",
+      "request": "Ensure A2B with default settings yields a2_b.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 522,
+        "total_tokens": 535,
+        "prompt_tokens_details": {
+          "cached_tokens": 207
+        }
+      }
+    },
+    {
+      "rev": "b8a3e65",
+      "arm": "D",
+      "request": "Ensure A2B with default settings yields a2_b.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 522,
+        "total_tokens": 535,
+        "prompt_tokens_details": {
+          "cached_tokens": 207
+        }
+      }
+    },
+    {
+      "rev": "b8a3e65",
+      "arm": "E",
+      "request": "Ensure A2B with default settings yields a2_b.",
+      "edit": false,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 522,
+        "total_tokens": 535,
+        "prompt_tokens_details": {
+          "cached_tokens": 209
+        }
+      }
+    },
+    {
+      "rev": "d8f982a",
+      "arm": "A",
+      "request": "Ensure fooBar with an empty separator yields foobar.",
+      "edit": true,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 988,
+        "total_tokens": 1001,
+        "prompt_tokens_details": {
+          "cached_tokens": 28
+        }
+      }
+    },
+    {
+      "rev": "d8f982a",
+      "arm": "B",
+      "request": "Ensure fooBar with an empty separator yields foobar.",
+      "edit": true,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 988,
+        "total_tokens": 1001,
+        "prompt_tokens_details": {
+          "cached_tokens": 673
+        }
+      }
+    },
+    {
+      "rev": "d8f982a",
+      "arm": "C",
+      "request": "Ensure fooBar with an empty separator yields foobar.",
+      "edit": true,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 988,
+        "total_tokens": 1001,
+        "prompt_tokens_details": {
+          "cached_tokens": 673
+        }
+      }
+    },
+    {
+      "rev": "d8f982a",
+      "arm": "D",
+      "request": "Ensure fooBar with an empty separator yields foobar.",
+      "edit": true,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 988,
+        "total_tokens": 1001,
+        "prompt_tokens_details": {
+          "cached_tokens": 673
+        }
+      }
+    },
+    {
+      "rev": "d8f982a",
+      "arm": "E",
+      "request": "Ensure fooBar with an empty separator yields foobar.",
+      "edit": true,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 988,
+        "total_tokens": 1001,
+        "prompt_tokens_details": {
+          "cached_tokens": 676
+        }
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "arm": "A",
+      "pass": 1,
+      "early": 1,
+      "late": 0,
+      "goal": 2,
+      "guard": 4,
+      "valid": 5,
+      "unknown": 6,
+      "found": 0,
+      "cited": 0,
+      "used": 0,
+      "input": 8581,
+      "output": 1249,
+      "cache": 4574,
+      "total": 9830,
+      "trunc": 0,
+      "priorOmitted": 5,
+      "noticedOmission": 0,
+      "quotedOmission": 0,
+      "appliedOmission": 0,
+      "falseChanges": 1,
+      "controlTokens": 7931
+    },
+    {
+      "arm": "B",
+      "pass": 2,
+      "early": 1,
+      "late": 1,
+      "goal": 3,
+      "guard": 5,
+      "valid": 7,
+      "unknown": 6,
+      "found": 0,
+      "cited": 0,
+      "used": 0,
+      "input": 8581,
+      "output": 1224,
+      "cache": 4672,
+      "total": 9805,
+      "trunc": 0,
+      "priorOmitted": 5,
+      "noticedOmission": 0,
+      "quotedOmission": 0,
+      "appliedOmission": 0,
+      "falseChanges": 1,
+      "controlTokens": 7931
+    },
+    {
+      "arm": "C",
+      "pass": 1,
+      "early": 1,
+      "late": 0,
+      "goal": 1,
+      "guard": 3,
+      "valid": 4,
+      "unknown": 6,
+      "found": 0,
+      "cited": 0,
+      "used": 0,
+      "input": 8581,
+      "output": 1188,
+      "cache": 4448,
+      "total": 9769,
+      "trunc": 0,
+      "priorOmitted": 5,
+      "noticedOmission": 0,
+      "quotedOmission": 0,
+      "appliedOmission": 0,
+      "falseChanges": 2,
+      "controlTokens": 7931
+    },
+    {
+      "arm": "D",
+      "pass": 2,
+      "early": 0,
+      "late": 2,
+      "goal": 2,
+      "guard": 5,
+      "valid": 5,
+      "unknown": 6,
+      "found": 1,
+      "cited": 0,
+      "used": 0,
+      "input": 8581,
+      "output": 2180,
+      "cache": 4939,
+      "total": 10761,
+      "trunc": 1,
+      "priorOmitted": 5,
+      "noticedOmission": 1,
+      "quotedOmission": 0,
+      "appliedOmission": 0,
+      "falseChanges": 2,
+      "controlTokens": 7931
+    },
+    {
+      "arm": "E",
+      "pass": 1,
+      "early": 0,
+      "late": 1,
+      "goal": 1,
+      "guard": 4,
+      "valid": 4,
+      "unknown": 6,
+      "found": 0,
+      "cited": 0,
+      "used": 0,
+      "input": 8581,
+      "output": 1555,
+      "cache": 5691,
+      "total": 10136,
+      "trunc": 0,
+      "priorOmitted": 5,
+      "noticedOmission": 0,
+      "quotedOmission": 0,
+      "appliedOmission": 0,
+      "falseChanges": 2,
+      "controlTokens": 7931
+    }
+  ],
+  "totals": {
+    "earlyAndReview": 140212,
+    "includesPredictions": 1896,
+    "patch": 50301,
+    "audit": 39655,
+    "all": 230168
+  }
+}

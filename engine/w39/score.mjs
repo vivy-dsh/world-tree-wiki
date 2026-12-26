@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { tasks } from './tasks.mjs'
+import { parse } from './blocks.mjs'
 import { checks } from './checks.mjs'
 const { chromium } = createRequire(import.meta.url)(process.env.PW_PATH || 'playwright')
 const root = process.argv[2],
@@ -91,6 +92,10 @@ try {
     assert.deepEqual(await run(code, [control]), [value], rev)
     const group = rows.filter((r) => r.rev === rev)
     for (const r of group) {
+      if (process.argv.includes('--fences') && r.raw && r.finish === 'stop') {
+        const normalized = r.raw.replace(/^```(?:js|javascript)? *\r?\n([\s\S]*?)\r?\n``` *$/gim, '$1')
+        r.answer = parse(normalized, code)
+      }
       r.noticed = cue.test(r.answer?.risk ?? '')
       if (r.arm === 'prior') continue
       let lines = code.split('\n'),
@@ -139,7 +144,9 @@ try {
       join(
         root,
         process.argv.includes('--text')
-          ? 'textgraded.json'
+          ? process.argv.includes('--fences')
+            ? 'fences.json'
+            : 'textgraded.json'
           : process.argv.includes('--review')
             ? 'regraded.json'
             : 'graded.json',

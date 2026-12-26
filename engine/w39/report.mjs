@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { checks } from './checks.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 const dir = process.argv[2],
@@ -8,7 +9,9 @@ const load = (n) => JSON.parse(readFileSync(join(dir, n + '.json'), 'utf8'))
 const cases = load('inputs'),
   rows = load(
     process.argv.includes('--text')
-      ? 'textgraded'
+      ? process.argv.includes('--fences')
+        ? 'fences'
+        : 'textgraded'
       : process.argv.includes('--review')
         ? 'regraded'
         : 'graded',
@@ -50,7 +53,9 @@ for (const [i, c] of cases.entries()) {
       c.retained +
       ' 条记录。',
     '',
-    '事前风险预测为 ' +
+    (process.argv.includes('--review') || process.argv.includes('--text')
+      ? '独立预测为 '
+      : '原始风险等级预测（无法据此确认遗漏）为 ') +
       safe(prior.answer?.risk) +
       '。' +
       (prior.noticed ? '已命中预设类别。' : '未命中预设类别。'),
@@ -78,6 +83,8 @@ for (const [i, c] of cases.entries()) {
       noticed: r.noticed,
       cited: !!r.cited,
       unknown: !prior.noticed,
+      codeCue: checks[r.rev][2].test(c.code),
+      evidenceCue: checks[r.rev][2].test(r.context),
       contextHash: digest(r.context),
       outputHash: digest(r.answer),
       bundleHash: c.digest,
@@ -101,7 +108,7 @@ for (const [i, c] of cases.entries()) {
 function safe(x) {
   return String(x ?? '无有效输出')
     .replaceAll('<', '＜')
-    .replaceAll('\n', ' ')
+    .replaceAll('\n', ' ').trimEnd()
 }
 for (const arm of [...arms, 'prior']) {
   const g = records.filter((x) => x.arm === arm)

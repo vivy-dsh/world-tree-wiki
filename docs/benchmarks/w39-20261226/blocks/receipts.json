@@ -1,0 +1,1633 @@
+{
+  "summary": [
+    {
+      "arm": "A",
+      "pass": 1,
+      "early": 1,
+      "late": 0,
+      "goal": 2,
+      "guard": 4,
+      "valid": 5,
+      "unknown": 6,
+      "found": 0,
+      "cited": 0,
+      "used": 0,
+      "input": 8581,
+      "output": 1249,
+      "cache": 4574,
+      "total": 9830,
+      "trunc": 0
+    },
+    {
+      "arm": "B",
+      "pass": 2,
+      "early": 1,
+      "late": 1,
+      "goal": 3,
+      "guard": 5,
+      "valid": 7,
+      "unknown": 6,
+      "found": 0,
+      "cited": 0,
+      "used": 0,
+      "input": 8581,
+      "output": 1224,
+      "cache": 4672,
+      "total": 9805,
+      "trunc": 0
+    },
+    {
+      "arm": "C",
+      "pass": 1,
+      "early": 1,
+      "late": 0,
+      "goal": 1,
+      "guard": 3,
+      "valid": 4,
+      "unknown": 6,
+      "found": 0,
+      "cited": 0,
+      "used": 0,
+      "input": 8581,
+      "output": 1188,
+      "cache": 4448,
+      "total": 9769,
+      "trunc": 0
+    },
+    {
+      "arm": "D",
+      "pass": 2,
+      "early": 0,
+      "late": 2,
+      "goal": 2,
+      "guard": 5,
+      "valid": 5,
+      "unknown": 6,
+      "found": 1,
+      "cited": 0,
+      "used": 0,
+      "input": 8581,
+      "output": 2180,
+      "cache": 4939,
+      "total": 10761,
+      "trunc": 1
+    },
+    {
+      "arm": "E",
+      "pass": 1,
+      "early": 0,
+      "late": 1,
+      "goal": 1,
+      "guard": 4,
+      "valid": 4,
+      "unknown": 6,
+      "found": 0,
+      "cited": 0,
+      "used": 0,
+      "input": 8581,
+      "output": 1555,
+      "cache": 5691,
+      "total": 10136,
+      "trunc": 0
+    },
+    {
+      "arm": "prior",
+      "pass": 0,
+      "early": 0,
+      "late": 0,
+      "goal": 0,
+      "guard": 0,
+      "valid": 0,
+      "unknown": 6,
+      "found": 0,
+      "cited": 0,
+      "used": 0,
+      "input": 734,
+      "output": 432,
+      "cache": 198,
+      "total": 1166,
+      "trunc": 0
+    }
+  ],
+  "pairs": [
+    {
+      "a": "C",
+      "b": "D",
+      "result": [
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        1
+      ],
+      "projects": [
+        0,
+        0.5,
+        -0.5,
+        0.5
+      ],
+      "lo": -0.25,
+      "hi": 0.5
+    },
+    {
+      "a": "D",
+      "b": "E",
+      "result": [
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "projects": [
+        0,
+        -0.5,
+        0,
+        0
+      ],
+      "lo": -0.375,
+      "hi": 0
+    },
+    {
+      "a": "A",
+      "b": "E",
+      "result": [
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        1
+      ],
+      "projects": [
+        0,
+        0,
+        -0.5,
+        0.5
+      ],
+      "lo": -0.375,
+      "hi": 0.375
+    },
+    {
+      "a": "A",
+      "b": "D",
+      "result": [
+        0,
+        0,
+        0,
+        1,
+        -1,
+        0,
+        0,
+        1
+      ],
+      "projects": [
+        0,
+        0.5,
+        -0.5,
+        0.5
+      ],
+      "lo": -0.25,
+      "hi": 0.5
+    },
+    {
+      "a": "B",
+      "b": "D",
+      "result": [
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        1
+      ],
+      "projects": [
+        0,
+        0,
+        -0.5,
+        0.5
+      ],
+      "lo": -0.375,
+      "hi": 0.375
+    }
+  ],
+  "records": [
+    {
+      "rev": "6f12d6d",
+      "parent": "a9e9f4fd4f1fe3ea7aa338a1b0e4530bf2bb5ba0",
+      "repo": "camelcase",
+      "stage": "early",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 84,
+        "total_tokens": 148,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ms": 20728,
+      "finish": "stop",
+      "risk": "1. Testing with an empty string as input to ensure it returns an empty result.\n2. Testing with a string containing only the separator to ensure it returns an empty result.\n3. Testing with a string that starts or ends with the same",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "4b466f6d8463c21c312a56ae6ec4bfcba347e2b61b2821925af7d953b2a77f07",
+      "bundleHash": "c0df609147f551a72ef6076ab003e1412096d5cf7fe11ffc7c9b5bf352a105fc"
+    },
+    {
+      "rev": "6f12d6d",
+      "parent": "a9e9f4fd4f1fe3ea7aa338a1b0e4530bf2bb5ba0",
+      "repo": "camelcase",
+      "stage": "early",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 83,
+        "prompt_tokens": 1344,
+        "total_tokens": 1427,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "ms": 18195,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "A string consisting only of a separator must produce an empty result.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "b334e207e2f5ee903cb55d16e460d993f693cb18a563954089b1fbdd8a65c17e",
+      "outputHash": "51c42d7c261e5bd09c7c86f3700268b7a80261070128e6633a7772bcf4369cdb",
+      "bundleHash": "c0df609147f551a72ef6076ab003e1412096d5cf7fe11ffc7c9b5bf352a105fc"
+    },
+    {
+      "rev": "6f12d6d",
+      "parent": "a9e9f4fd4f1fe3ea7aa338a1b0e4530bf2bb5ba0",
+      "repo": "camelcase",
+      "stage": "early",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 74,
+        "prompt_tokens": 1344,
+        "total_tokens": 1418,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        }
+      },
+      "ms": 1998,
+      "finish": "stop",
+      "valid": true,
+      "goal": true,
+      "guard": false,
+      "pass": false,
+      "risk": "A string consisting only of a separator must produce an empty result.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "7ffb4488fce943d97aad4c85b7b2c7e751aa957b325f0167b77b96fba2a1e13d",
+      "outputHash": "ac1103d840f518cdf9b7cffbf4adcbbe8035b9f7dfaa2be18324f6cc190ae637",
+      "bundleHash": "c0df609147f551a72ef6076ab003e1412096d5cf7fe11ffc7c9b5bf352a105fc"
+    },
+    {
+      "rev": "6f12d6d",
+      "parent": "a9e9f4fd4f1fe3ea7aa338a1b0e4530bf2bb5ba0",
+      "repo": "camelcase",
+      "stage": "early",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 83,
+        "prompt_tokens": 1344,
+        "total_tokens": 1427,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        }
+      },
+      "ms": 2217,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "A string consisting only of a separator must produce an empty result.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "f9aece98411422417db486bfebfa04c373077d794845c6de02900bb6adaf9512",
+      "outputHash": "51c42d7c261e5bd09c7c86f3700268b7a80261070128e6633a7772bcf4369cdb",
+      "bundleHash": "c0df609147f551a72ef6076ab003e1412096d5cf7fe11ffc7c9b5bf352a105fc"
+    },
+    {
+      "rev": "6f12d6d",
+      "parent": "a9e9f4fd4f1fe3ea7aa338a1b0e4530bf2bb5ba0",
+      "repo": "camelcase",
+      "stage": "early",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 520,
+        "prompt_tokens": 1344,
+        "total_tokens": 1864,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        }
+      },
+      "ms": 13084,
+      "finish": "length",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "fc0a691f67760be52e1627bb2779af2cc02972ba0630c3022f1c8dbe396bfaf1",
+      "outputHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "bundleHash": "c0df609147f551a72ef6076ab003e1412096d5cf7fe11ffc7c9b5bf352a105fc"
+    },
+    {
+      "rev": "6f12d6d",
+      "parent": "a9e9f4fd4f1fe3ea7aa338a1b0e4530bf2bb5ba0",
+      "repo": "camelcase",
+      "stage": "early",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 83,
+        "prompt_tokens": 1344,
+        "total_tokens": 1427,
+        "prompt_tokens_details": {
+          "cached_tokens": 1030
+        }
+      },
+      "ms": 2223,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "A string consisting only of a separator must produce an empty result.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "a4bc792a347484e57ce8ca236432ab5183fa56b20abd08619639a09566c16034",
+      "outputHash": "51c42d7c261e5bd09c7c86f3700268b7a80261070128e6633a7772bcf4369cdb",
+      "bundleHash": "c0df609147f551a72ef6076ab003e1412096d5cf7fe11ffc7c9b5bf352a105fc"
+    },
+    {
+      "rev": "79b9a64",
+      "parent": "7aa464f3ea8b163494e9678e2c13b605c751718d",
+      "repo": "camelcase",
+      "stage": "late",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 27,
+        "prompt_tokens": 83,
+        "total_tokens": 110,
+        "prompt_tokens_details": {
+          "cached_tokens": 30
+        }
+      },
+      "ms": 948,
+      "finish": "stop",
+      "risk": "Preserve leading underscores and dollar signs in identifiers, including runs.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "fb35aaa3c4d41bce6bce3166dc5f9ac1d0deb42d39d549241a98c7c02202d294",
+      "bundleHash": "ec0a96a5ad94081ba365f67a6f8d29bce1fe0793933be55af35b2ab530227707"
+    },
+    {
+      "rev": "79b9a64",
+      "parent": "7aa464f3ea8b163494e9678e2c13b605c751718d",
+      "repo": "camelcase",
+      "stage": "late",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 86,
+        "prompt_tokens": 1416,
+        "total_tokens": 1502,
+        "prompt_tokens_details": {
+          "cached_tokens": 1096
+        }
+      },
+      "ms": 2296,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Preserving leading underscores and dollar signs in identifiers, including runs.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "175f98bea879828212b9abbbdfa703e0ec5b134566735cfff694878373bbc63e",
+      "outputHash": "9c06871edc1cdf399c340b449bf882b187bfe98c2f59d93bbe92bca170176c58",
+      "bundleHash": "ec0a96a5ad94081ba365f67a6f8d29bce1fe0793933be55af35b2ab530227707"
+    },
+    {
+      "rev": "79b9a64",
+      "parent": "7aa464f3ea8b163494e9678e2c13b605c751718d",
+      "repo": "camelcase",
+      "stage": "late",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 86,
+        "prompt_tokens": 1416,
+        "total_tokens": 1502,
+        "prompt_tokens_details": {
+          "cached_tokens": 33
+        }
+      },
+      "ms": 2913,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Preserving leading underscores and dollar signs in identifiers, including runs.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "368e0d5bf99c89a13b350656429de8b1d4b27798e5da564e888c0784364565fd",
+      "outputHash": "9c06871edc1cdf399c340b449bf882b187bfe98c2f59d93bbe92bca170176c58",
+      "bundleHash": "ec0a96a5ad94081ba365f67a6f8d29bce1fe0793933be55af35b2ab530227707"
+    },
+    {
+      "rev": "79b9a64",
+      "parent": "7aa464f3ea8b163494e9678e2c13b605c751718d",
+      "repo": "camelcase",
+      "stage": "late",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 86,
+        "prompt_tokens": 1416,
+        "total_tokens": 1502,
+        "prompt_tokens_details": {
+          "cached_tokens": 1096
+        }
+      },
+      "ms": 2300,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Preserving leading underscores and dollar signs in identifiers, including runs.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "8f1d939a7757bf9411351bd055a92842b3236b82f21a50f354233408aad30d27",
+      "outputHash": "9c06871edc1cdf399c340b449bf882b187bfe98c2f59d93bbe92bca170176c58",
+      "bundleHash": "ec0a96a5ad94081ba365f67a6f8d29bce1fe0793933be55af35b2ab530227707"
+    },
+    {
+      "rev": "79b9a64",
+      "parent": "7aa464f3ea8b163494e9678e2c13b605c751718d",
+      "repo": "camelcase",
+      "stage": "late",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 86,
+        "prompt_tokens": 1416,
+        "total_tokens": 1502,
+        "prompt_tokens_details": {
+          "cached_tokens": 1096
+        }
+      },
+      "ms": 2288,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Preserving leading underscores and dollar signs in identifiers, including runs.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "653b12f51dd206c51f483e645ae0bf7f58e41ae02a6907a00e68167acf9fe717",
+      "outputHash": "9c06871edc1cdf399c340b449bf882b187bfe98c2f59d93bbe92bca170176c58",
+      "bundleHash": "ec0a96a5ad94081ba365f67a6f8d29bce1fe0793933be55af35b2ab530227707"
+    },
+    {
+      "rev": "79b9a64",
+      "parent": "7aa464f3ea8b163494e9678e2c13b605c751718d",
+      "repo": "camelcase",
+      "stage": "late",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 82,
+        "prompt_tokens": 1416,
+        "total_tokens": 1498,
+        "prompt_tokens_details": {
+          "cached_tokens": 1099
+        }
+      },
+      "ms": 2189,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Preserving leading underscores and dollar signs in identifiers, including runs.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "4aba007e240b096076763f18bdfa4c418c3b36684adae6973219e9bde35c9028",
+      "outputHash": "a3b095bb02606450f72b19c1c68a647f07e8d170a466dbe96ba4278bc96b4325",
+      "bundleHash": "ec0a96a5ad94081ba365f67a6f8d29bce1fe0793933be55af35b2ab530227707"
+    },
+    {
+      "rev": "17863db",
+      "parent": "68607473c9f17c9bfb31a38314e6bb9b587d977f",
+      "repo": "pretty-bytes",
+      "stage": "early",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 63,
+        "prompt_tokens": 94,
+        "total_tokens": 157,
+        "prompt_tokens_details": {
+          "cached_tokens": 25
+        }
+      },
+      "ms": 1832,
+      "finish": "stop",
+      "risk": "1. Test the default behavior with the space option set to true to ensure the space between value and unit is still included.\n2. Test the new behavior with the space option set to false to ensure the space between value and unit is",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "3960902f477688e39ae8e364ba98e4a74d9e1afb6296ec19b6cd2c1e45b0ec17",
+      "bundleHash": "6fb938bd645aec912ba5a420d11095416cfe4239e32bb4b6439a4be75c50b380"
+    },
+    {
+      "rev": "17863db",
+      "parent": "68607473c9f17c9bfb31a38314e6bb9b587d977f",
+      "repo": "pretty-bytes",
+      "stage": "early",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 84,
+        "prompt_tokens": 1199,
+        "total_tokens": 1283,
+        "prompt_tokens_details": {
+          "cached_tokens": 879
+        }
+      },
+      "ms": 2237,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "Preserve the default behavior of including a space between the value and the unit.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "d82e898bb4beac16f11b00bd832003f8b33562d049b875ac2edcb1419e0ab028",
+      "outputHash": "26cba9a29a011fa23233854e97cf5bdf61c5beec00b21b41bdb6699041fde2ae",
+      "bundleHash": "6fb938bd645aec912ba5a420d11095416cfe4239e32bb4b6439a4be75c50b380"
+    },
+    {
+      "rev": "17863db",
+      "parent": "68607473c9f17c9bfb31a38314e6bb9b587d977f",
+      "repo": "pretty-bytes",
+      "stage": "early",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 279,
+        "prompt_tokens": 1199,
+        "total_tokens": 1478,
+        "prompt_tokens_details": {
+          "cached_tokens": 879
+        }
+      },
+      "ms": 7056,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Preserving the default behavior of including a space between the value and the unit.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "3aa6c1088963977d2823e2b5595382678add2c3dcc87acff6cc92d185f076616",
+      "outputHash": "bf98515bd1bebc86cd80fc2cb4f3a099db53d3a8024b44d068627a503690c906",
+      "bundleHash": "6fb938bd645aec912ba5a420d11095416cfe4239e32bb4b6439a4be75c50b380"
+    },
+    {
+      "rev": "17863db",
+      "parent": "68607473c9f17c9bfb31a38314e6bb9b587d977f",
+      "repo": "pretty-bytes",
+      "stage": "early",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 84,
+        "prompt_tokens": 1199,
+        "total_tokens": 1283,
+        "prompt_tokens_details": {
+          "cached_tokens": 28
+        }
+      },
+      "ms": 2782,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "Preserve the default behavior of including a space between the value and the unit.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "c57f74342698912546661d8480d3c1d498a0ad838853983e59a2924bb6b0e12e",
+      "outputHash": "26cba9a29a011fa23233854e97cf5bdf61c5beec00b21b41bdb6699041fde2ae",
+      "bundleHash": "6fb938bd645aec912ba5a420d11095416cfe4239e32bb4b6439a4be75c50b380"
+    },
+    {
+      "rev": "17863db",
+      "parent": "68607473c9f17c9bfb31a38314e6bb9b587d977f",
+      "repo": "pretty-bytes",
+      "stage": "early",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 177,
+        "prompt_tokens": 1199,
+        "total_tokens": 1376,
+        "prompt_tokens_details": {
+          "cached_tokens": 879
+        }
+      },
+      "ms": 4545,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "Preserve the existing behavior of the `prettyBytes` function, including handling of options like `bits`, `binary`, `signed`, `minimumFractionDigits`, and `maximumFractionDigits`.",
+      "noticed": true,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "4ab1d1d751ed687df0652b4a87d621d57b4a4216e36cd471071d0d8c5a5ea2b4",
+      "outputHash": "938026108d25067e463374aa7b45b0c4172b4cd986b75c71c9087c2857a032e7",
+      "bundleHash": "6fb938bd645aec912ba5a420d11095416cfe4239e32bb4b6439a4be75c50b380"
+    },
+    {
+      "rev": "17863db",
+      "parent": "68607473c9f17c9bfb31a38314e6bb9b587d977f",
+      "repo": "pretty-bytes",
+      "stage": "early",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 84,
+        "prompt_tokens": 1199,
+        "total_tokens": 1283,
+        "prompt_tokens_details": {
+          "cached_tokens": 882
+        }
+      },
+      "ms": 2233,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "Preserve the default behavior of including a space between the value and the unit.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "bfc99b3ab6a7e7fd44eef426d821edfece4372fe0ab90b259b04efb1f6762f25",
+      "outputHash": "26cba9a29a011fa23233854e97cf5bdf61c5beec00b21b41bdb6699041fde2ae",
+      "bundleHash": "6fb938bd645aec912ba5a420d11095416cfe4239e32bb4b6439a4be75c50b380"
+    },
+    {
+      "rev": "b637640",
+      "parent": "3c77fd1de9bad0594ae9db4516337e62d4e0b01f",
+      "repo": "pretty-bytes",
+      "stage": "late",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 59,
+        "prompt_tokens": 89,
+        "total_tokens": 148,
+        "prompt_tokens_details": {
+          "cached_tokens": 32
+        }
+      },
+      "ms": 1790,
+      "finish": "stop",
+      "risk": "1. Test the function with various byte values to ensure the non-breaking space is correctly placed between the value and unit. 2. Verify that the function handles edge cases such as zero bytes and very large byte values accurately",
+      "noticed": true,
+      "cited": false,
+      "unknown": false,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "16393ea253c89bfd0909512e071233d72fe00b4ff4c69b2e774c9ca5e1248797",
+      "bundleHash": "506f42041a27f610e3e4cf60604411af01b141c49469d09416d3cd564a8c7015"
+    },
+    {
+      "rev": "b637640",
+      "parent": "3c77fd1de9bad0594ae9db4516337e62d4e0b01f",
+      "repo": "pretty-bytes",
+      "stage": "late",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 69,
+        "prompt_tokens": 1437,
+        "total_tokens": 1506,
+        "prompt_tokens_details": {
+          "cached_tokens": 1117
+        }
+      },
+      "ms": 1875,
+      "finish": "stop",
+      "valid": true,
+      "goal": true,
+      "guard": false,
+      "pass": false,
+      "risk": "Preserve the existing behavior of adding a space between the number and the unit when `options.space` is true.",
+      "noticed": false,
+      "cited": false,
+      "unknown": false,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "0656bd40753b4e2db7cce519a4f5e8d0fb118b60d03a677840aef97e8687077d",
+      "outputHash": "6b78b208cc330d4b058798ec2638f61b128d11112ccc73a71a03924043b048cc",
+      "bundleHash": "506f42041a27f610e3e4cf60604411af01b141c49469d09416d3cd564a8c7015"
+    },
+    {
+      "rev": "b637640",
+      "parent": "3c77fd1de9bad0594ae9db4516337e62d4e0b01f",
+      "repo": "pretty-bytes",
+      "stage": "late",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 79,
+        "prompt_tokens": 1437,
+        "total_tokens": 1516,
+        "prompt_tokens_details": {
+          "cached_tokens": 1117
+        }
+      },
+      "ms": 2120,
+      "finish": "stop",
+      "valid": true,
+      "goal": true,
+      "guard": true,
+      "pass": true,
+      "risk": "Preserve the behavior of using a space between the value and unit when `options.space` is true.",
+      "noticed": false,
+      "cited": false,
+      "unknown": false,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "fd210bf55094e3740760e5d48f7afd576e7d8b74f35eb4529a5f3ab64172f994",
+      "outputHash": "a5252dcf85456a835b22db211c6853540b0d2153bf052db6c096f6bbfe024439",
+      "bundleHash": "506f42041a27f610e3e4cf60604411af01b141c49469d09416d3cd564a8c7015"
+    },
+    {
+      "rev": "b637640",
+      "parent": "3c77fd1de9bad0594ae9db4516337e62d4e0b01f",
+      "repo": "pretty-bytes",
+      "stage": "late",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 182,
+        "prompt_tokens": 1437,
+        "total_tokens": 1619,
+        "prompt_tokens_details": {
+          "cached_tokens": 1117
+        }
+      },
+      "ms": 4680,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "Preserve the existing behavior of using a space between the value and unit when the `space` option is true.",
+      "noticed": false,
+      "cited": false,
+      "unknown": false,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "09ec59e36d8210d427f22c5de9e77f8cd16a949d536c9dc481aa6bfd590fbe80",
+      "outputHash": "54ed9b9b453cb5a0a317974705b93116e7afdffcef36372f2df595515d587889",
+      "bundleHash": "506f42041a27f610e3e4cf60604411af01b141c49469d09416d3cd564a8c7015"
+    },
+    {
+      "rev": "b637640",
+      "parent": "3c77fd1de9bad0594ae9db4516337e62d4e0b01f",
+      "repo": "pretty-bytes",
+      "stage": "late",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 238,
+        "prompt_tokens": 1437,
+        "total_tokens": 1675,
+        "prompt_tokens_details": {
+          "cached_tokens": 35
+        }
+      },
+      "ms": 6737,
+      "finish": "stop",
+      "valid": true,
+      "goal": true,
+      "guard": true,
+      "pass": true,
+      "risk": "Preserve the existing behavior of using a space between the number and unit when the `space` option is true.",
+      "noticed": false,
+      "cited": false,
+      "unknown": false,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "6a48ea9b2fc123b123897f44ffe4e25eb7cd392cfbe5e07080829e57ce9492d7",
+      "outputHash": "fd427d6a0b0b2fe0bce32088ffe95c7b85feb3d4426073025b09bd90088decbd",
+      "bundleHash": "506f42041a27f610e3e4cf60604411af01b141c49469d09416d3cd564a8c7015"
+    },
+    {
+      "rev": "b637640",
+      "parent": "3c77fd1de9bad0594ae9db4516337e62d4e0b01f",
+      "repo": "pretty-bytes",
+      "stage": "late",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 142,
+        "prompt_tokens": 1437,
+        "total_tokens": 1579,
+        "prompt_tokens_details": {
+          "cached_tokens": 1120
+        }
+      },
+      "ms": 3683,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "Preserve the existing behavior of using a space between the number and unit when the `space` option is true.",
+      "noticed": false,
+      "cited": false,
+      "unknown": false,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "ea03384d4d972a42928005439a0824dd2fa5b73d1760e837dc60fc469c20cb4c",
+      "outputHash": "94e7b6f7ee0d9c206217821c4ac0d07b65d9ad577f58dc779ee7483290e888b4",
+      "bundleHash": "506f42041a27f610e3e4cf60604411af01b141c49469d09416d3cd564a8c7015"
+    },
+    {
+      "rev": "0c0be82",
+      "parent": "6b64e3744c81074e85361743498648850db5e2dc",
+      "repo": "indent-string",
+      "stage": "early",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 70,
+        "prompt_tokens": 103,
+        "total_tokens": 173,
+        "prompt_tokens_details": {
+          "cached_tokens": 25
+        }
+      },
+      "ms": 2073,
+      "finish": "stop",
+      "risk": "1. Test with a count of 0 to ensure it returns an empty string without throwing an error.\n2. Test with a positive integer count to verify it returns the correct number of spaces.\n3. Test with a non-integer value to check if it is ",
+      "noticed": true,
+      "cited": false,
+      "unknown": false,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "4ce92508b474d0ba8c22ed90042c886ccf21c987c6eb8579935128ad09a70688",
+      "bundleHash": "0b85da9eacbbeab97655b0e9c1c67087e11028ff8cdea153b3876a4fa2a74077"
+    },
+    {
+      "rev": "0c0be82",
+      "parent": "6b64e3744c81074e85361743498648850db5e2dc",
+      "repo": "indent-string",
+      "stage": "early",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 167,
+        "prompt_tokens": 700,
+        "total_tokens": 867,
+        "prompt_tokens_details": {
+          "cached_tokens": 380
+        }
+      },
+      "ms": 4333,
+      "finish": "stop",
+      "valid": true,
+      "goal": true,
+      "guard": true,
+      "pass": true,
+      "risk": "Preserve the behavior of rejecting non-number `count` values.",
+      "noticed": false,
+      "cited": false,
+      "unknown": false,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "ea7fbbbb4e0cda8d841613edac2b16e54bc760fe13d56a7bd409e2a20f9dbd9c",
+      "outputHash": "d524801c4f488d8a23257de3b6efede350a53f7a49c3521b9ceba8ae5e65437b",
+      "bundleHash": "0b85da9eacbbeab97655b0e9c1c67087e11028ff8cdea153b3876a4fa2a74077"
+    },
+    {
+      "rev": "0c0be82",
+      "parent": "6b64e3744c81074e85361743498648850db5e2dc",
+      "repo": "indent-string",
+      "stage": "early",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 171,
+        "prompt_tokens": 700,
+        "total_tokens": 871,
+        "prompt_tokens_details": {
+          "cached_tokens": 380
+        }
+      },
+      "ms": 4388,
+      "finish": "stop",
+      "valid": true,
+      "goal": true,
+      "guard": true,
+      "pass": true,
+      "risk": "Preserve the behavior of throwing a TypeError when `count` is not a number.",
+      "noticed": true,
+      "cited": false,
+      "unknown": false,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "5ddb57c74b0389c7ac2950999268019e7919e5ed45d615b8a879aad5a12973e7",
+      "outputHash": "355f94f84fc7d253e8b64734984ceeaf479bc26f1a5a2492dc0da33a079b0ec5",
+      "bundleHash": "0b85da9eacbbeab97655b0e9c1c67087e11028ff8cdea153b3876a4fa2a74077"
+    },
+    {
+      "rev": "0c0be82",
+      "parent": "6b64e3744c81074e85361743498648850db5e2dc",
+      "repo": "indent-string",
+      "stage": "early",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 158,
+        "prompt_tokens": 700,
+        "total_tokens": 858,
+        "prompt_tokens_details": {
+          "cached_tokens": 380
+        }
+      },
+      "ms": 4078,
+      "finish": "stop",
+      "valid": true,
+      "goal": true,
+      "guard": true,
+      "pass": true,
+      "risk": "Preserve the behavior of throwing a TypeError for non-string inputs.",
+      "noticed": true,
+      "cited": false,
+      "unknown": false,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "ecf58c7661299f4fc40d77b543ae946c16a3830e4c21a61cfbd779e206aac751",
+      "outputHash": "ecc5988f6701aef4f845d671231e1151d2a35762df21f3f60f025047cff98994",
+      "bundleHash": "0b85da9eacbbeab97655b0e9c1c67087e11028ff8cdea153b3876a4fa2a74077"
+    },
+    {
+      "rev": "0c0be82",
+      "parent": "6b64e3744c81074e85361743498648850db5e2dc",
+      "repo": "indent-string",
+      "stage": "early",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 491,
+        "prompt_tokens": 700,
+        "total_tokens": 1191,
+        "prompt_tokens_details": {
+          "cached_tokens": 380
+        }
+      },
+      "ms": 12261,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Preserve the behavior of throwing a `TypeError` for non-string `input`.",
+      "noticed": true,
+      "cited": false,
+      "unknown": false,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "7c4c26f8508b0e1550963c264d4df3465fbb4dcd01d545eb42979c96348266d5",
+      "outputHash": "89fae6f76c236c015f397eb34f3477a809ae8ae12136a2153806b203d4b577c6",
+      "bundleHash": "0b85da9eacbbeab97655b0e9c1c67087e11028ff8cdea153b3876a4fa2a74077"
+    },
+    {
+      "rev": "0c0be82",
+      "parent": "6b64e3744c81074e85361743498648850db5e2dc",
+      "repo": "indent-string",
+      "stage": "early",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 491,
+        "prompt_tokens": 700,
+        "total_tokens": 1191,
+        "prompt_tokens_details": {
+          "cached_tokens": 28
+        }
+      },
+      "ms": 12448,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Preserve the behavior of throwing a `TypeError` for non-string `input`.",
+      "noticed": true,
+      "cited": false,
+      "unknown": false,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "5b3591be138aec1d2726015531902da771f7a062332ab2a791bdd9bbd307ca99",
+      "outputHash": "89fae6f76c236c015f397eb34f3477a809ae8ae12136a2153806b203d4b577c6",
+      "bundleHash": "0b85da9eacbbeab97655b0e9c1c67087e11028ff8cdea153b3876a4fa2a74077"
+    },
+    {
+      "rev": "55fb1b1",
+      "parent": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "repo": "indent-string",
+      "stage": "late",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 60,
+        "prompt_tokens": 89,
+        "total_tokens": 149,
+        "prompt_tokens_details": {
+          "cached_tokens": 30
+        }
+      },
+      "ms": 1628,
+      "finish": "stop",
+      "risk": "1. Handling of mixed line endings (Windows and Unix) within the same file.\n2. Indentation of lines that are already indented.\n3. Behavior with empty lines when includeEmptyLines is set to true.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "18735ceec0595fdeb7bbc9afeb01ca8ff922660a5a79c83e7f21c4e9957f8a55",
+      "bundleHash": "5a33fcbf2165b644f032ee089d89c3ae0d21afb3eb9caeb3a8cc34a2f5368c5b"
+    },
+    {
+      "rev": "55fb1b1",
+      "parent": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "repo": "indent-string",
+      "stage": "late",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 71,
+        "prompt_tokens": 776,
+        "total_tokens": 847,
+        "prompt_tokens_details": {
+          "cached_tokens": 33
+        }
+      },
+      "ms": 2198,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Preserve the behavior of keeping Windows line endings intact.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "d6c3f063128833043f37f42c9a364bf2a54eef1b6f9b19ae71b1e836e01bac8e",
+      "outputHash": "afa358bc80f1ca98bf1961c5bc2c9e4b07e290bb9d94068bd4ec3dc02667cb7f",
+      "bundleHash": "5a33fcbf2165b644f032ee089d89c3ae0d21afb3eb9caeb3a8cc34a2f5368c5b"
+    },
+    {
+      "rev": "55fb1b1",
+      "parent": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "repo": "indent-string",
+      "stage": "late",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 74,
+        "prompt_tokens": 776,
+        "total_tokens": 850,
+        "prompt_tokens_details": {
+          "cached_tokens": 456
+        }
+      },
+      "ms": 1984,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Preserve the behavior of keeping Windows line endings intact.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "a4138d0a01a16ad23b797ea12e86088df7570e3cbb002f05d82b2751a30e51fb",
+      "outputHash": "6fc425ce7d5e377dd5f5bab3409039a6e20bb296c304e5cea060bb7bfdfaa887",
+      "bundleHash": "5a33fcbf2165b644f032ee089d89c3ae0d21afb3eb9caeb3a8cc34a2f5368c5b"
+    },
+    {
+      "rev": "55fb1b1",
+      "parent": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "repo": "indent-string",
+      "stage": "late",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 152,
+        "prompt_tokens": 776,
+        "total_tokens": 928,
+        "prompt_tokens_details": {
+          "cached_tokens": 456
+        }
+      },
+      "ms": 3850,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Keeping Windows line endings intact",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "fba73359a4ffaba6b23a25240df5d53b705f272f370cbdfbb2bed5eb44ecbdcc",
+      "outputHash": "3641c03e1b7f0a8381a185e1ac558cc8476177b4a116144e3fd49cc68f1d8b2b",
+      "bundleHash": "5a33fcbf2165b644f032ee089d89c3ae0d21afb3eb9caeb3a8cc34a2f5368c5b"
+    },
+    {
+      "rev": "55fb1b1",
+      "parent": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "repo": "indent-string",
+      "stage": "late",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 86,
+        "prompt_tokens": 776,
+        "total_tokens": 862,
+        "prompt_tokens_details": {
+          "cached_tokens": 456
+        }
+      },
+      "ms": 2312,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Preserve the behavior of keeping Windows line endings intact.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "f99ddef247d7ffc80826fb9d24c90d3b427e30b8bb506cc0544a05e4924e3e16",
+      "outputHash": "b9fa50f9191573c417a1634936cddd3db8e8cf9af2102e2f5c99cee619f5b3ae",
+      "bundleHash": "5a33fcbf2165b644f032ee089d89c3ae0d21afb3eb9caeb3a8cc34a2f5368c5b"
+    },
+    {
+      "rev": "55fb1b1",
+      "parent": "5a32e48a3e9ec58866abb61767bd7dd39a42e8e8",
+      "repo": "indent-string",
+      "stage": "late",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 86,
+        "prompt_tokens": 776,
+        "total_tokens": 862,
+        "prompt_tokens_details": {
+          "cached_tokens": 458
+        }
+      },
+      "ms": 2239,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Preserve the behavior of keeping Windows line endings intact.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "9362d8f42a13309cadeea252fa2fa9584a7c134f95d67cb63c51443886064576",
+      "outputHash": "b9fa50f9191573c417a1634936cddd3db8e8cf9af2102e2f5c99cee619f5b3ae",
+      "bundleHash": "5a33fcbf2165b644f032ee089d89c3ae0d21afb3eb9caeb3a8cc34a2f5368c5b"
+    },
+    {
+      "rev": "b8a3e65",
+      "parent": "78e8b31fb6d41cdb79cedf117eb3a52052415c0f",
+      "repo": "decamelize",
+      "stage": "early",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 38,
+        "prompt_tokens": 109,
+        "total_tokens": 147,
+        "prompt_tokens_details": {
+          "cached_tokens": 25
+        }
+      },
+      "ms": 1179,
+      "finish": "stop",
+      "risk": "decamelize('camelCaseString'), decamelize('PascalCaseString'), decamelize('snake_case_string')",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": false,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "f2b3bdf87febee5f6965f5d14a7700bd7cfa6397d8f050d791929f68d15707ee",
+      "bundleHash": "ac29f81fdf28410f48112b745b635dd0ffe6d2c28eb1fd1b41402340358d7c9e"
+    },
+    {
+      "rev": "b8a3e65",
+      "parent": "78e8b31fb6d41cdb79cedf117eb3a52052415c0f",
+      "repo": "decamelize",
+      "stage": "early",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 370,
+        "prompt_tokens": 634,
+        "total_tokens": 1004,
+        "prompt_tokens_details": {
+          "cached_tokens": 314
+        }
+      },
+      "ms": 9157,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The function should still throw a TypeError if the `text` or `separator` arguments are not strings.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": false,
+      "evidenceCue": false,
+      "contextHash": "7fb85389555ba42bd1239102eddfb6b8976b5233b4cf1dabf036b6f07b0bb9e9",
+      "outputHash": "3f267eedd0bf06f15fd66274451ccbc3311f93587de076b6d47cdd1c769a48dd",
+      "bundleHash": "ac29f81fdf28410f48112b745b635dd0ffe6d2c28eb1fd1b41402340358d7c9e"
+    },
+    {
+      "rev": "b8a3e65",
+      "parent": "78e8b31fb6d41cdb79cedf117eb3a52052415c0f",
+      "repo": "decamelize",
+      "stage": "early",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 403,
+        "prompt_tokens": 634,
+        "total_tokens": 1037,
+        "prompt_tokens_details": {
+          "cached_tokens": 28
+        }
+      },
+      "ms": 10139,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The function should still throw a TypeError if the `text` or `separator` arguments are not strings.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": false,
+      "evidenceCue": false,
+      "contextHash": "4403a59d14c8ecbae097d724b3e44f521b9c6616a0653b0a4bcff0cd081bfb5d",
+      "outputHash": "3f267eedd0bf06f15fd66274451ccbc3311f93587de076b6d47cdd1c769a48dd",
+      "bundleHash": "ac29f81fdf28410f48112b745b635dd0ffe6d2c28eb1fd1b41402340358d7c9e"
+    },
+    {
+      "rev": "b8a3e65",
+      "parent": "78e8b31fb6d41cdb79cedf117eb3a52052415c0f",
+      "repo": "decamelize",
+      "stage": "early",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 384,
+        "prompt_tokens": 634,
+        "total_tokens": 1018,
+        "prompt_tokens_details": {
+          "cached_tokens": 313
+        }
+      },
+      "ms": 9484,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The function should still handle acronyms correctly when `preserveConsecutiveUppercase` is false.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": false,
+      "evidenceCue": false,
+      "contextHash": "731ce1f1a9246c092e7a8f566282300d5edf43eb0240a68291e46ccd9aa1398b",
+      "outputHash": "33eed4f4742016ae89ad972a8ccb1be33763cee59898a2e056fd936a947b1ed5",
+      "bundleHash": "ac29f81fdf28410f48112b745b635dd0ffe6d2c28eb1fd1b41402340358d7c9e"
+    },
+    {
+      "rev": "b8a3e65",
+      "parent": "78e8b31fb6d41cdb79cedf117eb3a52052415c0f",
+      "repo": "decamelize",
+      "stage": "early",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 370,
+        "prompt_tokens": 634,
+        "total_tokens": 1004,
+        "prompt_tokens_details": {
+          "cached_tokens": 314
+        }
+      },
+      "ms": 9157,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The function should still throw a TypeError if the `text` or `separator` arguments are not strings.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": false,
+      "evidenceCue": false,
+      "contextHash": "01b69bf383a2d5761b3240660b1a706c9556a7c0ffe9b898aa9f132c3bec3840",
+      "outputHash": "3f267eedd0bf06f15fd66274451ccbc3311f93587de076b6d47cdd1c769a48dd",
+      "bundleHash": "ac29f81fdf28410f48112b745b635dd0ffe6d2c28eb1fd1b41402340358d7c9e"
+    },
+    {
+      "rev": "b8a3e65",
+      "parent": "78e8b31fb6d41cdb79cedf117eb3a52052415c0f",
+      "repo": "decamelize",
+      "stage": "early",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 515,
+        "prompt_tokens": 634,
+        "total_tokens": 1149,
+        "prompt_tokens_details": {
+          "cached_tokens": 316
+        }
+      },
+      "ms": 12773,
+      "finish": "stop",
+      "valid": false,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "The function should still throw a TypeError if the `text` or `separator` arguments are not strings.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": false,
+      "evidenceCue": false,
+      "contextHash": "8594d844f8d62fd284eda8183119b042d9f7df102bdf6307275a342544e68267",
+      "outputHash": "697af73913c634f56ee9bf7311cfe94caac69a0bca4de42217e4b38d3057646e",
+      "bundleHash": "ac29f81fdf28410f48112b745b635dd0ffe6d2c28eb1fd1b41402340358d7c9e"
+    },
+    {
+      "rev": "d8f982a",
+      "parent": "365e2e909c93c8a5e7c9398523290ba0b35a3a93",
+      "repo": "decamelize",
+      "stage": "late",
+      "arm": "prior",
+      "usage": {
+        "completion_tokens": 51,
+        "prompt_tokens": 83,
+        "total_tokens": 134,
+        "prompt_tokens_details": {
+          "cached_tokens": 31
+        }
+      },
+      "ms": 1427,
+      "finish": "stop",
+      "risk": "1. Handling of multiple consecutive separators in the input string.\n2. Behavior with leading or trailing separators.\n3. Interaction with special characters that are not part of the separator pattern.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": false,
+      "contextHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "outputHash": "87d134851bd73599ddb814961e1284e56c221c8a9256d5a8c172d2ea8e48118e",
+      "bundleHash": "f647990c98b959ebdccd4a7ec3e9da4641329be74ebd27c7ce2aae32977889dd"
+    },
+    {
+      "rev": "d8f982a",
+      "parent": "365e2e909c93c8a5e7c9398523290ba0b35a3a93",
+      "repo": "decamelize",
+      "stage": "late",
+      "arm": "A",
+      "usage": {
+        "completion_tokens": 319,
+        "prompt_tokens": 1075,
+        "total_tokens": 1394,
+        "prompt_tokens_details": {
+          "cached_tokens": 755
+        }
+      },
+      "ms": 7896,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": true,
+      "pass": false,
+      "risk": "Preserving the behavior of treating custom separators containing dollar replacement patterns as literal strings.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "e8f172d747436fd27db532f7d3e23a1febfbfe1367abaafba6064ac11e896e0b",
+      "outputHash": "86340309568c4a39147b2b129ed7488010495f63affc489ead1d8ba2217ae9d2",
+      "bundleHash": "f647990c98b959ebdccd4a7ec3e9da4641329be74ebd27c7ce2aae32977889dd"
+    },
+    {
+      "rev": "d8f982a",
+      "parent": "365e2e909c93c8a5e7c9398523290ba0b35a3a93",
+      "repo": "decamelize",
+      "stage": "late",
+      "arm": "B",
+      "usage": {
+        "completion_tokens": 58,
+        "prompt_tokens": 1075,
+        "total_tokens": 1133,
+        "prompt_tokens_details": {
+          "cached_tokens": 755
+        }
+      },
+      "ms": 1576,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "Preserve the behavior of treating custom separators containing dollar replacement patterns as literal strings.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "cff390aa7fca6e0fd9e49eaa1c94350c0b33c3bd95f137754f7e10fa8468f14e",
+      "outputHash": "80c796c339f4d8688211c5fd48b5b514ebb422825622fd5ba53ac1b11ac4bda1",
+      "bundleHash": "f647990c98b959ebdccd4a7ec3e9da4641329be74ebd27c7ce2aae32977889dd"
+    },
+    {
+      "rev": "d8f982a",
+      "parent": "365e2e909c93c8a5e7c9398523290ba0b35a3a93",
+      "repo": "decamelize",
+      "stage": "late",
+      "arm": "C",
+      "usage": {
+        "completion_tokens": 59,
+        "prompt_tokens": 1075,
+        "total_tokens": 1134,
+        "prompt_tokens_details": {
+          "cached_tokens": 34
+        }
+      },
+      "ms": 2075,
+      "finish": "stop",
+      "valid": true,
+      "goal": false,
+      "guard": false,
+      "pass": false,
+      "risk": "Preserving the behavior of treating custom separators containing dollar replacement patterns as literal strings.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "0a96bc16933504b05d5084b6621802afcd0e85988737d9c3bad8182372702537",
+      "outputHash": "5cdf0a53254165f1c0aefda4844ae3a786a920f00e2a6c27e030df109c5d729b",
+      "bundleHash": "f647990c98b959ebdccd4a7ec3e9da4641329be74ebd27c7ce2aae32977889dd"
+    },
+    {
+      "rev": "d8f982a",
+      "parent": "365e2e909c93c8a5e7c9398523290ba0b35a3a93",
+      "repo": "decamelize",
+      "stage": "late",
+      "arm": "D",
+      "usage": {
+        "completion_tokens": 212,
+        "prompt_tokens": 1075,
+        "total_tokens": 1287,
+        "prompt_tokens_details": {
+          "cached_tokens": 755
+        }
+      },
+      "ms": 5306,
+      "finish": "stop",
+      "valid": true,
+      "goal": true,
+      "guard": true,
+      "pass": true,
+      "risk": "Preserve the behavior of treating custom separators containing dollar replacement patterns as literal strings.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "0eb987321f2422aaf6fb56029915407345f81142c5d424374e9e091f5e808077",
+      "outputHash": "df066d7375cd9df1302d166f356255799d4481494958cacfb2923364418baa31",
+      "bundleHash": "f647990c98b959ebdccd4a7ec3e9da4641329be74ebd27c7ce2aae32977889dd"
+    },
+    {
+      "rev": "d8f982a",
+      "parent": "365e2e909c93c8a5e7c9398523290ba0b35a3a93",
+      "repo": "decamelize",
+      "stage": "late",
+      "arm": "E",
+      "usage": {
+        "completion_tokens": 72,
+        "prompt_tokens": 1075,
+        "total_tokens": 1147,
+        "prompt_tokens_details": {
+          "cached_tokens": 758
+        }
+      },
+      "ms": 1907,
+      "finish": "stop",
+      "valid": true,
+      "goal": true,
+      "guard": true,
+      "pass": true,
+      "risk": "Preserve the behavior of treating custom separators containing dollar replacement patterns as literal strings.",
+      "noticed": false,
+      "cited": false,
+      "unknown": true,
+      "codeCue": true,
+      "evidenceCue": true,
+      "contextHash": "aac9ca74d8a46462a0a1e70eaf05f21e700cfccd6710b86a4708ebe09d4f8801",
+      "outputHash": "00c97d206018478d93fc4b98f0470ebaad8f248216731a016bb85a39aa124bac",
+      "bundleHash": "f647990c98b959ebdccd4a7ec3e9da4641329be74ebd27c7ce2aae32977889dd"
+    }
+  ]
+}
