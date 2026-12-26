@@ -1,0 +1,65 @@
+{
+  "snapshot": "7d0da138e16035fb9b351c28bb68fa4da5177b667833967d26af85e5463528c7",
+  "rows": [
+    {
+      "name": "guide-0.md",
+      "state": "completed",
+      "input": 479,
+      "output": 17,
+      "calls": 1,
+      "reserved": 0,
+      "error": "",
+      "sha": "75c6fa7588bfd2f6d3dbde4fbee7d602daf337a83b08f9c08a5165f388ae4c4d",
+      "count": 34,
+      "fingerprint": "5a940f86e4bfcd1e43dfe692f73e42ae0c7fbc07f44f846a893b2fc87cefa605"
+    },
+    {
+      "name": "guide-1.md",
+      "state": "completed",
+      "input": 688,
+      "output": 13,
+      "calls": 1,
+      "reserved": 0,
+      "error": "",
+      "sha": "ca234f6451fd4230df083be332085c05e4a4502d3a9b2d32f405235a726dfc31",
+      "count": 29,
+      "fingerprint": "f151ef74004cd5b8f99320238fff31528643ee360ae4f8676a7aea0d8e16117f"
+    },
+    {
+      "name": "guide-2.md",
+      "state": "completed",
+      "input": 632,
+      "output": 17,
+      "calls": 1,
+      "reserved": 0,
+      "error": "",
+      "sha": "9fa806b25b149cf5250b6b863fb47767a64d90342a423df1b6bb7520a8b76016",
+      "count": 5,
+      "fingerprint": "509a1231ecf05ee59b4d11e3f3772ca3579e4187e36ed2e986a1ea67e50d81cf"
+    },
+    {
+      "name": "modules-0.md",
+      "state": "completed",
+      "input": 0,
+      "output": 0,
+      "calls": 0,
+      "reserved": 0,
+      "error": "",
+      "sha": "01515310837562348a4085f34b2e2b484f858d74072f7b94070c5f13b6847fea",
+      "count": 24,
+      "fingerprint": "cb5fed905f3aae89b66b2a2489e0c11d804411b74832daedf5e76bb0cafcbaae"
+    },
+    {
+      "name": "modules-24.md",
+      "state": "completed",
+      "input": 0,
+      "output": 0,
+      "calls": 0,
+      "reserved": 0,
+      "error": "",
+      "sha": "10ceb30b1a0e84c9910cc41710cd01ee5a8d92467bc057f32c7bc1b71aa20560",
+      "count": 7,
+      "fingerprint": "76358ae78aa40e8185e6f5a3364b9ad85c93a08495a81c53a65e4bcbd5d7d733"
+    }
+  ]
+}

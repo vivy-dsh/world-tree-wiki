@@ -4,7 +4,7 @@ import { createServer } from 'node:net'
 import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
-export async function local(conf, fn) {
+export async function local(conf, fn, gpu = false) {
   const { binary, weights } = JSON.parse(fs.readFileSync(conf))
   if (!/llama-server(\.exe)?$/i.test(binary) || !weights.endsWith('.gguf'))
     throw Error('Expected trusted llama-server + GGUF')
@@ -29,7 +29,7 @@ export async function local(conf, fn) {
       '-c',
       '8192',
       '-ngl',
-      '0',
+      gpu ? '99' : '0',
       '-np',
       '1',
       '-t',

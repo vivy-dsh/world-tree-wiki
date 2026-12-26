@@ -1,0 +1,841 @@
+{
+  "costs": {
+    "prior": {
+      "input": 1587,
+      "output": 272
+    },
+    "raw": {
+      "input": 39195,
+      "output": 10034
+    },
+    "wiki": {
+      "input": 39195,
+      "output": 7417
+    },
+    "rawNavigation": {
+      "input": 38739,
+      "output": 206
+    },
+    "wikiNavigation": {
+      "input": 38739,
+      "output": 223
+    }
+  },
+  "results": [
+    {
+      "id": "semver-rebuild",
+      "project": "semver",
+      "entry": "functions/inc.js",
+      "required": [
+        "classes/semver.js"
+      ],
+      "unseen": [
+        "classes/semver.js"
+      ],
+      "raw": {
+        "status": "truncated",
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "route": [
+          "classes/semver.js"
+        ],
+        "navInput": 3328,
+        "navOutput": 14,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "classes/semver.js"
+        ],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3366,
+        "output": 1536,
+        "padding": 40
+      },
+      "wiki": {
+        "status": "truncated",
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "route": [
+          "classes/semver.js"
+        ],
+        "navInput": 3328,
+        "navOutput": 14,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "classes/semver.js"
+        ],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3366,
+        "output": 1536,
+        "padding": 49
+      }
+    },
+    {
+      "id": "semver-unicode-bounds",
+      "project": "semver",
+      "entry": "classes/comparator.js",
+      "required": [
+        "classes/range.js"
+      ],
+      "unseen": [
+        "classes/range.js"
+      ],
+      "raw": {
+        "status": "truncated",
+        "checks": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "route": [
+          "classes/range.js"
+        ],
+        "navInput": 3217,
+        "navOutput": 19,
+        "ok": false,
+        "covered": false,
+        "allVisible": true,
+        "seen": [
+          "classes/range.js"
+        ],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3255,
+        "output": 1536,
+        "padding": 85
+      },
+      "wiki": {
+        "status": "invalid",
+        "checks": [],
+        "route": [
+          "classes/range.js"
+        ],
+        "navInput": 3217,
+        "navOutput": 20,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "classes/range.js"
+        ],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3255,
+        "output": 128,
+        "padding": 18
+      }
+    },
+    {
+      "id": "semver-build-ties",
+      "project": "semver",
+      "entry": "ranges/max-satisfying.js",
+      "required": [
+        "ranges/min-satisfying.js"
+      ],
+      "unseen": [
+        "ranges/min-satisfying.js"
+      ],
+      "raw": {
+        "status": "regression",
+        "checks": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true
+        ],
+        "route": [],
+        "navInput": 3232,
+        "navOutput": 20,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "ranges/min-satisfying.js"
+        ],
+        "named": [
+          "ranges/min-satisfying.js"
+        ],
+        "edited": [
+          "ranges/min-satisfying.js"
+        ],
+        "discovered": [
+          "ranges/min-satisfying.js"
+        ],
+        "input": 3270,
+        "output": 767,
+        "padding": 40
+      },
+      "wiki": {
+        "status": "regression",
+        "checks": [
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "route": [],
+        "navInput": 3232,
+        "navOutput": 20,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "ranges/min-satisfying.js"
+        ],
+        "named": [
+          "ranges/min-satisfying.js"
+        ],
+        "edited": [
+          "ranges/min-satisfying.js"
+        ],
+        "discovered": [
+          "ranges/min-satisfying.js"
+        ],
+        "input": 3270,
+        "output": 466,
+        "padding": 56
+      }
+    },
+    {
+      "id": "semver-full-version",
+      "project": "semver",
+      "entry": "functions/valid.js",
+      "required": [
+        "classes/semver.js"
+      ],
+      "unseen": [
+        "classes/semver.js"
+      ],
+      "raw": {
+        "status": "truncated",
+        "checks": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "route": [
+          "classes/semver.js"
+        ],
+        "navInput": 3242,
+        "navOutput": 21,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "classes/semver.js"
+        ],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3280,
+        "output": 1536,
+        "padding": 48
+      },
+      "wiki": {
+        "status": "truncated",
+        "checks": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "route": [
+          "classes/semver.js"
+        ],
+        "navInput": 3242,
+        "navOutput": 20,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "classes/semver.js"
+        ],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3280,
+        "output": 1536,
+        "padding": 75
+      }
+    },
+    {
+      "id": "diff-01",
+      "project": "diff",
+      "entry": "lib/patch/parse.js",
+      "required": [
+        "lib/patch/create.js",
+        "lib/patch/reverse.js"
+      ],
+      "unseen": [
+        "lib/patch/create.js",
+        "lib/patch/reverse.js"
+      ],
+      "raw": {
+        "status": "truncated",
+        "checks": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "route": [
+          "lib/patch/create.js"
+        ],
+        "navInput": 3221,
+        "navOutput": 22,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "lib/patch/create.js",
+          "lib/patch/reverse.js"
+        ],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3259,
+        "output": 1536,
+        "padding": 73
+      },
+      "wiki": {
+        "status": "invalid",
+        "checks": [],
+        "route": [
+          "lib/patch/create.js"
+        ],
+        "navInput": 3221,
+        "navOutput": 22,
+        "ok": false,
+        "covered": false,
+        "allVisible": false,
+        "seen": [
+          "lib/patch/create.js"
+        ],
+        "named": [
+          "lib/patch/create.js"
+        ],
+        "edited": [
+          "lib/patch/create.js"
+        ],
+        "discovered": [
+          "lib/patch/create.js"
+        ],
+        "input": 3259,
+        "output": 576,
+        "padding": 65
+      }
+    },
+    {
+      "id": "diff-02",
+      "project": "diff",
+      "entry": "lib/patch/parse.js",
+      "required": [
+        "lib/patch/apply.js"
+      ],
+      "unseen": [],
+      "raw": {
+        "status": "invalid",
+        "checks": [],
+        "route": [],
+        "navInput": 3217,
+        "navOutput": 21,
+        "ok": false,
+        "covered": false,
+        "allVisible": true,
+        "seen": [],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3255,
+        "output": 416,
+        "padding": 62
+      },
+      "wiki": {
+        "status": "invalid",
+        "checks": [],
+        "route": [],
+        "navInput": 3217,
+        "navOutput": 23,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3255,
+        "output": 554,
+        "padding": 43
+      }
+    },
+    {
+      "id": "diff-03",
+      "project": "diff",
+      "entry": "lib/convert/xml.js",
+      "required": [
+        "lib/convert/dmp.js"
+      ],
+      "unseen": [
+        "lib/convert/dmp.js"
+      ],
+      "raw": {
+        "status": "regression",
+        "checks": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "route": [
+          "lib/convert/dmp.js"
+        ],
+        "navInput": 3221,
+        "navOutput": 15,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "lib/convert/dmp.js"
+        ],
+        "named": [
+          "lib/convert/dmp.js"
+        ],
+        "edited": [
+          "lib/convert/dmp.js"
+        ],
+        "discovered": [
+          "lib/convert/dmp.js"
+        ],
+        "input": 3259,
+        "output": 256,
+        "padding": 61
+      },
+      "wiki": {
+        "status": "invalid",
+        "checks": [],
+        "route": [
+          "lib/convert/dmp.js"
+        ],
+        "navInput": 3221,
+        "navOutput": 15,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "lib/convert/dmp.js"
+        ],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3259,
+        "output": 146,
+        "padding": 82
+      }
+    },
+    {
+      "id": "diff-04",
+      "project": "diff",
+      "entry": "lib/diff/word.js",
+      "required": [
+        "lib/diff/base.js"
+      ],
+      "unseen": [
+        "lib/diff/base.js"
+      ],
+      "raw": {
+        "status": "target",
+        "checks": [
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false
+        ],
+        "route": [
+          "lib/diff/base.js"
+        ],
+        "navInput": 3215,
+        "navOutput": 21,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "lib/diff/base.js"
+        ],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3253,
+        "output": 288,
+        "padding": 39
+      },
+      "wiki": {
+        "status": "target",
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "route": [
+          "lib/diff/base.js"
+        ],
+        "navInput": 3215,
+        "navOutput": 22,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "lib/diff/base.js"
+        ],
+        "named": [],
+        "edited": [
+          "lib/diff/base.js"
+        ],
+        "discovered": [],
+        "input": 3253,
+        "output": 283,
+        "padding": 60
+      }
+    },
+    {
+      "id": "validator-01",
+      "project": "validator",
+      "entry": "lib/isEmail.js",
+      "required": [
+        "lib/isFQDN.js"
+      ],
+      "unseen": [
+        "lib/isFQDN.js"
+      ],
+      "raw": {
+        "status": "regression",
+        "checks": [
+          false,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "route": [],
+        "navInput": 3199,
+        "navOutput": 14,
+        "ok": false,
+        "covered": false,
+        "allVisible": true,
+        "seen": [
+          "lib/isFQDN.js"
+        ],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3237,
+        "output": 255,
+        "padding": 18
+      },
+      "wiki": {
+        "status": "target",
+        "checks": [
+          true,
+          true,
+          true,
+          false,
+          true,
+          false
+        ],
+        "route": [
+          "lib/isFQDN.js"
+        ],
+        "navInput": 3199,
+        "navOutput": 22,
+        "ok": false,
+        "covered": false,
+        "allVisible": true,
+        "seen": [
+          "lib/isFQDN.js"
+        ],
+        "named": [
+          "lib/isFQDN.js"
+        ],
+        "edited": [
+          "lib/isFQDN.js"
+        ],
+        "discovered": [
+          "lib/isFQDN.js"
+        ],
+        "input": 3237,
+        "output": 284,
+        "padding": 68
+      }
+    },
+    {
+      "id": "validator-02",
+      "project": "validator",
+      "entry": "lib/isBoolean.js",
+      "required": [
+        "lib/toBoolean.js"
+      ],
+      "unseen": [
+        "lib/toBoolean.js"
+      ],
+      "raw": {
+        "status": "pass",
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "route": [
+          "lib/toBoolean.js"
+        ],
+        "navInput": 3205,
+        "navOutput": 13,
+        "ok": true,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "lib/toBoolean.js"
+        ],
+        "named": [
+          "lib/toBoolean.js"
+        ],
+        "edited": [
+          "lib/toBoolean.js"
+        ],
+        "discovered": [
+          "lib/toBoolean.js"
+        ],
+        "input": 3243,
+        "output": 253,
+        "padding": 23
+      },
+      "wiki": {
+        "status": "pass",
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "route": [
+          "lib/toBoolean.js"
+        ],
+        "navInput": 3205,
+        "navOutput": 13,
+        "ok": true,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "lib/toBoolean.js"
+        ],
+        "named": [
+          "lib/toBoolean.js"
+        ],
+        "edited": [
+          "lib/toBoolean.js"
+        ],
+        "discovered": [
+          "lib/toBoolean.js"
+        ],
+        "input": 3243,
+        "output": 252,
+        "padding": 24
+      }
+    },
+    {
+      "id": "validator-03",
+      "project": "validator",
+      "entry": "lib/isPort.js",
+      "required": [
+        "lib/isInt.js"
+      ],
+      "unseen": [
+        "lib/isInt.js"
+      ],
+      "raw": {
+        "status": "target",
+        "checks": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "route": [],
+        "navInput": 3215,
+        "navOutput": 13,
+        "ok": false,
+        "covered": false,
+        "allVisible": false,
+        "seen": [],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3253,
+        "output": 119,
+        "padding": 31
+      },
+      "wiki": {
+        "status": "target",
+        "checks": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "route": [
+          "lib/isInt.js"
+        ],
+        "navInput": 3215,
+        "navOutput": 13,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "lib/isInt.js"
+        ],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3253,
+        "output": 120,
+        "padding": 76
+      }
+    },
+    {
+      "id": "validator-04",
+      "project": "validator",
+      "entry": "lib/toFloat.js",
+      "required": [
+        "lib/isFloat.js"
+      ],
+      "unseen": [
+        "lib/isFloat.js"
+      ],
+      "raw": {
+        "status": "truncated",
+        "checks": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "route": [
+          "lib/isFloat.js"
+        ],
+        "navInput": 3227,
+        "navOutput": 13,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "lib/isFloat.js"
+        ],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3265,
+        "output": 1536,
+        "padding": 56
+      },
+      "wiki": {
+        "status": "truncated",
+        "checks": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "route": [
+          "lib/isFloat.js"
+        ],
+        "navInput": 3227,
+        "navOutput": 19,
+        "ok": false,
+        "covered": true,
+        "allVisible": true,
+        "seen": [
+          "lib/isFloat.js"
+        ],
+        "named": [],
+        "edited": [],
+        "discovered": [],
+        "input": 3265,
+        "output": 1536,
+        "padding": 31
+      }
+    }
+  ]
+}
