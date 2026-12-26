@@ -106,13 +106,13 @@ namespace TreeSpace {
           k,
           i,
           p,
-          r: i === 0 ? 10 : k * (4.6 + Math.min(3, degree * 0.6)),
+          r: i === 0 ? 8 : k * (4 + Math.min(2, degree * 0.5)),
         }
       })
     }
     let points = project()
     const tau = 2 * Math.PI
-    function dot(x: number, y: number, r: number, fill: string | CanvasGradient) {
+    function dot(x: number, y: number, r: number, fill: string) {
       ctx.beginPath()
       ctx.arc(x, y, r, 0, tau)
       ctx.fillStyle = fill
@@ -158,21 +158,14 @@ namespace TreeSpace {
               ? skin.back
               : skin.front
         ctx.globalAlpha = hot === i || !i || near.has(i) ? 1 : hot >= 0 ? 0.45 : Math.min(1, k * 0.92)
-        const glow = ctx.createRadialGradient(x, y, 0, x, y, r * 4)
-        // Keep the hue at both ends to avoid a grey fringe on light skins.
-        glow.addColorStop(0, 'color-mix(in srgb, ' + skin.brand + ' 34%, transparent)')
-        glow.addColorStop(1, 'color-mix(in srgb, ' + skin.brand + ' 0.1%, transparent)')
-        dot(x, y, r * 4, glow)
-        const ball = ctx.createRadialGradient(x - r * 0.34, y - r * 0.4, 0, x, y, r)
-        ball.addColorStop(0, 'white')
-        ball.addColorStop(0.5, color)
-        ball.addColorStop(1, color)
-        dot(x, y, r, ball)
+        // A thin gap separates flat markers from edges passing behind them.
+        dot(x, y, r + 1.5, skin.bg)
+        dot(x, y, r, color)
         if (i === hot || !i) {
           ctx.strokeStyle = color
           ctx.lineWidth = 1
           ctx.beginPath()
-          ctx.arc(x, y, r + 5, 0, tau)
+          ctx.arc(x, y, r + 4, 0, tau)
           ctx.stroke()
         }
       }
