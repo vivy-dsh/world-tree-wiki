@@ -1,0 +1,275 @@
+{
+  "build": {
+    "SM": {
+      "crossTitles": [
+        "correct",
+        "rule",
+        "Examples",
+        "JavaScript",
+        "const",
+        "true"
+      ],
+      "input": 24590,
+      "output": 713,
+      "calls": 38,
+      "completed": 16,
+      "claims": 54,
+      "verified": 54,
+      "exact": 54,
+      "markers": 8,
+      "captions": 10,
+      "probes": [
+        "no-plusplus.md",
+        "no-unused-vars.md",
+        "yoda.md"
+      ],
+      "projection": {
+        "tag": "SM",
+        "batches": 38,
+        "full": 24590,
+        "compact": 21084
+      }
+    },
+    "LG": {
+      "crossTitles": [
+        "true",
+        "if",
+        "correct",
+        "rule",
+        "Because",
+        "JavaScript",
+        "const",
+        "incorrect",
+        "Examples",
+        "called"
+      ],
+      "input": 24593,
+      "output": 1806,
+      "calls": 38,
+      "completed": 16,
+      "claims": 110,
+      "verified": 110,
+      "exact": 110,
+      "markers": 10,
+      "captions": 12,
+      "probes": [
+        "no-console.md",
+        "no-fallthrough.md",
+        "no-restricted-imports.md",
+        "no-use-before-define.md",
+        "radix.md",
+        "yoda.md"
+      ],
+      "projection": {
+        "tag": "LG",
+        "batches": 38,
+        "full": 24593,
+        "compact": 21087
+      }
+    }
+  },
+  "runs": {
+    "run-raw": {
+      "passed": [
+        2,
+        3
+      ],
+      "schema": [
+        0,
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "other": [
+        11,
+        19
+      ],
+      "calls": 38,
+      "firstPass": 2,
+      "firstInput": 8609,
+      "input": 17606,
+      "output": 1261,
+      "truncated": 0
+    },
+    "run-SM": {
+      "passed": [
+        2,
+        3
+      ],
+      "schema": [
+        0,
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "other": [],
+      "calls": 38,
+      "firstPass": 2,
+      "firstInput": 8610,
+      "input": 17714,
+      "output": 1526,
+      "truncated": 0
+    },
+    "run-LG": {
+      "passed": [
+        2
+      ],
+      "schema": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "other": [],
+      "calls": 39,
+      "firstPass": 1,
+      "firstInput": 8608,
+      "input": 18187,
+      "output": 1660,
+      "truncated": 0
+    },
+    "typed-raw": {
+      "passed": [
+        2,
+        4,
+        6,
+        13,
+        16,
+        17
+      ],
+      "schema": [
+        1,
+        3,
+        5,
+        7,
+        8,
+        9,
+        11,
+        12,
+        14,
+        15,
+        18
+      ],
+      "other": [
+        0,
+        10,
+        19
+      ],
+      "calls": 36,
+      "firstPass": 4,
+      "firstInput": 9817,
+      "input": 18812,
+      "output": 1410,
+      "truncated": 2
+    },
+    "typed-SM": {
+      "passed": [
+        1,
+        2,
+        4,
+        6,
+        11,
+        17
+      ],
+      "schema": [
+        3,
+        5,
+        8,
+        9,
+        12,
+        13,
+        14,
+        18
+      ],
+      "other": [
+        0,
+        7,
+        10,
+        15,
+        16,
+        19
+      ],
+      "calls": 34,
+      "firstPass": 6,
+      "firstInput": 9820,
+      "input": 17952,
+      "output": 1704,
+      "truncated": 2
+    },
+    "typed-LG": {
+      "passed": [
+        1,
+        4,
+        13,
+        17
+      ],
+      "schema": [
+        2,
+        3,
+        7,
+        8,
+        9,
+        12,
+        14,
+        15,
+        16,
+        18,
+        19
+      ],
+      "other": [
+        0,
+        5,
+        6,
+        10,
+        11
+      ],
+      "calls": 36,
+      "firstPass": 4,
+      "firstInput": 9814,
+      "input": 18991,
+      "output": 1752,
+      "truncated": 2
+    }
+  }
+}

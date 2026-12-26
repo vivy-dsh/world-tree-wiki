@@ -1,0 +1,130 @@
+[
+  {
+    "name": "eqeqeq",
+    "trigger": "\"ignore\"",
+    "source": true,
+    "stored": false,
+    "packed": false,
+    "visible": true
+  },
+  {
+    "name": "no-console",
+    "trigger": "\"allow\"",
+    "source": true,
+    "stored": false,
+    "packed": false,
+    "visible": true
+  },
+  {
+    "name": "no-empty",
+    "trigger": "allowEmptyCatch",
+    "source": true,
+    "stored": false,
+    "packed": false,
+    "visible": true
+  },
+  {
+    "name": "no-cond-assign",
+    "trigger": "\"always\"",
+    "source": true,
+    "stored": false,
+    "packed": false,
+    "visible": true
+  },
+  {
+    "name": "no-plusplus",
+    "trigger": "allowForLoopAfterthoughts",
+    "source": true,
+    "stored": false,
+    "packed": false,
+    "visible": true
+  },
+  {
+    "name": "no-param-reassign",
+    "trigger": "\"ignorePropertyModificationsFor\"",
+    "source": true,
+    "stored": false,
+    "packed": false,
+    "visible": true
+  },
+  {
+    "name": "no-shadow",
+    "trigger": "\"allow\"",
+    "source": true,
+    "stored": false,
+    "packed": false,
+    "visible": true
+  },
+  {
+    "name": "no-use-before-define",
+    "trigger": "nofunc",
+    "source": true,
+    "stored": true,
+    "packed": true,
+    "visible": true
+  },
+  {
+    "name": "radix",
+    "trigger": "deprecated",
+    "source": true,
+    "stored": false,
+    "packed": false,
+    "visible": true
+  },
+  {
+    "name": "yoda",
+    "trigger": "exceptRange",
+    "source": true,
+    "stored": true,
+    "packed": true,
+    "visible": true
+  },
+  {
+    "name": "no-underscore-dangle",
+    "trigger": "allowAfterThis",
+    "source": true,
+    "stored": false,
+    "packed": false,
+    "visible": true
+  },
+  {
+    "name": "no-unused-vars",
+    "trigger": "argsIgnorePattern",
+    "source": true,
+    "stored": false,
+    "packed": false,
+    "visible": true
+  },
+  {
+    "name": "no-constant-condition",
+    "trigger": "\"none\"",
+    "source": true,
+    "stored": false,
+    "packed": false,
+    "visible": true
+  },
+  {
+    "name": "no-fallthrough",
+    "trigger": "allowEmptyCase",
+    "source": true,
+    "stored": true,
+    "packed": true,
+    "visible": true
+  },
+  {
+    "name": "no-return-assign",
+    "trigger": "always",
+    "source": true,
+    "stored": false,
+    "packed": false,
+    "visible": true
+  },
+  {
+    "name": "no-restricted-imports",
+    "trigger": "importNames",
+    "source": true,
+    "stored": true,
+    "packed": true,
+    "visible": true
+  }
+]
