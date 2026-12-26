@@ -1,4 +1,5 @@
 type Controls = {
+  edit: HTMLFormElement
   dialog: HTMLDialogElement
   source: HTMLSelectElement
   body: HTMLTextAreaElement
@@ -143,8 +144,11 @@ async function openPage(id) {
   if (page.path) bar.append(el('small', page.path + (page.access === 'read' ? ' · 只读' : ' · 可写')))
   if (mode === 'local' && page.access !== 'read')
     bar.append(button('编辑页面', () => edit(id, page.manual ?? page.body, page.version)))
+  const extras = el('details', '')
+  extras.className = 'more-actions'
+  extras.append(el('summary', '更多操作'))
   if (mode === 'local' && withKernel)
-    bar.append(
+    extras.append(
       button('查看分块', async () => {
         const result = await api('passages', { id, version: page.version, q: $('search').value })
         if (current !== page || editing) return
@@ -179,20 +183,20 @@ async function openPage(id) {
         }),
       )
     if (!page.path)
-      bar.append(
+      extras.append(
         button('追加资料', () => pickFile(page, true)),
         button('替换来源', () => pickFile(page)),
         button('归档', async () => {
-          if (confirm('归档「' + id + '」？可在知识维护中恢复。')) {
+          if (confirm('归档「' + id + '」？可在草稿与维护中恢复。')) {
             await api('transition', {}, { action: 'archive', id, version: page.version })
             await start()
           }
         }),
       )
   }
+  if (page.meta && !page.meta.claims.length) bar.append(button('整理知识', () => compilePanel(page)))
   if (page.meta)
-    bar.append(
-      ...(page.meta.claims.length ? [] : [button('编纂知识', () => compilePanel(page))]),
+    extras.append(
       ...(page.path
         ? []
         : [
@@ -202,7 +206,7 @@ async function openPage(id) {
                 (m) => m.state === 'active' && m.access === 'write',
               )
               showDialog('选择输出目录')
-              if (!mounts.length) $('detail').append(el('p', '请先在库设置中授权可写目录'))
+              if (!mounts.length) $('detail').append(el('p', '请先在知识库设置中授权可写目录'))
               for (const m of mounts)
                 $('detail').append(
                   button(m.root, async () => {
@@ -296,7 +300,7 @@ async function openPage(id) {
         }),
       )
   }
-  $('reader').replaceChildren(bar, article)
+  $('reader').replaceChildren(bar, ...(extras.childElementCount > 1 ? [extras] : []), article)
   $('relations').replaceChildren()
   links('关联页面', page.edges)
   links('反向引用', page.backlinks)
@@ -385,7 +389,14 @@ async function refresh() {
   }
   draw()
   if (large) list.onscroll = draw
-  if (!data.pages.length) $('list').append(el('p', '没有匹配的页面'))
+  if (!data.pages.length) $('list').append(el('p', q ? '没有匹配的页面' : '还没有页面'))
+  if (!data.pages.length && q)
+    $('list').append(
+      button('清除搜索', () => {
+        $('search').value = ''
+        return refresh()
+      }),
+    )
   highlight()
   return data.pages
 }
@@ -439,6 +450,12 @@ $('edit').onsubmit = (e) => {
   }
   run(() => save({ id: $('slug').value.trim(), body: $('body').value, version: editing.version }))
 }
+$('edit').addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault()
+    if (!e.repeat) $('edit').requestSubmit()
+  }
+})
 $('cancel').onclick = () => {
   finish()
   $('error').hidden = true
@@ -536,6 +553,18 @@ async function start() {
   for (const k of ['list', 'reader', 'relations']) $(k).replaceChildren()
   const pages = await refresh()
   if (pages?.length) await openPage(pages[0].id)
+  else if (pages && mode === 'local') {
+    const welcome = el('section', '')
+    welcome.className = 'welcome'
+    welcome.append(
+      el('h2', '从哪里开始？'),
+      el('p', '写下第一篇笔记，或添加已有的 Markdown 资料。'),
+      button('新建笔记', () => $('new').click(), 'primary'),
+      button('导入文件', () => pickFile(null)),
+      button('连接文件夹', settingsPanel),
+    )
+    $('reader').replaceChildren(welcome)
+  }
 }
 $('source').onchange = () => run(start)
 window.onbeforeunload = (e) => {
@@ -561,7 +590,7 @@ $('stage').onclick = () =>
       const result = await api('drafts', {}, { id, version, body, token, raw, append })
       if (!editing) return
       if ($('body').value !== body || $('slug').value.trim() !== id)
-        throw Error('提交时编辑内容有变化，先前草稿已存入知识维护。')
+        throw Error('提交时编辑内容有变化，先前草稿已存入「草稿与维护」。')
       finish()
       await review(result.token)
     } finally {
@@ -637,7 +666,7 @@ async function review(token) {
 }
 async function maintain() {
   const { drafts, archived, issues } = await api('maintenance')
-  showDialog('知识维护')
+  showDialog('草稿与维护')
   const detail = $('detail')
   detail.append(el('h3', '待发布 · ' + drafts.length))
   for (const d of drafts)
@@ -696,26 +725,37 @@ async function loadSpaces(next = 'default') {
 }
 async function settingsPanel() {
   const p = await api('settings')
-  showDialog('库设置')
-  const box = $('detail')
+  showDialog('知识库设置')
+  const root = $('detail')
+  let box: HTMLElement = root
+  function group(label) {
+    const details = el('details', '')
+    details.className = 'advanced'
+    details.append(el('summary', label))
+    root.append(details)
+    return details
+  }
   box.append(
-    el('small', '当前库 · ' + library),
+    el('small', '当前库 · ' + $('source').selectedOptions[0].text),
     el(
       'p',
       p.model
         ? '编纂模型 · ' + p.model + (p.managed ? '（本机按需启动）' : '（本机服务）')
         : '未配置编纂模型，仍可手动编辑和检索',
     ),
-    el('h3', 'Agent 授权'),
+    el('small', 'Agent 默认权限 · ' + policies[p.mode]),
   )
-  box.append(el('h3', 'Markdown 目录'))
+  box.append(
+    el('h3', '连接本地文件夹'),
+    el('p', 'Markdown 文件随本地更新，默认只读。已授权的 Agent 可以检索原文。'),
+  )
   const folder = field(box, '可信目录绝对路径', '')
   async function manage(data) {
     await api('mounts', {}, data)
     await refresh()
     await settingsPanel()
   }
-  box.append(button('挂载目录', () => manage({ action: 'bind', root: folder.value })))
+  box.append(button('连接文件夹', () => manage({ action: 'bind', root: folder.value })))
   for (const m of p.mounts ?? []) {
     const id = m.id
     box.append(
@@ -735,7 +775,10 @@ async function settingsPanel() {
         select.append(new Option(v, k, false, m.strategy === k))
       select.onchange = () =>
         run(() => {
-          if (select.value !== 'auto' || confirm('编纂全部现有和新增文档？预算按任务计算。'))
+          if (
+            select.value !== 'auto' ||
+            confirm('自动整理全部现有和新增文档？受单任务和全库每日预算限制。')
+          )
             return manage({ action: 'policy', id, access: m.access, strategy: select.value })
           select.value = m.strategy
         })
@@ -781,6 +824,7 @@ async function settingsPanel() {
     if (m.state !== 'revoked')
       box.append(button('撤权', () => confirm('隔离相关知识？') && manage({ action: 'revoke', id })))
   }
+  box = group('Agent 访问权限 · ' + policies[p.mode])
   const scope = field(box, '私有会话 ID（* 表示所有私有主会话）', '*')
   const select = field(box, '访问级别', '', 'select')
   for (const [id, title] of Object.entries(policies)) select.add(new Option(title, id))
@@ -798,7 +842,7 @@ async function settingsPanel() {
   )
   box.append(el('p', '新库默认禁止 Agent 访问。自治仅限已授权范围。资料不会自动发送给模型。'), apply)
   for (const g of p.grants) box.append(el('p', g.actor + ' · ' + policies[g.mode]))
-  box.append(el('h3', '知识库与备份'))
+  box = group('知识库与备份 · ' + p.backups.length + ' 份')
   const title = field(box, '新库名称')
   async function create(backup?: string) {
     const result = await api('libraries', {}, { name: title.value, backup })
@@ -815,8 +859,8 @@ async function settingsPanel() {
   )
   for (const b of p.backups)
     box.append(button('恢复为新库 · ' + b.saved + ' UTC', () => create(b.id), 'row'))
+  box = group('整理预算 · 今日剩余 ' + p.usage.remaining.toLocaleString() + ' Token')
   box.append(
-    el('h3', '编纂预算'),
     el(
       'p',
       '今日已用 ' +
@@ -852,7 +896,7 @@ async function settingsPanel() {
       await settingsPanel()
     }),
   )
-  box.append(el('h3', '最近授权和活动'))
+  box = group('最近授权和活动')
   for (const e of p.events)
     box.append(el('p', e.saved + ' · ' + e.actor + ' · ' + e.action + ' · ' + e.detail))
 }
@@ -1010,7 +1054,7 @@ const phases = {
 }
 async function compilePanel(page) {
   const { pages } = await api('pages')
-  showDialog('编纂知识')
+  showDialog('整理知识')
   const d = $('detail')
   d.append(el('p', '所选资料的原文将交给已配置的本机模型。自动条款与人工正文分开保存。'))
   const choices = pages
@@ -1032,8 +1076,9 @@ async function compilePanel(page) {
   }
   if (withModel)
     d.append(
-      button('预览计划', () => submit('preview')),
-      button('编纂并发布', () => submit('publish'), 'primary'),
+      el('p', '先预览要点和来源，确认后再发布。预览也会使用模型额度。'),
+      button('预览整理结果', () => submit('preview'), 'primary'),
+      button('直接发布', () => confirm('跳过预览并直接发布整理结果？') && submit('publish')),
     )
   else d.append(el('p', '未配置本地模型，可用离线摘要、人工编辑或撤回来源。'))
   d.append(button('撤回来源', () => submit('retract')))
@@ -1054,9 +1099,9 @@ function cost(j) {
 }
 async function jobList() {
   const rows = await api('jobs')
-  showDialog('编纂任务')
+  showDialog('整理任务')
   const d = $('detail')
-  if (!rows.length) d.append(el('p', '从资料页点击「编纂知识」开始。'))
+  if (!rows.length) d.append(el('p', '从资料页点击「整理知识」开始。'))
   for (const j of rows)
     d.append(
       button(
@@ -1069,7 +1114,7 @@ async function jobList() {
 }
 async function jobPanel(id) {
   const j = await api('job', { id })
-  showDialog('编纂任务 · ' + phases[j.state])
+  showDialog('整理任务 · ' + phases[j.state])
   const d = $('detail'),
     stamp = el(
       'small',

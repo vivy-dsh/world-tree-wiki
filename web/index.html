@@ -32,15 +32,14 @@
         <option value="local">本地知识库</option>
       </select>
       <div class="space"></div>
-      <button id="maintain">知识维护</button><button id="graph">关系图谱</button
-      ><button id="import">导入 Markdown</button
+      <button id="graph">关系图谱</button><button id="import">导入 Markdown</button
       ><input type="file" hidden id="file" accept=".md,.markdown" /><button class="primary" id="new">
         ＋ 新建页面
       </button>
     </header>
     <div id="workspace" class="workspace" aria-label="本地知识管理">
-      <button id="jobs">编纂任务</button><button id="activity">变更记录</button
-      ><button id="settings">库设置</button>
+      <button id="jobs">整理任务</button><button id="maintain">草稿与维护</button
+      ><button id="activity">变更记录</button><button id="settings">知识库设置</button>
       <small id="policy"></small>
     </div>
     <div class="layout">
@@ -65,7 +64,8 @@
           <label>页面标识<input required id="slug" maxlength="100" /></label
           ><textarea required id="body" aria-label="Markdown 正文"></textarea>
           <div class="bar">
-            <span>使用 [[页面标识|显示名]] 建立关联</span><button type="button" id="cancel">取消</button
+            <span>使用 [[页面名称]] 建立关联 · Ctrl / ⌘ + S 保存</span
+            ><button type="button" id="cancel">取消</button
             ><button id="check" type="button">检查关联</button
             ><button type="button" id="stage">存为草稿</button
             ><button id="save" class="primary">保存版本</button>

@@ -99,6 +99,43 @@ declare function createVaultUI(require: any): any
 .wt-alert.danger{border-color:rgba(196,59,59,.35);background:rgba(196,59,59,.08);color:var(--wt-bad)}
 .wt-chip{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;border:1px solid var(--wt-line-strong);font-size:11px;line-height:1.6;color:var(--wt-fg2);background:rgba(127,127,127,.06);white-space:nowrap}
 @media(max-width:760px){.wt-head{flex-direction:column;gap:8px;padding:13px 14px 11px}.wt-dots{max-width:100%;justify-content:flex-start}.wt-tabs{padding:0 8px;margin-top:7px}.wt-body{padding:11px 12px 20px}.wt-row{flex-direction:column;align-items:stretch}.wt-btn{height:30px;padding:0 10px}}
+.wt-panel .wt-card-note{margin:5px 0 10px;line-height:1.7}
+.wt-panel .wt-focused{display:block;max-width:810px;margin:auto;width:100%}
+.wt-panel .wt-list[hidden]{display:none}
+.wt-panel .wt-search{position:relative;margin:0 0 12px}
+.wt-panel .wt-search>svg{position:absolute;top:9px;left:9px;color:var(--wt-fg2)}
+.wt-panel .wt-search input[type=text]{margin:0;width:100%;height:34px;padding:0 28px}
+.wt-panel .wt-clear{position:absolute;right:2px;top:2px;width:28px;height:30px;border:0;background:transparent;color:var(--wt-fg2);font-size:19px;cursor:pointer}
+.wt-panel .wt-list .wt-row,.wt-panel .wt-reader>.wt-line .wt-row{flex-direction:row;align-items:center;gap:5px}
+.wt-panel .wt-list .wt-line{margin-bottom:6px}
+.wt-panel .wt-list .wt-pick>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.wt-panel .wt-list .wt-pick small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wt-panel .wt-add{display:grid;gap:4px;margin:6px 0 12px}
+.wt-panel .wt-add .wt-btn{justify-content:flex-start;border-color:transparent;background:var(--wt-bg2);height:32px}
+.wt-panel summary{cursor:pointer;color:var(--wt-fg2);font-size:12.5px;padding:5px 0}
+.wt-panel summary:focus-visible{outline:2px solid var(--wt-brand);outline-offset:2px}
+.wt-panel summary:hover,.wt-panel summary:focus-visible{color:var(--wt-brand)}
+.wt-panel .wt-tools{display:flex;gap:3px;flex-wrap:wrap;background:var(--wt-bg2);border-radius:10px;padding:4px;align-self:flex-start}
+.wt-tools button{color:var(--wt-fg2);font:inherit;font-size:12px;padding:0 12px;height:31px;border:0;background:transparent;border-radius:7px;cursor:pointer}
+.wt-tools button[aria-pressed=true]{color:var(--wt-brand);background:var(--wt-bg);font-weight:600;box-shadow:0 1px 3px var(--wt-line)}
+.wt-panel .wt-group{padding:0 16px}
+.wt-panel .wt-group>summary{padding:16px 0}
+.wt-panel .wt-group>summary strong{color:var(--wt-fg);font-size:14px;margin:0 14px 0 4px}
+.wt-panel .wt-group>summary span{font-size:12px}
+.wt-panel .wt-group[open]{padding-bottom:16px}
+.wt-panel .wt-group>.wt-card{padding:0;border:0;background:none;box-shadow:none}
+.wt-panel .wt-name input,.wt-panel input[aria-label="目录绝对路径"]{width:100%;max-width:510px;min-width:0;flex:1}
+.wt-panel .wt-welcome{padding:clamp(28px,6%,72px) clamp(16px,6%,70px);text-align:center}
+.wt-welcome>svg,.wt-choice svg{color:var(--wt-brand)}
+.wt-panel .wt-welcome h2{margin-top:10px;font-size:19px}
+.wt-panel .wt-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px auto 0;max-width:780px}
+.wt-panel .wt-choice{font:inherit;text-align:left;color:var(--wt-fg);padding:18px;border-radius:12px;border:1px solid var(--wt-line);background:var(--wt-bg);cursor:pointer;display:grid;gap:6px;align-content:start}
+.wt-panel .wt-choice svg{height:22px;width:22px;margin-bottom:6px}
+.wt-panel .wt-choice small{font-size:12px;color:var(--wt-fg2)}
+.wt-panel .wt-choice:hover,.wt-panel .wt-choice:focus-visible{background:color-mix(in srgb,var(--wt-brand) 5%,var(--wt-bg));border-color:var(--wt-brand)}
+.wt-panel .wt-btn-primary:hover:not(:disabled){background:var(--wt-brand);filter:brightness(.92)}
+.wt-panel .wt-links .wt-btn{max-width:100%;height:auto;min-height:31px;white-space:normal;overflow-wrap:anywhere}
+@container(max-width:680px){.wt-panel .wt-choices{grid-template-columns:1fr;gap:8px;margin-top:16px}.wt-panel .wt-choice{grid-template-columns:26px 1fr;padding:12px;gap:2px 10px}.wt-choice svg{grid-row:span 2;align-self:center}.wt-panel .wt-group>summary span{display:block;margin:4px 0 0 18px}.wt-tools button{padding:0 7px}.wt-panel .wt-tab{padding-inline:9px}.wt-panel .wt-head{padding:12px}.wt-panel input[aria-label="目录绝对路径"]{flex:auto}}
 @media(prefers-reduced-motion:reduce){.wt-panel *{transition:none!important;animation:none!important}}`
 
     function Icon({ size = 20 }) {
@@ -143,6 +180,10 @@ declare function createVaultUI(require: any): any
     function glyph(name) {
       const paths = {
         file: 'M6 3h8l5 5v13H6z M14 3v6h5 M9 13h7 M9 17h5',
+        search: 'M18 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M16 16l5 5',
+        folder: 'M3 6V4h7l2 3h9v13H3zM3 10h18',
+        upload: 'M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6',
+        focus: 'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5',
         plus: 'M5 12h14M12 5v14',
         open: 'M13 4h7v7M20 4 10 14M9 5H4v15h15v-5',
         back: 'M10 6 4 12l6 6M4 12h16',
@@ -192,10 +233,13 @@ declare function createVaultUI(require: any): any
       { id: 'pages', label: '知识库' },
 
       { id: 'graph', label: '关系图谱' },
-      { id: 'jobs', label: '编纂任务' },
+      { id: 'jobs', label: '整理任务' },
+      { id: 'settings', label: '管理' },
+    ]
+    const tools = [
+      { id: 'settings', label: '知识库设置' },
+      { id: 'maintenance', label: '草稿与维护' },
       { id: 'activity', label: '变更历史' },
-      { id: 'maintenance', label: '知识维护' },
-      { id: 'settings', label: '库设置' },
     ]
     function Limits({ budget, busy, save, usage }) {
       const [saved, mark] = useState(false)
@@ -584,6 +628,28 @@ declare function createVaultUI(require: any): any
         [actor, scope] = useState(''),
         [mode, level] = useState('read'),
         [name, rename] = useState('')
+      const [focusMode, focusRead] = useState(false)
+      const [notice, tell] = useState('')
+      const scroll = useRef(null)
+      const searchBox = useRef(null)
+      const known = useRef(new Map<string, string>())
+      const pageName = (id) => known.current.get(id) || (/^md-[a-f0-9-]{36}$/.test(id) ? '本地文档' : id)
+      useEffect(() => {
+        if (!notice) return
+        const timer = setTimeout(() => tell(''), 2600)
+        return () => clearTimeout(timer)
+      }, [notice])
+      useEffect(() => {
+        if (scroll.current) scroll.current.scrollTop = 0
+      }, [tab, id, filter, edit?.id !== undefined])
+      useEffect(() => {
+        if (!focusMode) return
+        const escape = (e) => {
+          if (e.key === 'Escape') focusRead(false)
+        }
+        window.addEventListener('keydown', escape)
+        return () => window.removeEventListener('keydown', escape)
+      }, [focusMode])
       const target = vault.useWikiNavigation(setTab, tab)
       const base = '/' + encodeURIComponent(lib) + '/'
       const get = (route, signal?) => api(base + route, undefined, signal)
@@ -623,6 +689,10 @@ declare function createVaultUI(require: any): any
           const [all, result] = await Promise.all([api('', undefined, s), get(route, s)])
           if (s.aborted) return
           setLibs(all)
+          if (result.pages && !filter)
+            known.current = new Map(result.pages.map((p) => [p.id, p.title || p.path || p.id]))
+          else if (result.pages)
+            for (const p of result.pages) known.current.set(p.id, p.title || p.path || p.id)
           update(result)
           if (tab === 'pages') {
             const target = id || result.pages[0]?.id
@@ -648,6 +718,8 @@ declare function createVaultUI(require: any): any
       }, [tab, id, filter, revision])
       function navigate(next, target = '') {
         if (busy || !discard()) return
+        if (next !== tab) focusRead(false)
+        toggleAdd(false)
         write(null)
         inspect(null)
         warn('')
@@ -655,7 +727,7 @@ declare function createVaultUI(require: any): any
         if (next === 'pages') {
           select(target)
           show(null)
-          if (!target || !data?.pages?.some((p) => p.id === target)) {
+          if (target && target !== id && !data?.pages?.some((p) => p.id === target)) {
             query('')
             search('')
           }
@@ -754,6 +826,7 @@ declare function createVaultUI(require: any): any
         if (item.mountId) await post('markdown', { ...item, action: 'write', reason: '工作台编辑' })
         else await post('pages', item)
         write(null)
+        tell(item.mountId ? '已保存到原文件' : '页面已保存')
         select(item.id)
         query('')
         search('')
@@ -826,12 +899,29 @@ declare function createVaultUI(require: any): any
         }
         if (edit)
           return card(
-            title(edit.version ? '编辑页面' : '新建页面'),
+            title(edit.raw ? '导入 Markdown 副本' : edit.version ? '编辑页面' : '新建页面'),
+            note(
+              edit.raw
+                ? '原文件不会改变。存为草稿后，可在管理中确认发布。'
+                : edit.mountId
+                  ? '保存将直接写入本地原文件。'
+                  : '输入 [[页面名称]] 可以链接其他笔记。',
+            ),
             edit.version
               ? note(edit.id + ' · v' + edit.version + ' · 仅编辑人工正文')
-              : input('页面标识', edit.id, (id) => write({ ...edit, id }), '页面名称或唯一标识'),
+              : h(
+                  'div',
+                  { className: 'wt-name' },
+                  input('页面名称', edit.id, (id) => write({ ...edit, id }), '输入页面名称'),
+                ),
             h('textarea', {
               'aria-label': 'Markdown 正文',
+              onKeyDown: (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                  e.preventDefault()
+                  if (!e.repeat) act(edit.raw ? stage : save)
+                }
+              },
               placeholder: '用 Markdown 记录内容，输入 [[页面名称]] 建立关联',
               value: edit.body,
               disabled: busy,
@@ -840,23 +930,21 @@ declare function createVaultUI(require: any): any
             row(
               !edit.raw && btn('保存版本', save, true),
               !edit.mountId && btn('存为草稿', stage, !!edit.raw),
+              note(
+                (edit.raw ? 'Ctrl / ⌘ + S 存为草稿' : 'Ctrl / ⌘ + S 保存') +
+                  ' · ' +
+                  edit.body.length +
+                  ' 字符',
+              ),
               btn('取消', () => {
                 if (discard()) write(null)
               }),
             ),
           )
         if (!p)
-          return card(
-            placeholder(
-              filter ? '没有匹配的页面' : '从一篇笔记或一份 Markdown 资料开始。',
-              filter
-                ? btn('清除搜索', () => query(''))
-                : row(
-                    btn('新建第一页', () => startEdit(null), true, 'plus'),
-                    btn('导入 Markdown', () => file.current?.click()),
-                  ),
-            ),
-          )
+          return filter
+            ? card(placeholder('没有找到“' + filter + '”', btn('清除搜索', clearSearch)))
+            : card(note('正在读取页面…'))
         const claims = p.meta?.claims ?? []
         const links = (label, items) =>
           items?.length
@@ -864,31 +952,56 @@ declare function createVaultUI(require: any): any
                 'div',
                 { className: 'wt-links' },
                 note(label),
-                row(...items.map((v) => btn(v, () => go(v)))),
+                row(...items.map((v) => btn(pageName(v), () => go(v)))),
               )
             : null
         return h(
           'section',
-          { className: 'wt-card wt-reader' },
+          { className: 'wt-card wt-reader', key: p.id },
           h(
             'div',
             { className: 'wt-line' },
             h('span', { className: 'wt-chip' }, (p.meta?.folder || '未分类') + ' · v' + p.version),
             row(
-              p.access !== 'read' && btn('编辑', () => startEdit(p)),
-              !p.path && btn('导出 Markdown', () => exportNote(p)),
-              p.access === 'write' &&
-                btn('文件历史', async () =>
-                  inspect({
-                    key: 'fileLog',
-                    value: (await post('markdown', { action: 'history', mountId: p.mountId })).filter(
-                      (x) => x.path === p.path,
-                    ),
-                  }),
+              btn(focusMode ? '显示目录' : '专注阅读', () => focusRead(!focusMode), false, 'focus'),
+              p.access !== 'read' && btn('编辑', () => startEdit(p), true),
+              (!p.path || p.access === 'write' || !claims.length) &&
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'wt-btn',
+                    'aria-expanded': detail?.key === 'more',
+                    onClick: () => inspect(detail?.key === 'more' ? null : { key: 'more' }),
+                    disabled: busy,
+                  },
+                  '更多操作',
                 ),
-              !claims.length && btn('预览编纂', () => compile(p), true),
             ),
           ),
+          detail?.key === 'more' &&
+            h(
+              'div',
+              { className: 'wt-detail' },
+              !claims.length &&
+                note(
+                  '整理知识会提取文中的规则和要点，生成可核对的预览。原文保持不变，可能消耗模型额度。',
+                ),
+              row(
+                !claims.length && btn('整理知识', () => compile(p), true),
+                !p.path && btn('导出 Markdown', () => exportNote(p)),
+                p.access === 'write' &&
+                  btn('文件历史', async () =>
+                    inspect({
+                      key: 'fileLog',
+                      value: (await post('markdown', { action: 'history', mountId: p.mountId })).filter(
+                        (x) => x.path === p.path,
+                      ),
+                    }),
+                  ),
+                btn('收起', () => inspect(null)),
+              ),
+            ),
           p.sourceStates?.length > 0 &&
             note(p.sourceStates.includes('detached') ? '部分来源已解绑' : '部分来源离线'),
           p.path && note(p.path + (p.access === 'write' ? ' · 可写' : ' · 只读')),
@@ -926,13 +1039,13 @@ declare function createVaultUI(require: any): any
           p.stale > 0 && note(p.stale + ' 条来源已失效，相关条款已隐藏'),
           claims.length > 0 &&
             h(
-              'div',
+              'details',
               { className: 'wt-links' },
-              title('来源依据'),
+              h('summary', null, '来源依据 · ' + claims.length + ' 条'),
               ...claims.map((c, i) =>
                 pick(
                   i,
-                  c.ref.pageId + ' · v' + c.ref.revision + ' · 第 ' + c.ref.chunkId + ' 段',
+                  pageName(c.ref.pageId) + ' · v' + c.ref.revision + ' · 第 ' + c.ref.chunkId + ' 段',
                   c.quote,
                   async () =>
                     inspect({ key: 'source', value: await post('resolve', { ref: c.ref }), ref: c.ref }),
@@ -972,11 +1085,12 @@ declare function createVaultUI(require: any): any
       }
       function tasks() {
         return card(
-          title('编纂任务'),
+          title('整理任务'),
+          note('预览不会修改原文。打开任务可检查依据和发布结果。'),
           ...(!data.length
             ? [
                 placeholder(
-                  '从知识页选择「预览编纂」开始',
+                  '在资料页的「更多操作」中选择「整理知识」',
                   btn('浏览知识库', () => go('')),
                 ),
               ]
@@ -987,24 +1101,32 @@ declare function createVaultUI(require: any): any
                   { key: j.id, className: 'wt-links' },
                   pick(
                     j.id,
-                    j.sources.map((s) => s.pageId).join('、') + ' · ' + (phases[j.state] || j.state),
-                    j.actor +
+                    j.sources.map((s) => pageName(s.pageId)).join('、') +
                       ' · ' +
-                      j.calls +
-                      (j.extraction === 'selection' ? ' 次调用 · 选句编纂 · 输入 ' : ' 次调用 · 输入 ') +
-                      j.input +
-                      ' / 输出 ' +
-                      j.output +
+                      (phases[j.state] || j.state),
+                    (j.input + j.output).toLocaleString() +
                       ' Token · ' +
                       (j.elapsed / 1000).toFixed(1) +
-                      ' 秒',
-                    () => routeDetail('job?id=' + j.id, j.id),
+                      ' 秒 · ' +
+                      (detail?.key === j.id ? '收起详情' : '查看详情'),
+                    () => (detail?.key === j.id ? inspect(null) : routeDetail('job?id=' + j.id, j.id)),
                   ),
                   j.error && note(j.error),
+
                   detail?.key === j.id &&
                     h(
                       'div',
                       { className: 'wt-detail' },
+                      note(
+                        j.actor +
+                          ' · ' +
+                          j.calls +
+                          ' 次模型调用 · 输入 ' +
+                          j.input +
+                          ' / 输出 ' +
+                          j.output +
+                          ' Token',
+                      ),
                       ...detail.value.plan.map((p) =>
                         h(
                           'section',
@@ -1133,19 +1255,24 @@ declare function createVaultUI(require: any): any
       const [folder, setFolder] = useState('')
       function directories() {
         return card(
-          title('Markdown 目录'),
-          note('仅挂载可信目录。库内已授权的会话也能检索这些原件。默认只读，按需编纂。'),
+          title('连接本地文件夹'),
+          note(
+            '连接后会自动同步 Markdown 文件。默认只读，打开资料时按需整理。已授权的 Agent 也可检索原文，请只连接可信文件夹。',
+          ),
           row(
-            input('目录绝对路径', folder, setFolder),
+            input('目录绝对路径', folder, setFolder, '输入文件夹完整路径，如 D:\\Notes'),
             btn(
-              '挂载目录',
+              '连接文件夹',
               async () => {
+                if (!folder.trim()) throw Error('请先输入要连接的文件夹路径')
                 await change('mounts', { action: 'bind', root: folder.trim() })
                 setFolder('')
+                tell('已连接文件夹')
               },
               true,
             ),
-            btn('同步索引', () => change('mounts', { action: 'sync' })),
+            data.mounts?.some((m) => m.state === 'active') &&
+              btn('立即同步', () => change('mounts', { action: 'sync' })),
           ),
           ...(data.mounts ?? []).map((m) => {
             const updateMount = (action, extra = {}) => change('mounts', { id: m.id, action, ...extra })
@@ -1160,59 +1287,73 @@ declare function createVaultUI(require: any): any
                 ] +
                   ' · ' +
                   m.count +
-                  ' 篇',
+                  ' 篇' +
+                  (active
+                    ? ' · ' +
+                      (m.access === 'write' ? '可写' : '只读') +
+                      ' · ' +
+                      { auto: '自动整理', manual: '手动整理', demand: '按需整理' }[m.strategy]
+                    : ''),
               ),
-              row(
-                active &&
-                  btn(m.access === 'write' ? '改为只读' : '允许写回', () => {
-                    if (
-                      m.access === 'read' &&
-                      !confirm(
-                        '允许当前库中拥有自治权限的 Agent 修改、创建和删除本目录内的 Markdown 文件？',
-                      )
-                    )
-                      return
-                    return updateMount('policy', {
-                      strategy: m.strategy,
-                      access: m.access === 'write' ? 'read' : 'write',
-                    })
-                  }),
-                active &&
-                  h(
-                    'select',
-                    {
-                      'aria-label': '编纂策略',
-                      disabled: busy,
-                      value: m.strategy,
-                      onChange: (e) => {
-                        const strategy = e.target.value
-                        if (
-                          strategy !== 'auto' ||
-                          confirm(
-                            '开始用本机模型编纂目录内的现有和新增文档？受单任务和全库每日预算限制。',
-                          )
+              h(
+                'details',
+                { className: 'wt-fold' },
+                h('summary', null, '管理连接'),
+                row(
+                  active &&
+                    btn(m.access === 'write' ? '改为只读' : '允许写回', () => {
+                      if (
+                        m.access === 'read' &&
+                        !confirm(
+                          '允许当前库中拥有自治权限的 Agent 修改、创建和删除本目录内的 Markdown 文件？',
                         )
-                          act(() => updateMount('policy', { strategy, access: m.access }))
-                      },
-                    },
-                    ...['demand', 'manual', 'auto'].map((v, i) =>
-                      h('option', { value: v, key: v }, ['按需编纂', '手动编纂', '自动编纂'][i]),
-                    ),
-                  ),
-                active &&
-                  m.access === 'write' &&
-                  btn('写回记录', async () =>
-                    inspect({
-                      key: 'directoryLog',
-                      id: m.id,
-                      value: await post('markdown', { mountId: m.id, action: 'history' }),
+                      )
+                        return
+                      return updateMount('policy', {
+                        strategy: m.strategy,
+                        access: m.access === 'write' ? 'read' : 'write',
+                      })
                     }),
-                  ),
-                !active && btn('重新连接', () => updateMount('reconnect')),
-                (active || m.state === 'offline') &&
-                  btn('解绑', () => confirm('移除原文索引，保留已发布的知识？') && updateMount('detach')),
-                m.state !== 'revoked' &&
-                  btn('撤权', () => confirm('撤销访问并隔离相关知识？') && updateMount('revoke')),
+                  active &&
+                    h(
+                      'select',
+                      {
+                        'aria-label': '编纂策略',
+                        disabled: busy,
+                        value: m.strategy,
+                        onChange: (e) => {
+                          const strategy = e.target.value
+                          if (
+                            strategy !== 'auto' ||
+                            confirm(
+                              '开始用本机模型编纂目录内的现有和新增文档？受单任务和全库每日预算限制。',
+                            )
+                          )
+                            act(() => updateMount('policy', { strategy, access: m.access }))
+                        },
+                      },
+                      ...['demand', 'manual', 'auto'].map((v, i) =>
+                        h('option', { value: v, key: v }, ['按需整理', '手动整理', '自动整理'][i]),
+                      ),
+                    ),
+                  active &&
+                    m.access === 'write' &&
+                    btn('写回记录', async () =>
+                      inspect({
+                        key: 'directoryLog',
+                        id: m.id,
+                        value: await post('markdown', { mountId: m.id, action: 'history' }),
+                      }),
+                    ),
+                  !active && btn('重新连接', () => updateMount('reconnect')),
+                  (active || m.state === 'offline') &&
+                    btn(
+                      '解绑',
+                      () => confirm('移除原文索引，保留已发布的知识？') && updateMount('detach'),
+                    ),
+                  m.state !== 'revoked' &&
+                    btn('撤权', () => confirm('撤销访问并隔离相关知识？') && updateMount('revoke')),
+                ),
               ),
               detail?.key === 'directoryLog' &&
                 m.id === detail.id &&
@@ -1242,7 +1383,11 @@ declare function createVaultUI(require: any): any
             pick(
               p.id,
               p.title || p.id,
-              p.reason === 'neighbor' ? '关联命中' : p.path || p.meta?.folder || '',
+              p.reason === 'neighbor'
+                ? '相关页面'
+                : filter && p.excerpt
+                  ? p.excerpt
+                  : p.path || p.meta?.folder || '',
               () => go(p.id),
               doc?.id === p.id && !edit,
             ),
@@ -1306,17 +1451,24 @@ declare function createVaultUI(require: any): any
       }
       async function exportNote(p) {
         const mounts = (await get('mounts')).filter((m) => m.state === 'active' && m.access === 'write')
-        if (!mounts.length) throw Error('请先在库设置中授权可写目录')
+        if (!mounts.length) throw Error('请先在「管理 → 知识库设置」中授权可写目录')
         inspect({ key: 'export', value: mounts })
       }
       function settings() {
+        const group = (label, hint, ...children) =>
+          h(
+            'details',
+            { className: 'wt-card wt-group' },
+            h('summary', null, h('strong', null, label), h('span', null, hint)),
+            ...children,
+          )
         return h(
           React.Fragment,
           null,
           directories(),
-          card(
-            title('当前知识库'),
-            note(lib),
+          group(
+            '知识库与模型',
+            libs.find((x) => x.id === lib)?.name || lib,
             note(
               data.model
                 ? '编纂模型 · ' + data.model + (data.managed ? '（本机按需启动）' : '')
@@ -1334,8 +1486,9 @@ declare function createVaultUI(require: any): any
               ),
             ),
           ),
-          card(
-            title('Agent 授权'),
+          group(
+            'Agent 访问权限',
+            '默认' + levels[data.mode] + ' · ' + data.grants.length + ' 个单独授权',
             note('默认权限 · ' + levels[data.mode] + '。自治会话可以直接发布和撤销。'),
             ...data.grants.map((g) =>
               pick(g.actor, g.actor, levels[g.mode], () => {
@@ -1362,84 +1515,199 @@ declare function createVaultUI(require: any): any
               ),
             ),
           ),
-          h(Limits, {
-            budget: data.budget,
-            usage: data.usage,
-            busy,
-            save: (payload, done) =>
-              act(async () => {
-                if (payload.money != null && (payload.inputPrice == null || payload.outputPrice == null))
-                  throw Error('设置金额上限时请填写输入和输出单价')
-                await post('budget', payload)
-                done()
-                refresh()
-              }),
-          }),
-          h(Backups, {
-            rows: data.backups,
-            busy,
-            backup: () => act(() => change('backup', {})),
-            restore: (backup, name) =>
-              act(async () => {
-                if (!confirm('将备份恢复为新库「' + name + '」并切换？')) return
-                const result = await api('', { name, backup })
-                setLib(result.id)
-              }),
-          }),
+          group(
+            '整理预算',
+            '今天还可使用 ' + data.usage.remaining.toLocaleString() + ' Token',
+            h(Limits, {
+              budget: data.budget,
+              usage: data.usage,
+              busy,
+              save: (payload, done) =>
+                act(async () => {
+                  if (
+                    payload.money != null &&
+                    (payload.inputPrice == null || payload.outputPrice == null)
+                  )
+                    throw Error('设置金额上限时请填写输入和输出单价')
+                  await post('budget', payload)
+                  done()
+                  refresh()
+                }),
+            }),
+          ),
+          group(
+            '备份与恢复',
+            data.backups.length ? '已有 ' + data.backups.length + ' 份备份' : '尚未备份',
+            h(Backups, {
+              rows: data.backups,
+              busy,
+              backup: () => act(() => change('backup', {})),
+              restore: (backup, name) =>
+                act(async () => {
+                  if (!confirm('将备份恢复为新库「' + name + '」并切换？')) return
+                  const result = await api('', { name, backup })
+                  setLib(result.id)
+                }),
+            }),
+          ),
         )
       }
-      const activeTab = tab
+      const managing = tools.some((t) => t.id === tab)
+      const activeTab = managing ? 'settings' : tab
       const status = error ? 'error' : loading ? 'loading' : 'ready'
+      const [adding, toggleAdd] = useState(false)
+
+      function clearSearch() {
+        query('')
+        search('')
+        select('')
+        inspect(null)
+        searchBox.current?.focus()
+      }
+      function welcome() {
+        const option = (icon, label, hint, fn) =>
+          h(
+            'button',
+            { type: 'button', className: 'wt-choice', disabled: busy, onClick: () => act(fn) },
+            glyph(icon),
+            h('strong', null, label),
+            h('small', null, hint),
+          )
+        return h(
+          'section',
+          { className: 'wt-card wt-welcome' },
+          h(Icon, { size: 44 }),
+          h('h2', null, '从哪里开始？'),
+          note('写下第一篇笔记，或把已有的 Markdown 资料带进来。'),
+          h(
+            'div',
+            { className: 'wt-choices' },
+            option('plus', '新建笔记', '直接在知识库里写作', () => startEdit(null)),
+            option('upload', '导入文件', '复制一篇 Markdown，原文件不变', () => file.current?.click()),
+            option('folder', '连接文件夹', '跟随本地文件更新，默认只读', () => navigate('settings')),
+          ),
+        )
+      }
       function display() {
         if (tab === 'wiki') return h(vault.WikiPanel, { target })
         if (tab === 'graph' && data) return h(Graph, { pages: data.pages, go, initial: doc?.id })
         if (data == null) return error ? null : card(note('正在读取知识库…'))
-        if (tab === 'pages')
+        if (tab === 'pages') {
+          const empty = !filter && !q && !loading && !data.pages.length && !edit
+          const focused = focusMode && !!doc && !edit
           return h(
-            'div',
-            { className: 'wt-grid' },
-            h(
-              'aside',
-              { className: 'wt-card wt-list' },
-              input(
-                '搜索知识库',
-                q,
-                (v) => {
-                  query(v)
-                  select('')
-                  inspect(null)
-                },
-                '搜索标题、正文或别名',
-              ),
-              h('input', {
-                type: 'file',
-                hidden: true,
-                accept: '.md,.markdown',
-                ref: file,
-                onChange: importFile,
-              }),
-              h(
-                'div',
-                { className: 'wt-line' },
-                h('span', { className: 'wt-subhead' }, '目录 · ' + data.pages.length),
-                !edit &&
-                  row(
-                    btn('挂载', () => navigate('settings')),
-                    btn('导入', () => file.current?.click()),
-                    btn('新建', () => startEdit(null), false, 'plus'),
+            React.Fragment,
+            null,
+            h('input', {
+              type: 'file',
+              hidden: true,
+              accept: '.md,.markdown',
+              ref: file,
+              onChange: importFile,
+            }),
+            empty
+              ? welcome()
+              : h(
+                  'div',
+                  { className: 'wt-grid' + (focused ? ' wt-focused' : '') },
+                  h(
+                    'aside',
+                    { className: 'wt-card wt-list', hidden: focused },
+                    h(
+                      'div',
+                      { className: 'wt-search' },
+                      glyph('search'),
+                      h('input', {
+                        ref: searchBox,
+                        type: 'text',
+                        'aria-label': '搜索知识库',
+                        placeholder: '搜索标题、正文或别名',
+                        value: q,
+                        disabled: busy,
+                        onChange: (e) => {
+                          query(e.target.value)
+                          select('')
+                          inspect(null)
+                        },
+                        onKeyDown: (e) => {
+                          if (e.key === 'Escape' && q) {
+                            e.stopPropagation()
+                            clearSearch()
+                          }
+                        },
+                      }),
+                      q &&
+                        h(
+                          'button',
+                          {
+                            className: 'wt-clear',
+                            type: 'button',
+                            'aria-label': '清除搜索内容',
+                            onClick: clearSearch,
+                          },
+                          '×',
+                        ),
+                    ),
+                    h(
+                      'div',
+                      { className: 'wt-line' },
+                      h(
+                        'span',
+                        { className: 'wt-subhead', 'aria-live': 'polite' },
+                        (filter ? '结果' : '目录') + ' · ' + data.pages.length,
+                      ),
+                      !edit &&
+                        row(
+                          btn('新建', () => startEdit(null), true, 'plus'),
+                          h(
+                            'button',
+                            {
+                              className: 'wt-btn',
+                              type: 'button',
+                              'aria-expanded': adding,
+                              onClick: () => toggleAdd(!adding),
+                            },
+                            '添加 ▾',
+                          ),
+                        ),
+                    ),
+                    adding &&
+                      !edit &&
+                      h(
+                        'div',
+                        { className: 'wt-add' },
+                        btn(
+                          '导入 Markdown 副本',
+                          () => {
+                            toggleAdd(false)
+                            file.current?.click()
+                          },
+                          false,
+                          'upload',
+                        ),
+                        btn(
+                          '连接本地文件夹',
+                          () => {
+                            toggleAdd(false)
+                            navigate('settings')
+                          },
+                          false,
+                          'folder',
+                        ),
+                      ),
+                    ...tree(data.pages),
                   ),
-              ),
-              ...tree(data.pages),
-            ),
-            loading && !edit ? card(note('正在读取页面…')) : reader(doc),
+                  loading && !edit && !doc ? card(note('正在读取页面…')) : reader(doc),
+                ),
           )
+        }
         if (tab === 'jobs') return tasks()
         if (tab === 'activity') return activity()
         if (tab === 'maintenance') return maintain()
         return settings()
       }
       const focusTab = (next) => {
-        navigate(next)
+        if (next !== activeTab) navigate(next, next === 'pages' ? id : '')
         if (typeof document !== 'undefined') document.getElementById('wt-tab-' + next)?.focus()
       }
       const onTabKeyDown = (event, index) => {
@@ -1471,14 +1739,18 @@ declare function createVaultUI(require: any): any
               'p',
               { className: 'wt-sub' },
               tab === 'wiki'
-                ? '旧 Wiki 兼容视图 · 请在库设置中挂载目录以启用统一检索。'
-                : '与 Agent 共享知识、核验来源和追踪每次变更。',
+                ? '旧 Wiki 兼容视图 · 请在「管理 → 知识库设置」中连接文件夹以启用统一检索。'
+                : {
+                    pages: '查找笔记、阅读原文，或将资料整理成知识页。',
+                    graph: '选择一个页面，查看它引用了什么、又被谁引用。',
+                    jobs: '查看整理进度，在发布前核对内容和来源。',
+                  }[tab] || '管理本地文件夹、访问权限、草稿和历史记录。',
             ),
           ),
           h(
             'div',
             { className: 'wt-dots' },
-            h('span', { className: 'wt-dot ' + tone }, toneLabel),
+            h('span', { className: 'wt-dot ' + tone, role: 'status' }, notice || toneLabel),
             h(
               'select',
               {
@@ -1521,7 +1793,9 @@ declare function createVaultUI(require: any): any
                 'aria-controls': 'wt-panel-' + item.id,
                 tabIndex: activeTab === item.id ? 0 : -1,
                 className: 'wt-tab' + (activeTab === item.id ? ' on' : ''),
-                onClick: () => navigate(item.id),
+                onClick: () => {
+                  if (item.id !== activeTab) navigate(item.id, item.id === 'pages' ? id : '')
+                },
                 onKeyDown: (event) => onTabKeyDown(event, index),
               },
               item.label,
@@ -1530,7 +1804,7 @@ declare function createVaultUI(require: any): any
         ),
         h(
           'div',
-          { className: 'wt-body' },
+          { className: 'wt-body', ref: scroll, 'aria-busy': loading && tab !== 'wiki' },
           ...(tab === 'wiki' ? [...tabs, { id: 'wiki', label: '旧链接' }] : tabs).map((item) =>
             h(
               'section',
@@ -1546,6 +1820,25 @@ declare function createVaultUI(require: any): any
               activeTab === item.id &&
                 error &&
                 h('div', { className: 'wt-alert danger', role: 'alert' }, error, btn('重试', refresh)),
+              activeTab === item.id &&
+                managing &&
+                h(
+                  'nav',
+                  { className: 'wt-tools', 'aria-label': '管理分区' },
+                  ...tools.map((t) =>
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        key: t.id,
+                        'aria-pressed': t.id === tab,
+                        disabled: busy,
+                        onClick: () => navigate(t.id),
+                      },
+                      t.label,
+                    ),
+                  ),
+                ),
               activeTab === item.id && display(),
             ),
           ),

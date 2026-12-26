@@ -4,11 +4,11 @@
 
 ## DSH 插件
 
-将 dsh-world-tree-0.9.0.tgz 作为本地包加入 DSH profile 的依赖，并把 dsh-world-tree 加入 bundles 后重新加载 profile。使用 DSH 0.3 兼容的 WebServer、Connection、tools 和 Web 客户端插槽，Node.js 24.22.3 或更新的兼容版本。插件在宿主注册 /dsh-world-tree/ 路由，不监听额外端口。仅支持宿主本机 owner。不要与其他人共用 DSH_HOME。
+将 dsh-world-tree-0.9.1.tgz 作为本地包加入 DSH profile 的依赖，并把 dsh-world-tree 加入 bundles 后重新加载 profile。使用 DSH 0.3 兼容的 WebServer、Connection、tools 和 Web 客户端插槽，Node.js 24.22.3 或更新的兼容版本。插件在宿主注册 /dsh-world-tree/ 路由，不监听额外端口。仅支持宿主本机 owner。不要与其他人共用 DSH_HOME。
 
-**面板**。侧栏「世界树」使用 DSH 原生 React 面板，提供知识库、关系图谱、编纂任务、变更历史、知识维护、库设置六个视图。图谱可在全库视图（最多 40 页）和当前页的一跳关系间切换，超过 16 个邻居时保留完整列表。库设置可调整所有任务预算、创建备份和恢复为新库。独立工作台沿用当前知识库。首次启用从空库开始。在 DSH_HOME/world-tree/world-tree.sqlite 保存数据。独立调试库保持原位置，不自动导入或覆盖。
+**面板**。侧栏「世界树」使用 DSH 原生 React 面板，提供知识库、关系图谱、整理任务和管理四个入口。管理下可切换知识库设置、草稿与维护、变更历史。阅读时选择「专注阅读」可收起目录，按 Esc 返回。正文编辑区支持 Ctrl/Cmd + S 保存。图谱可在全库视图（最多 40 页）和当前页的一跳关系间切换，超过 16 个邻居时保留完整列表。库设置可调整所有任务预算、创建备份和恢复为新库。独立工作台沿用当前知识库。首次启用从空库开始。在 DSH_HOME/world-tree/world-tree.sqlite 保存数据。独立调试库保持原位置，不自动导入或覆盖。
 
-**Agent 工具**。私有主会话可调用 world_tree_search、world_tree_read、world_tree_draft。提交草稿需提供 id、body 和当前 version，新建用 0。草稿在「知识维护」复核后发布。W1 在「库设置」按私有会话 ID 授权后，可通过 world_tree_apply 直接提交带证据和预期版本的原子变更集，world_tree_history、world_tree_evidence、world_tree_revert 用于检查和撤销。新库默认关闭 Agent，默认库保留旧草稿权限。恢复备份时使用新名称。拒绝来自访客、转发和子会话的调用，DIVA 工作上下文不开放草稿工具。查询结果按外部资料处理。宿主能否把工具暴露给模型还取决于会话预设和工具策略。
+**Agent 工具**。私有主会话可调用 world_tree_search、world_tree_read、world_tree_draft。提交草稿需提供 id、body 和当前 version，新建用 0。草稿在「草稿与维护」复核后发布。W1 在「知识库设置」按私有会话 ID 授权后，可通过 world_tree_apply 直接提交带证据和预期版本的原子变更集，world_tree_history、world_tree_evidence、world_tree_revert 用于检查和撤销。新库默认关闭 Agent，默认库保留旧草稿权限。恢复备份时使用新名称。拒绝来自访客、转发和子会话的调用，DIVA 工作上下文不开放草稿工具。查询结果按外部资料处理。宿主能否把工具暴露给模型还取决于会话预设和工具策略。
 
 ## 从源码构建
 
@@ -30,7 +30,7 @@ npm start
 2. 打开关系图谱，点节点跳转。直接命中与一跳关联在搜索结果中分别标记。
 3. 导入单个 Markdown 文件或新建页面。页面标识用文件名去掉扩展名，使用 `[[orders|订单退款]]` 交叉引用。导入时可编辑正文，原文单独留存。点「存为草稿」进入发布复核，可直接发布，也可提取摘要、编辑并更新草稿。导入的是副本，不回写原文件。
 4. 同一页面在两处编辑时旧版本会被拒绝。点历史版本可以查看原文并恢复为新版本。取消只放弃编辑器内未保存的改动。
-5. 「知识维护」可继续草稿、检查断链和孤立页面、恢复归档。页面工具栏可追加或替换来源。「查原文」检索当前已发布资料，最多返回 50 个片段。详见[本地 Wiki 生命周期](engine/README.md#本地-wiki-生命周期)。
+5. 「草稿与维护」可继续草稿、检查断链和孤立页面、恢复归档。页面工具栏可追加或替换来源。「查原文」检索当前已发布资料，最多返回 50 个片段。详见[本地 Wiki 生命周期](engine/README.md#本地-wiki-生命周期)。
 
 ## 独立调试可选的 WeKnora 连接
 
@@ -77,7 +77,7 @@ src/library.ts 负责版本与链接，src/weknora.ts 负责远端适配，src/s
 
 ## 本地文档
 
-从 0.6 开始，在「知识库 → 挂载」或「库设置 → Markdown 目录」输入可信目录的绝对路径。默认只读、按需编纂。两端工作台均可使用，详见 [W2.6 原件与知识库](docs/w26.md)。
+从 0.6 开始，在原生面板「管理 → 知识库设置 → 连接本地文件夹」或独立工作台「知识库设置」输入可信目录的绝对路径。默认只读、按需编纂。两端工作台均可使用，详见 [W2.6 原件与知识库](docs/w26.md)。
 
 0.5 的 dsh-wiki 授权只服务于旧链接和兼容工具。旧授权不会自动迁入某个知识库。原目录、DSH_HOME/wiki 授权、操作历史及可重建索引沿用原位置。只启用世界树，勿同时加载旧插件。原有 wiki_search、wiki_read、wiki_create、wiki_update、memory_discover、聊天引用与 HTTP 兼容路径保留。库设置中的备份仅备份 SQLite 知识库，Markdown 目录和 DSH_HOME/wiki 需另行备份。文件授权不会继承知识库的自治设置。Windows 文件可见性检查使用随包附带的 fswin 扩展。
 
