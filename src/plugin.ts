@@ -1,3 +1,4 @@
+import { attachVault } from './vault/attach.mjs'
 import { managed } from './managed.ts'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { randomUUID } from 'node:crypto'
@@ -276,6 +277,7 @@ function provider(ctx: Host, spaces: Spaces, active: () => boolean, model: impor
 export function apply(ctx: Host) {
   const home = process.env.DSH_HOME
   if (!home || !isAbsolute(home)) throw Error('World Tree requires an absolute DSH_HOME')
+  if (typeof (ctx as any).on === 'function') attachVault(ctx)
   const dir = join(home, 'world-tree')
   mkdirSync(dir, { recursive: true })
   const external = localModel(process.env)

@@ -1,12 +1,12 @@
 # 世界树 · dsh-world-tree
 
-优先交付 DSH 插件。知识库与人类、Agent 共用一份 SQLite。运行时代码全部由 TypeScript 编译，使用宿主 Node.js 的 node:sqlite。发行包含 Markdown、YAML 依赖和工作台静态资源，无需安装 Go、TypeScript、数据库服务或 WeKnora。
+优先交付 DSH 插件。知识库与人类、Agent 共用一份 SQLite。主内核由 TypeScript 编译，本地文档沿用 JavaScript 模块，两者使用宿主 Node.js 的 node:sqlite。Windows 文件属性检查由随包附带的 fswin 扩展提供。发行包含 Markdown、YAML 依赖和工作台静态资源，无需安装 Go、TypeScript、数据库服务或 WeKnora。
 
 ## DSH 插件
 
-将 dsh-world-tree-0.4.3.tgz 作为本地包加入 DSH profile 的依赖，并把 dsh-world-tree 加入 bundles 后重新加载 profile。使用 DSH 0.3 兼容的 WebServer、Connection、tools 和 Web 客户端插槽，Node.js 24.22.3 或更新的兼容版本。插件在宿主注册 /dsh-world-tree/ 路由，不监听额外端口。仅支持宿主本机 owner。不要与其他人共用 DSH_HOME。
+将 dsh-world-tree-0.5.0.tgz 作为本地包加入 DSH profile 的依赖，并把 dsh-world-tree 加入 bundles 后重新加载 profile。使用 DSH 0.3 兼容的 WebServer、Connection、tools 和 Web 客户端插槽，Node.js 24.22.3 或更新的兼容版本。插件在宿主注册 /dsh-world-tree/ 路由，不监听额外端口。仅支持宿主本机 owner。不要与其他人共用 DSH_HOME。
 
-**面板**。侧栏「世界树」使用 DSH 原生 React 面板，提供知识库、编纂任务、变更历史、知识维护、库设置五个视图，各视图共享当前库。右上角「独立工作台」在新标签打开原有页面，可使用图谱、导入、备份和完整预算设置。首次启用从空库开始。在 DSH_HOME/world-tree/world-tree.sqlite 保存数据。独立调试库保持原位置，不自动导入或覆盖。
+**面板**。侧栏「世界树」使用 DSH 原生 React 面板，提供知识库、本地文档、关系图谱、编纂任务、变更历史、知识维护、库设置七个视图。图谱可在全库视图（最多 40 页）和当前页的一跳关系间切换，超过 16 个邻居时保留完整列表。库设置可调整所有任务预算、创建备份和恢复为新库。独立工作台沿用当前知识库。首次启用从空库开始。在 DSH_HOME/world-tree/world-tree.sqlite 保存数据。独立调试库保持原位置，不自动导入或覆盖。
 
 **Agent 工具**。私有主会话可调用 world_tree_search、world_tree_read、world_tree_draft。提交草稿需提供 id、body 和当前 version，新建用 0。草稿在「知识维护」复核后发布。W1 在「库设置」按私有会话 ID 授权后，可通过 world_tree_apply 直接提交带证据和预期版本的原子变更集，world_tree_history、world_tree_evidence、world_tree_revert 用于检查和撤销。新库默认关闭 Agent，默认库保留旧草稿权限。恢复备份时使用新名称。拒绝来自访客、转发和子会话的调用，DIVA 工作上下文不开放草稿工具。查询结果按外部资料处理。宿主能否把工具暴露给模型还取决于会话预设和工具策略。
 
@@ -74,3 +74,7 @@ src/library.ts 负责版本与链接，src/weknora.ts 负责远端适配，src/s
 也可在已安装插件的 package.json 旁放置本机专用 llama.local.json。只由部署者设置，勿将它放到资料库。内容为含 binary、weights 两个绝对路径的 JSON 对象，分别指向可信 llama-server 可执行文件与 GGUF 模型。该适配已用 Windows llama.cpp 和 Qwen3.5-0.8B-Q8_0 验证。使用 CPU、8192 上下文和本机随机端口，首次推理启动，空闲 90 秒退出。外部回环模型配置优先。未配置推理仍可使用知识库。
 
 在「库设置」检查编纂模型，复制当前库 ID，为指定私有会话授权。Agent 调用工具时传 libraryId。编纂工具最多等 45 秒，较长任务可在任务面板查看或用 world_tree_job 查询，无需重复创建。只读会话可检索和核验证据。回滚允许恢复创建前就存在的同名未解析链接，发布后增加或编辑的依赖仍会阻止整批撤销。
+
+## 本地文档
+
+0.5 起原 dsh-wiki 的本机 Markdown 能力由世界树提供。使用「本地文档」绑定主会话项目目录，默认只读。原目录、DSH_HOME/wiki 授权、操作历史及可重建索引沿用原位置。只启用世界树，勿同时加载旧插件。原有 wiki_search、wiki_read、wiki_create、wiki_update、memory_discover、聊天引用与 HTTP 兼容路径保留。库设置中的备份仅备份 SQLite 知识库，Markdown 目录和 DSH_HOME/wiki 需另行备份。文件授权不会继承知识库的自治设置。Windows 文件可见性检查使用随包附带的 fswin 扩展。

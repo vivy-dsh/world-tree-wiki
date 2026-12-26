@@ -27,6 +27,9 @@ test('DSH client registers a keyed panel and tools sidebar entry', () => {
   assert.doesNotMatch(source, /iframe|wt-frame/i)
   assert.match(source, /api\/v2\/libraries/)
   assert.match(source, /独立工作台/)
+  for (const label of ['关系图谱', '本地文档', '保存预算', '恢复为新库'])
+    assert.ok(source.includes(label))
+  assert.equal(entries.length, 2)
   const [main, sidebar] = entries
   assert.equal(main.slot.name, 'main')
   assert.equal(main.slot.key, sidebar.slot.id)

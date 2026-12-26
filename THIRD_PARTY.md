@@ -11,3 +11,7 @@
 | 自有 dsh-wiki 提交 13e7423c1cc2f421026c7a67f784d8c839f1228a 的 src/wiki/parse.mjs | vendor/wiki/parse.ts，补充类型并把 Wiki 目标保存在 token.meta.target。与 skillre 的同名包无关 | 源包声明 MIT，原仓没有独立版权文件。[来源记录](vendor/wiki/NOTICE.md) |
 
 dsh-knowledge、Basic Memory、skillre/dsh-wiki 仅作为设计参考。未复制其实现、模板和技能文本。原型不加载任何宿主插件。
+
+## Local Markdown vault
+
+The integrated vault under src/vault and its regression tests adapt vivy-dsh/dsh-wiki at 13e7423 (MIT as declared by its package manifest). Original DSH subject and audience helpers come from diva-dsh/plugins/_shared. Changes include native node:sqlite storage, shared host lifecycle and World Tree tab navigation. fswin 3.25.1108 is bundled for Windows file attribute checks under its MIT license.

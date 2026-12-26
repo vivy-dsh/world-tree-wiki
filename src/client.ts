@@ -1,3 +1,4 @@
+declare function createVaultUI(require: any): any
 ;(
   window as unknown as Window & { __ModuleLoader__: { load(definition: unknown): void } }
 ).__ModuleLoader__.load({
@@ -5,6 +6,7 @@
   factory: (require) => {
     const React = require('react')
     const { createElement: h, useEffect, useRef, useState } = React
+    const vault = createVaultUI(require)
     const TITLE = '世界树'
 
     const CSS = `.wt-panel{--wt-line:var(--dsw-alias-border-l2,rgba(127,127,127,.24));--wt-line-strong:var(--dsw-alias-border-l3,rgba(127,127,127,.4));--wt-brand:var(--dsw-alias-brand-primary,#2f6fed);--wt-ok:var(--dsw-alias-state-success-primary,#1a7f4b);--wt-warn:var(--dsw-alias-state-warn-primary,#a86a00);--wt-bad:var(--dsw-alias-state-error-primary,#c43b3b);--wt-fg:var(--dsw-alias-label-primary,#1f2329);--wt-fg2:var(--dsw-alias-label-secondary,rgba(0,0,0,.64));--wt-fg3:var(--dsw-alias-label-tertiary,rgba(0,0,0,.46));--wt-bg:var(--dsw-alias-bg-base,#fff);--wt-bg1:var(--dsw-alias-bg-layer-1,rgba(127,127,127,.04));--wt-bg2:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.08));height:100%;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;background:var(--wt-bg);color:var(--wt-fg);font:13.5px/1.55 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
@@ -29,6 +31,12 @@
 .wt-body{flex:1;min-height:0;overflow:auto;padding:14px 20px 26px;scrollbar-gutter:stable}
 .wt-stack{display:flex;flex-direction:column;gap:13px;width:100%;max-width:1060px;margin:0 auto;outline:0}
 .wt-panel{container-type:inline-size}
+.wt-network{width:100%;display:block;background:radial-gradient(var(--wt-line) .7px,transparent .8px) 0 0/16px 16px;border-radius:10px}
+.wt-network g{cursor:pointer}.wt-network .wt-leaf{stroke:var(--wt-line-strong);fill:var(--wt-bg)}.wt-network .wt-hub{fill:var(--wt-brand)}.wt-network g:hover rect,.wt-network g:focus rect{stroke:var(--wt-brand);stroke-width:2}
+.wt-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:12px;margin:14px 0}
+.wt-panel .wt-fields input{min-width:0;width:100%;color:var(--wt-fg);background:var(--wt-bg);border:1px solid var(--wt-line-strong);padding:7px 10px;font:inherit;border-radius:7px}
+.wt-panel .wiki-panel{height:auto;overflow:visible;min-height:360px}.wt-panel .wiki-panel .dwiki-body{padding:0;overflow:visible}
+
 .wt-panel .wt-dots{align-items:center}
 .wt-panel a.wt-btn{text-decoration:none;color:var(--wt-fg2)}
 .wt-grid{display:grid;grid-template-columns:minmax(204px,26%) minmax(0,1fr);gap:14px;align-items:start}
@@ -178,11 +186,347 @@
     const levels = { off: '禁止访问', read: '仅读取', draft: '读取与草稿', auto: '自治发布与回滚' }
     const tabs = [
       { id: 'pages', label: '知识库' },
+      { id: 'wiki', label: '本地文档' },
+      { id: 'graph', label: '关系图谱' },
       { id: 'jobs', label: '编纂任务' },
       { id: 'activity', label: '变更历史' },
       { id: 'maintenance', label: '知识维护' },
       { id: 'settings', label: '库设置' },
     ]
+    function Limits({ budget, busy, save }) {
+      const [saved, mark] = useState(false)
+      const fields = [
+        ['tokens', 'Token 上限', 500000],
+        ['calls', '调用次数', 100],
+        ['pages', '页面上限', 100],
+        ['seconds', '运行秒数', 1800],
+        ['money', '金额上限（元）'],
+        ['inputPrice', '输入单价（元 / 百万 Token）'],
+        ['outputPrice', '输出单价（元 / 百万 Token）'],
+      ] as const
+      return card(
+        title('编纂预算'),
+        note('按任务计量。金额与单价可留空，限定金额时需要同时填写两种单价。'),
+        h(
+          'form',
+          {
+            onChange: () => mark(false),
+            onSubmit: (e) => {
+              e.preventDefault()
+              const form = new FormData(e.currentTarget)
+              save(
+                Object.fromEntries(
+                  fields.map(([k]) => [k, form.get(k) === '' ? null : Number(form.get(k))]),
+                ),
+                () => mark(true),
+              )
+            },
+          },
+          h(
+            'div',
+            { className: 'wt-fields' },
+            ...fields.map(([k, label, max]) =>
+              h(
+                'label',
+                { key: k, className: 'wt-field' },
+                label,
+                h('input', {
+                  name: k,
+                  type: 'number',
+                  step: max ? 1 : 'any',
+                  min: max ? 1 : 0,
+                  max,
+                  required: !!max,
+                  disabled: busy,
+                  defaultValue: budget[k] ?? '',
+                  placeholder: max ? '' : '可留空',
+                }),
+              ),
+            ),
+          ),
+          row(
+            h(
+              'button',
+              { type: 'submit', className: 'wt-btn wt-btn-primary', disabled: busy },
+              '保存预算',
+            ),
+            saved && h('span', { role: 'status' }, '预算已保存'),
+          ),
+        ),
+      )
+    }
+    function Backups({ rows, busy, backup, restore }) {
+      const [key, choose] = useState(''),
+        [name, setName] = useState('')
+      return card(
+        h(
+          'div',
+          { className: 'wt-line' },
+          title('知识库备份'),
+          h('button', { className: 'wt-btn', disabled: busy, onClick: backup }, '创建备份'),
+        ),
+        note(
+          '备份包含当前知识库及版本记录。恢复会创建独立的新库，原库保持不变，Agent 需重新授权。本地 Markdown 目录和历史需单独备份。',
+        ),
+        !rows.length
+          ? note('尚无备份')
+          : h(
+              React.Fragment,
+              null,
+              h(
+                'label',
+                { className: 'wt-field' },
+                '选择备份',
+                h(
+                  'select',
+                  { value: key || rows[0].id, onChange: (e) => choose(e.target.value) },
+                  ...rows.map((b) =>
+                    h('option', { key: b.id, value: b.id }, b.saved + ' UTC · ' + b.id.slice(0, 8)),
+                  ),
+                ),
+              ),
+              row(
+                h(
+                  'label',
+                  { className: 'wt-field' },
+                  '恢复后的库名',
+                  h('input', {
+                    type: 'text',
+                    value: name,
+                    placeholder: '新知识库名称',
+                    onChange: (e) => setName(e.target.value),
+                  }),
+                ),
+                h(
+                  'button',
+                  {
+                    className: 'wt-btn',
+                    disabled: busy || !name.trim(),
+                    onClick: () => restore(key || rows[0].id, name.trim()),
+                  },
+                  '恢复为新库',
+                ),
+              ),
+            ),
+      )
+    }
+    function Graph({ pages, go, initial }) {
+      const [query, setQuery] = useState(''),
+        [focus, choose] = useState(initial),
+        [wide, toggle] = useState(false)
+      const hits = pages.filter((p) =>
+        (p.title + ' ' + p.id).toLowerCase().includes(query.trim().toLowerCase()),
+      )
+      if (!pages.length) return card(placeholder('暂无页面，建立页面链接后即可浏览关系。'))
+      const center = hits.find((p) => p.id === focus) || hits[0]
+      const neighbors = center
+        ? pages.filter(
+            (p) => p.id !== center.id && (center.edges.includes(p.id) || p.edges.includes(center.id)),
+          )
+        : []
+      const group = neighbors.slice(0, 16)
+      const all = hits.slice(0, 40)
+      const columns = Math.min(4, Math.ceil(Math.sqrt(all.length)))
+      const lines = Math.ceil(all.length / columns)
+      const size = Math.max(350, lines * 84 + 60)
+      const overview = all.map((p, i) => {
+        if (all.length <= 10) {
+          const angle = (i * 2 * Math.PI) / all.length - Math.PI / 2
+          return {
+            ...p,
+            x: all.length === 1 ? 360 : 360 + 255 * Math.cos(angle),
+            y: all.length === 1 ? size / 2 : size / 2 + 127 * Math.sin(angle),
+          }
+        }
+        const row = Math.floor(i / columns)
+        const count = Math.min(columns, all.length - row * columns)
+        return {
+          ...p,
+          x: 360 + 165 * ((i % columns) - (count - 1) / 2) + (row % 2 ? 10 : -10),
+          y: 65 + row * 84,
+        }
+      })
+      const network = overview.map((p) =>
+        p.edges
+          .map((id) => overview.find((t) => t.id === id))
+          .filter((t) => t && t.id !== p.id)
+          .map((t) =>
+            h('path', {
+              key: JSON.stringify([p.id, t.id]),
+              d:
+                'M' +
+                p.x +
+                ' ' +
+                p.y +
+                ' Q' +
+                ((p.x + t.x) / 2 + 30) +
+                ' ' +
+                ((p.y + t.y) / 2 - 42) +
+                ' ' +
+                t.x +
+                ' ' +
+                t.y,
+              stroke:
+                p.id === center?.id || t.id === center?.id ? 'var(--wt-brand)' : 'var(--wt-line-strong)',
+              strokeWidth: 1.5,
+              fill: 'none',
+            }),
+          ),
+      )
+      const points = group.map((p, i) => {
+        const a = (i * 2 * Math.PI) / group.length - Math.PI / 2
+        return { ...p, x: 360 + 248 * Math.cos(a), y: 210 + 159 * Math.sin(a) }
+      })
+      const node = (p, x, y, main = false) =>
+        h(
+          'g',
+          {
+            key: p.id,
+            transform: 'translate(' + x + ' ' + y + ')',
+            role: 'button',
+            tabIndex: 0,
+            'aria-label': '打开 ' + p.title,
+            onClick: () => go(p.id),
+            onKeyDown: (e) => {
+              if (['Enter', ' '].includes(e.key)) {
+                e.preventDefault()
+                go(p.id)
+              }
+            },
+          },
+          h('title', null, p.title),
+          h('rect', {
+            x: -62,
+            y: -15,
+            width: 124,
+            height: 30,
+            rx: 9,
+            className: main ? 'wt-hub' : 'wt-leaf',
+          }),
+          h(
+            'text',
+            { textAnchor: 'middle', y: 4, fill: main ? 'white' : 'var(--wt-fg)', fontSize: 13 },
+            Array.from(p.title).length > 8 ? Array.from(p.title).slice(0, 7).join('') + '…' : p.title,
+          ),
+        )
+      return h(
+        'div',
+        { className: 'wt-grid' },
+        h(
+          'aside',
+          { className: 'wt-card wt-list' },
+          h('input', {
+            'aria-label': '查找图谱节点',
+            type: 'text',
+            value: query,
+            onChange: (e) => setQuery(e.target.value),
+            placeholder: '查找页面',
+          }),
+          ...hits.map((p) =>
+            h(
+              'button',
+              {
+                className: 'wt-pick',
+                key: p.id,
+                'aria-current': p === center,
+                onClick: () => choose(p.id),
+              },
+              glyph('file'),
+              p.title,
+            ),
+          ),
+        ),
+        !center
+          ? card(placeholder('没有匹配的页面'))
+          : card(
+              h(
+                'div',
+                { className: 'wt-line' },
+                title(center.title),
+                row(
+                  h(
+                    'button',
+                    { className: 'wt-btn', onClick: () => toggle(!wide) },
+                    wide ? '查看一跳关联' : '全库图谱',
+                  ),
+                  h('button', { className: 'wt-btn', onClick: () => go(center.id) }, '打开页面'),
+                ),
+              ),
+              note(
+                center.edges.length +
+                  ' 个关联 · ' +
+                  neighbors.filter((p) => p.edges.includes(center.id)).length +
+                  ' 个反向引用' +
+                  (!wide && neighbors.length > 16 ? ' · 图中显示前 16 个，列表显示全部' : ''),
+              ),
+              wide
+                ? h(
+                    React.Fragment,
+                    null,
+                    note(
+                      '当前显示 ' +
+                        overview.length +
+                        ' / ' +
+                        hits.length +
+                        ' 页，最多 40 页，可搜索缩小范围。',
+                    ),
+                    h(
+                      'svg',
+                      { className: 'wt-network', viewBox: '0 0 720 ' + size, 'aria-label': '全库图谱' },
+                      ...network.flat(),
+                      ...overview.map((p) => node(p, p.x, p.y, p.id === center.id)),
+                    ),
+                  )
+                : !neighbors.length
+                  ? placeholder('暂无关联，在正文中输入 [[页面名称]] 建立链接。')
+                  : h(
+                      'svg',
+                      {
+                        className: 'wt-network',
+                        viewBox: '0 0 720 420',
+                        'aria-label': '当前页面与相邻页面',
+                      },
+                      ...points.map((p) =>
+                        h('line', {
+                          key: 'edge-' + p.id,
+                          x1: 360,
+                          y1: 210,
+                          x2: p.x,
+                          y2: p.y,
+                          stroke: 'var(--wt-line-strong)',
+                          strokeWidth: 1.5,
+                        }),
+                      ),
+                      ...points.map((p) => node(p, p.x, p.y)),
+                      node(center, 360, 210, true),
+                    ),
+              ...neighbors.map((p) =>
+                h(
+                  'button',
+                  {
+                    key: p.id,
+                    className: 'wt-pick',
+                    onClick: () => {
+                      setQuery('')
+                      choose(p.id)
+                    },
+                  },
+                  h(
+                    'span',
+                    { className: 'wt-chip' },
+                    center.edges.includes(p.id)
+                      ? p.edges.includes(center.id)
+                        ? '双向'
+                        : '引用'
+                      : '被引用',
+                  ),
+                  p.title,
+                ),
+              ),
+              !!center.missing.length && note('待补全 · ' + center.missing.join('、')),
+            ),
+      )
+    }
     function Panel() {
       const [lib, setLib] = useState('default')
       const [libs, setLibs] = useState([])
@@ -204,6 +548,7 @@
         [actor, scope] = useState(''),
         [mode, level] = useState('read'),
         [name, rename] = useState('')
+      const target = vault.useWikiNavigation(setTab, tab)
       const base = '/' + encodeURIComponent(lib) + '/'
       const get = (route, signal?) => api(base + route, undefined, signal)
       const post = (route, body) => api(base + route, body)
@@ -230,7 +575,9 @@
         load(true)
         warn('')
         async function fetchTab() {
+          if (tab === 'wiki') return
           const route = {
+            graph: 'pages',
             pages: 'pages?q=' + encodeURIComponent(filter),
             jobs: 'jobs',
             activity: 'operations',
@@ -737,26 +1084,36 @@
               ),
             ),
           ),
-          card(
-            title('编纂预算'),
-            note(
-              '每个任务最多 ' +
-                data.budget.tokens +
-                ' Token · ' +
-                data.budget.calls +
-                ' 次调用 · ' +
-                data.budget.pages +
-                ' 页 · ' +
-                data.budget.seconds +
-                ' 秒',
-            ),
-            note('更多预算、备份及导入选项可在独立工作台管理。'),
-          ),
+          h(Limits, {
+            budget: data.budget,
+            busy,
+            save: (payload, done) =>
+              act(async () => {
+                if (payload.money != null && (payload.inputPrice == null || payload.outputPrice == null))
+                  throw Error('设置金额上限时请填写输入和输出单价')
+                await post('budget', payload)
+                done()
+                refresh()
+              }),
+          }),
+          h(Backups, {
+            rows: data.backups,
+            busy,
+            backup: () => act(() => change('backup', {})),
+            restore: (backup, name) =>
+              act(async () => {
+                if (!confirm('将备份恢复为新库「' + name + '」并切换？')) return
+                const result = await api('', { name, backup })
+                setLib(result.id)
+              }),
+          }),
         )
       }
       const activeTab = tab
       const status = error ? 'error' : loading ? 'loading' : 'ready'
       function display() {
+        if (tab === 'wiki') return h(vault.WikiPanel, { target })
+        if (tab === 'graph' && data) return h(Graph, { pages: data.pages, go, initial: doc?.id })
         if (data == null) return error ? null : card(note('正在读取知识库…'))
         if (tab === 'pages')
           return h(
@@ -838,7 +1195,13 @@
             null,
             h('p', { className: 'wt-kicker' }, 'WORLD TREE'),
             h('h1', null, TITLE),
-            h('p', { className: 'wt-sub' }, '与 Agent 共享知识、核验来源和追踪每次变更。'),
+            h(
+              'p',
+              { className: 'wt-sub' },
+              tab === 'wiki'
+                ? '直接浏览本机 Markdown 原件。目录授权和历史独立于知识库。'
+                : '与 Agent 共享知识、核验来源和追踪每次变更。',
+            ),
           ),
           h(
             'div',
@@ -848,6 +1211,7 @@
               'select',
               {
                 'aria-label': '选择知识库',
+                hidden: tab === 'wiki',
                 value: lib,
                 disabled: busy,
                 onChange: (e) => {
@@ -856,7 +1220,7 @@
               },
               ...libs.map((l) => h('option', { key: l.id, value: l.id }, l.name)),
             ),
-            btn('刷新', refresh, false, 'refresh'),
+            tab !== 'wiki' && btn('刷新', refresh, false, 'refresh'),
             h(
               'a',
               {
@@ -918,8 +1282,9 @@
     }
 
     return {
-      inject: ['slots'],
+      inject: ['slots', 'layout'],
       apply(ctx) {
+        vault.installWikiNavigation(ctx, 'world-tree')
         ctx.slots.inject('main', () =>
           ctx.slots.register({ name: 'main', key: 'world-tree', inject: () => ({}) }, Panel),
         )

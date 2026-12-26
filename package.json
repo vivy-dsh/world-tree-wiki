@@ -2,10 +2,11 @@
   "name": "dsh-world-tree",
   "private": true,
   "bundleDependencies": [
+    "fswin",
     "markdown-it",
     "yaml"
   ],
-  "version": "0.4.3",
+  "version": "0.5.0",
   "type": "module",
   "engines": {
     "node": ">=24.22.3"
@@ -15,11 +16,12 @@
     "prepack": "npm run build",
     "start": "node dist/src/server.js",
     "dev": "npm run build && npm start",
-    "test": "npm run build && node --test tests/*.test.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs tests/vault/*.test.mjs",
     "oracle:build": "node engine/build.mjs",
     "oracle:compare": "node engine/compare.mjs"
   },
   "dependencies": {
+    "fswin": "3.25.1108",
     "markdown-it": "15.0.3",
     "yaml": "2.9.1"
   },
@@ -31,6 +33,7 @@
   "main": "./dist/src/plugin.js",
   "exports": {
     ".": "./dist/src/plugin.js",
+    "./wiki":"./dist/src/vault/wiki/index.mjs",
     "./client": "./dist/src/client.js"
   },
   "files": [
