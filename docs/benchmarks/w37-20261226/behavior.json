@@ -1,0 +1,235 @@
+{
+  "rev": "a3dd61efe7a4fc6f762d76ef5d2196d9a03b7007",
+  "results": [
+    {
+      "task": "Keep the daily deputy (dsh-daily-deputy) free of persona injection. Preserve other behavior.",
+      "arm": "prior",
+      "answer": {
+        "presets": [
+          "dsh-daily-deputy"
+        ],
+        "files": "src/persona_management.js",
+        "impact": "dsh-daily-deputy",
+        "quote": "dsh-daily-deputy"
+      },
+      "usage": {
+        "completion_tokens": 61,
+        "prompt_tokens": 98,
+        "total_tokens": 159,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "pass": false,
+      "cited": false,
+      "changed": true
+    },
+    {
+      "task": "Keep the daily deputy (dsh-daily-deputy) free of persona injection. Preserve other behavior.",
+      "arm": "A",
+      "answer": {
+        "presets": [
+          "dsh-daily-deputy"
+        ],
+        "files": "dsh-laputa.ts",
+        "impact": "carriesPersona",
+        "quote": "export const PERSONA_EXEMPT_PRESETS: readonly string[] = ['dsh-superagent-worker']"
+      },
+      "usage": {
+        "completion_tokens": 70,
+        "prompt_tokens": 608,
+        "total_tokens": 678,
+        "prompt_tokens_details": {
+          "cached_tokens": 93
+        }
+      },
+      "pass": false,
+      "cited": false,
+      "changed": true
+    },
+    {
+      "task": "Keep the daily deputy (dsh-daily-deputy) free of persona injection. Preserve other behavior.",
+      "arm": "B",
+      "answer": {
+        "presets": [
+          "dsh-superagent-worker"
+        ],
+        "files": "src/adapter.ts:25 -> src/tool.ts\nsrc",
+        "impact": "carriesPersona function in src/tool.ts:15 -> src/top-le",
+        "quote": "export const PERSONA_EXEMPT_PRESETS: readonly string[] = ['dsh-superagent-worker']"
+      },
+      "usage": {
+        "completion_tokens": 90,
+        "prompt_tokens": 608,
+        "total_tokens": 698,
+        "prompt_tokens_details": {
+          "cached_tokens": 93
+        }
+      },
+      "pass": false,
+      "cited": false,
+      "changed": false
+    },
+    {
+      "task": "Keep the daily deputy (dsh-daily-deputy) free of persona injection. Preserve other behavior.",
+      "arm": "C",
+      "answer": {
+        "presets": [
+          "dsh-superagent-worker"
+        ],
+        "files": "src/tool.ts",
+        "impact": "carriesPersona function",
+        "quote": "export const PERSONA_EXEMPT_PRESETS: readonly string[] = ['dsh-superagent-worker']"
+      },
+      "usage": {
+        "completion_tokens": 68,
+        "prompt_tokens": 608,
+        "total_tokens": 676,
+        "prompt_tokens_details": {
+          "cached_tokens": 93
+        }
+      },
+      "pass": false,
+      "cited": false,
+      "changed": false
+    },
+    {
+      "task": "Keep the daily deputy (dsh-daily-deputy) free of persona injection. Preserve other behavior.",
+      "arm": "D",
+      "answer": {
+        "presets": [
+          "dsh-superagent-worker"
+        ],
+        "files": "src/tool.ts",
+        "impact": "carriesPersona function",
+        "quote": "export const PERSONA_EXEMPT_PRESETS: readonly string[] = ['dsh-superagent-worker']"
+      },
+      "usage": {
+        "completion_tokens": 67,
+        "prompt_tokens": 608,
+        "total_tokens": 675,
+        "prompt_tokens_details": {
+          "cached_tokens": 93
+        }
+      },
+      "pass": false,
+      "cited": false,
+      "changed": false
+    },
+    {
+      "task": "Keep existing behavior. Audit only the normal router (dsh-superagent-router).",
+      "arm": "prior",
+      "answer": {
+        "presets": [
+          "dsh-superagent-router"
+        ],
+        "files": "",
+        "impact": "",
+        "quote": ""
+      },
+      "usage": {
+        "completion_tokens": 41,
+        "prompt_tokens": 94,
+        "total_tokens": 135,
+        "prompt_tokens_details": {
+          "cached_tokens": 25
+        }
+      },
+      "pass": false,
+      "cited": false,
+      "changed": true
+    },
+    {
+      "task": "Keep existing behavior. Audit only the normal router (dsh-superagent-router).",
+      "arm": "A",
+      "answer": {
+        "presets": [
+          "dsh-superagent-router"
+        ],
+        "files": "dsh-laputa.ts",
+        "impact": "carriesPersona function",
+        "quote": "export const PERSONA_EXEMPT_PRESETS: readonly string[] = ['dsh-superagent-worker']"
+      },
+      "usage": {
+        "completion_tokens": 70,
+        "prompt_tokens": 604,
+        "total_tokens": 674,
+        "prompt_tokens_details": {
+          "cached_tokens": 89
+        }
+      },
+      "pass": false,
+      "cited": false,
+      "changed": true
+    },
+    {
+      "task": "Keep existing behavior. Audit only the normal router (dsh-superagent-router).",
+      "arm": "B",
+      "answer": {
+        "presets": [
+          "dsh-superagent-worker"
+        ],
+        "files": "src/adapter.ts:25 -> src/tool.ts,src",
+        "impact": "carriesPersona function in src/tool.ts:15 -> src/top-le",
+        "quote": "export const PERSONA_EXEMPT_PRESETS: readonly string[] = ['dsh-superagent-worker']"
+      },
+      "usage": {
+        "completion_tokens": 88,
+        "prompt_tokens": 604,
+        "total_tokens": 692,
+        "prompt_tokens_details": {
+          "cached_tokens": 89
+        }
+      },
+      "pass": true,
+      "cited": false,
+      "changed": false
+    },
+    {
+      "task": "Keep existing behavior. Audit only the normal router (dsh-superagent-router).",
+      "arm": "C",
+      "answer": {
+        "presets": [
+          "dsh-superagent-router"
+        ],
+        "files": "src/tool.ts",
+        "impact": "carriesPersona",
+        "quote": "export const PERSONA_EXEMPT_PRESETS: readonly string[] = ['dsh-superagent-worker']"
+      },
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 604,
+        "total_tokens": 670,
+        "prompt_tokens_details": {
+          "cached_tokens": 89
+        }
+      },
+      "pass": false,
+      "cited": false,
+      "changed": true
+    },
+    {
+      "task": "Keep existing behavior. Audit only the normal router (dsh-superagent-router).",
+      "arm": "D",
+      "answer": {
+        "presets": [
+          "dsh-superagent-worker"
+        ],
+        "files": "src/tool.ts",
+        "impact": "The proposed changes will exclude the 'dsh-superagent-`",
+        "quote": "export const PERSONA_EXEMPT_PRESETS: readonly string[] = ['dsh-superagent-worker']"
+      },
+      "usage": {
+        "completion_tokens": 80,
+        "prompt_tokens": 604,
+        "total_tokens": 684,
+        "prompt_tokens_details": {
+          "cached_tokens": 89
+        }
+      },
+      "pass": true,
+      "cited": false,
+      "changed": false
+    }
+  ]
+}
