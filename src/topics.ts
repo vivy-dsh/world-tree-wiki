@@ -54,7 +54,19 @@ export function topics(ops, snapshot, evidence, db) {
     })
     const old = snapshot().byId.get(id)
     if (old && (old.meta.kind !== 'topic' || old.storage)) fail(409, '存在同名非主题页，请另选名称')
-    let judgments = []
+    const same = (a, b) =>
+      a.quote === b.quote &&
+      a.ref.pageId === b.ref.pageId &&
+      a.ref.revision === b.ref.revision &&
+      a.ref.chunkId === b.ref.chunkId
+    const before = old?.meta.claims ?? []
+    const positions = before.map((item) => facts.findIndex((f) => same(item, f)))
+    if (facts.some((f, i) => facts.findIndex((item) => same(item, f)) !== i))
+      fail(400, '请移除重复的原句')
+    let judgments =
+      facts.length === before.length && !positions.includes(-1)
+        ? (old?.meta.judgments ?? []).map((j) => ({ ...j, index: positions[j.index] }))
+        : []
     const choice = input.decision
     if (choice !== undefined) {
       if (
@@ -69,8 +81,7 @@ export function topics(ops, snapshot, evidence, db) {
       const from = instant(choice.from)
       const until = choice.until ? instant(choice.until) : null
       if (until && until <= from) fail(400, '失效时间必须晚于生效时间')
-      if (JSON.stringify(old?.meta.claims) === JSON.stringify(facts))
-        judgments = (old.meta.judgments ?? []).filter((j) => !(j.scope === scope && j.from === from))
+      judgments = judgments.filter((j) => !(j.scope === scope && j.from === from))
       judgments.push({ scope, from, until, index: choice.index, reason, actor: actor.id })
       if (judgments.length > 256) fail(409, '请拆分主题范围')
     }

@@ -1153,9 +1153,41 @@ declare function createVaultUI(require: any): any
               { className: 'wt-detail' },
               title('主题预览 · ' + detail.id),
               note('按关键词抽取原句。发布后替换此主题的来源列表，保留手写正文。'),
+              detail.expected > 0 && note('来源发生变化时，原裁决仅保留在历史中。'),
+              ...(detail.expected > 0
+                ? (p.meta.claims ?? [])
+                    .filter(
+                      (old) =>
+                        !detail.claims.some(
+                          (x) =>
+                            x.ref.chunkId === old.ref.chunkId &&
+                            x.ref.revision === old.ref.revision &&
+                            x.ref.pageId === old.ref.pageId &&
+                            x.quote === old.quote,
+                        ),
+                    )
+                    .map((old) => note('将移除 · ' + pageName(old.ref.pageId) + ' · ' + old.quote))
+                : []),
               ...detail.claims.map((x, i) =>
                 row(
-                  note(pageName(x.ref.pageId) + ' · ' + x.quote),
+                  note(
+                    (detail.expected > 0 &&
+                    (p.meta.claims ?? []).some(
+                      (old) =>
+                        x.ref.chunkId === old.ref.chunkId &&
+                        x.ref.revision === old.ref.revision &&
+                        x.ref.pageId === old.ref.pageId &&
+                        x.quote === old.quote,
+                    )
+                      ? '保留'
+                      : '新增') +
+                      ' · ' +
+                      pageName(x.ref.pageId) +
+                      ' v' +
+                      x.ref.revision +
+                      ' · ' +
+                      x.quote,
+                  ),
                   btn('移除', () =>
                     inspect({ ...detail, claims: detail.claims.filter((_, j) => i !== j) }),
                   ),
@@ -1289,7 +1321,9 @@ declare function createVaultUI(require: any): any
                       { className: 'wt-detail' },
                       note(
                         j.actor +
-                          ' · ' +
+                          ' · 尝试 ' +
+                          j.attempts +
+                          ' 次 · ' +
                           j.calls +
                           ' 次模型调用 · 输入 ' +
                           j.input +
@@ -1342,6 +1376,7 @@ declare function createVaultUI(require: any): any
                   'div',
                   { className: 'wt-detail' },
                   note(op.operationId),
+                  op.project && note('项目授权 ' + op.project + ' · 主会话 ' + op.rootAgent),
                   op.reverts && note('撤销自 ' + op.reverts),
                   ...detail.value.items.map((i) =>
                     h(

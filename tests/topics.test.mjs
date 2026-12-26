@@ -61,6 +61,23 @@ test('effective time, knowledge cutoff, concurrent scopes and superseding decisi
   assert.equal(clue.scopes, 2)
   assert.equal(clue.ruling.quote, input.claims[1].quote)
   assert.equal(read({ knownAt: '2020-01-01' }).length, 0)
+  db.topics.publish({
+    ...input,
+    expected: 3,
+    claims: [...input.claims].reverse(),
+    idempotencyKey: 'reorder',
+  })
+  assert.equal(read({ scope: 'desktop' })[0].selected.quote, input.claims[1].quote)
+  assert.throws(
+    () =>
+      db.topics.publish({
+        ...input,
+        expected: 4,
+        claims: [input.claims[0], input.claims[0]],
+        idempotencyKey: 'dup',
+      }),
+    { status: 400 },
+  )
   db.save({ id: 'one', version: 1, body: '# changed' })
   assert.equal(read({}).length, 0)
 })

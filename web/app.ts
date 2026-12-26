@@ -168,7 +168,8 @@ async function openPage(id) {
         showDialog('主题预览 · ' + id)
         if (!claims.length) return $('detail').append(el('p', '未找到可发布的原句'))
         $('detail').append(
-          ...claims.map((x) => el('p', pageName(x.ref.pageId) + ' · ' + x.quote)),
+          el('p', '更换来源后，原裁决仅保留在历史中。'),
+          ...claims.map((x) => el('p', pageName(x.ref.pageId) + ' v' + x.ref.revision + ' · ' + x.quote)),
           button('发布并替换来源列表', async () => {
             await api(
               'topic',
@@ -437,7 +438,8 @@ async function refresh() {
   }
   draw()
   if (large) list.onscroll = draw
-  if (!large && !q && data.pages.length) {
+  document.getElementById('wt-guide')?.remove()
+  if (mode === 'local' && !q && data.pages.length) {
     const guide = el('details', '')
     guide.append(el('summary', '项目导览'))
     for (const p of data.pages
@@ -463,7 +465,8 @@ async function refresh() {
           'row',
         ),
       )
-    list.prepend(guide)
+    guide.id = 'wt-guide'
+    if (guide.childElementCount > 1) list.before(guide)
   }
   if (q && mode === 'local')
     $('list').prepend(
