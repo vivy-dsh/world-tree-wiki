@@ -99,6 +99,8 @@ export function createHandler(
         if (req.method === 'GET') {
           if (action === 'source-map') return send(local.projects.map(url.searchParams.get('q') ?? ''))
           if (action === 'mounts') return send(local.files.list())
+          if (action === 'timeline')
+            return send(local.topics.timeline(Object.fromEntries(url.searchParams)))
           if (action === 'jobs') return send(local.jobs.list())
           if (action === 'job') return send(local.jobs.read(url.searchParams.get('id')))
           if (action === 'settings')

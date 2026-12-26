@@ -178,9 +178,15 @@ export function provider(
     ],
     [
       'topic',
-      'Create or refresh a topic with exact original quotes. request: {id,expected,claims:[{quote,ref}],reason,idempotencyKey}. Re-read after version conflict.',
+      'Create or refresh a topic with exact original quotes. request: {id,expected,claims:[{quote,ref}],reason,idempotencyKey,decision?:{index:zeroBasedWinner,scope,from:ISODate,until?:ISODate}}. Re-read after version conflict.',
       { request: obj },
       'commit',
+    ],
+    [
+      'timeline',
+      'Resolve a topic at a valid time and knowledge cutoff. request: {id, scope?, at?, knownAt?}. Use ISO UTC timestamps.',
+      { request: obj },
+      'read',
     ],
     ['history', 'List changes or inspect one operation', { operationId: text }, 'history'],
     [
@@ -278,6 +284,7 @@ export function provider(
                 version: p.version,
                 body: p.body,
                 claims: 'meta' in p ? p.meta.claims : [],
+                current: 'timeline' in p ? p.timeline?.current : undefined,
                 stale: 'stale' in p ? p.stale : 0,
                 ref: db.ref(p.id, p.version),
               }
@@ -295,6 +302,8 @@ export function provider(
                 return db.jobs.resume(a.id, model, actor, a.action === 'publish')
               fail(400, '未知任务动作')
             }
+            case 'timeline':
+              return db.topics.timeline(a.request)
             case 'topic':
               return db.topics.publish(a.request, actor)
             case 'history':

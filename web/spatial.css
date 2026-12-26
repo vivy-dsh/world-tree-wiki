@@ -56,3 +56,32 @@
 #detail .wt-camera button:hover {
   background: color-mix(in srgb, var(--space-brand) 17%, var(--space-bg));
 }
+
+.wt-decisions {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--wt-brand, var(--forest));
+  background: var(--wt-bg1, var(--paper));
+  overflow-wrap: anywhere;
+}
+.wt-decisions summary {
+  cursor: pointer;
+}
+.wt-decisions small,
+.wt-decisions strong {
+  display: block;
+  margin: 8px 0;
+}
+.wt-decisions label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 8px 6px 0;
+}
+.wt-decisions :is(input, select) {
+  max-width: 100%;
+}
+.wt-decisions select {
+  display: block;
+  width: 100%;
+}

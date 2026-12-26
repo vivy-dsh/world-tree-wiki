@@ -1,6 +1,15 @@
 import { fail } from './library.ts'
 import { human } from './changes.ts'
-export function topics(ops, snapshot, evidence) {
+function instant(x) {
+  if (
+    typeof x !== 'string' ||
+    !/^\d{4}-\d\d-\d\d(?:T.*(?:Z|[+-]\d\d:\d\d))?$/.test(x) ||
+    !Number.isFinite(Date.parse(x))
+  )
+    fail(400, '日期无效')
+  return new Date(x).toISOString()
+}
+export function topics(ops, snapshot, evidence, db) {
   function prepare({ query, id }: any) {
     if (typeof query !== 'string' || !query.trim() || query.length > 128) fail(400, '需要主题关键词')
     const out = []
@@ -45,7 +54,27 @@ export function topics(ops, snapshot, evidence) {
     })
     const old = snapshot().byId.get(id)
     if (old && (old.meta.kind !== 'topic' || old.storage)) fail(409, '存在同名非主题页，请另选名称')
-    const metadata = new Map([[id, { kind: 'topic', claims: facts }]])
+    let judgments = []
+    const choice = input.decision
+    if (choice !== undefined) {
+      if (
+        !Number.isInteger(choice?.index) ||
+        !facts[choice.index] ||
+        typeof choice.scope !== 'string' ||
+        !choice.scope.trim() ||
+        choice.scope.length > 120
+      )
+        fail(400, '需要采信条款和适用范围')
+      const scope = choice.scope.trim()
+      const from = instant(choice.from)
+      const until = choice.until ? instant(choice.until) : null
+      if (until && until <= from) fail(400, '失效时间必须晚于生效时间')
+      if (JSON.stringify(old?.meta.claims) === JSON.stringify(facts))
+        judgments = (old.meta.judgments ?? []).filter((j) => !(j.scope === scope && j.from === from))
+      judgments.push({ scope, from, until, index: choice.index, reason, actor: actor.id })
+      if (judgments.length > 256) fail(409, '请拆分主题范围')
+    }
+    const metadata = new Map([[id, { kind: 'topic', claims: facts, judgments }]])
     return ops.apply(
       {
         changes: [
@@ -60,10 +89,39 @@ export function topics(ops, snapshot, evidence) {
         idempotencyKey,
         evidence: facts.map((f) => f.ref),
         topic: facts,
+        decision: choice ?? null,
       },
       actor,
       { metadata },
     )
   }
-  return { prepare, publish }
+  function timeline({ id, at, knownAt, scope }: any) {
+    const page = snapshot().byId.get(id)
+    if (!page || page.meta.kind !== 'topic') fail(404, '未找到主题')
+    const now = new Date().toISOString()
+    const valid = at ? instant(at) : now
+    const known = knownAt ? instant(knownAt) : now
+    const row = db
+      .prepare(
+        "SELECT version FROM attributes WHERE id=? AND json_extract(data,'$.recordedAt')<=? ORDER BY version DESC LIMIT 1",
+      )
+      .get(id, known)
+    if (!row) return { current: [], history: [], valid, known }
+    const meta = row.version === page.version ? page.meta : ops.meta(id, row.version)
+    const history = (meta.judgments ?? [])
+      .filter((j) => !scope || scope === j.scope)
+      .sort((a, b) => b.from.localeCompare(a.from))
+      .map((j) => ({ ...j, selected: meta.claims[j.index] }))
+    const active = new Map()
+    for (const j of history) if (j.from <= valid && !active.has(j.scope)) active.set(j.scope, j)
+    return {
+      current: [...active.values()].filter((j) => !j.until || j.until > valid),
+      history,
+      revision: row.version,
+      valid,
+      known,
+      claims: meta.claims,
+    }
+  }
+  return { prepare, publish, timeline }
 }

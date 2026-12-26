@@ -37,3 +37,27 @@ test('merge original excerpts, refresh and rollback without mutating originals',
   assert.equal(db.read(id).stale, 1)
   assert.equal(db.read('one').version, 2)
 })
+
+test('effective time, knowledge cutoff, concurrent scopes and superseding decisions stay distinct', async (t) => {
+  const { db, input, id } = setup(t)
+  const choose = (index, expected, from, scope = 'desktop') =>
+    db.topics.publish({
+      ...input,
+      expected,
+      idempotencyKey: String(expected),
+      decision: { scope, index, from },
+    })
+  choose(0, 0, '2024-01-01')
+  const knownAt = db.read(id).meta.recordedAt
+  await new Promise((r) => setTimeout(r, 10))
+  choose(1, 1, '2024-08-01')
+  choose(0, 2, '2024-04-01', 'server')
+  const read = (args) => db.topics.timeline({ id, ...args }).current
+  assert.equal(read({ knownAt, at: '2024-09-01' })[0].index, 0)
+  assert.equal(read({ at: '2024-09-01', scope: 'desktop' })[0].index, 1)
+  assert.equal(read({ at: '2024-06-01', scope: 'desktop' })[0].index, 0)
+  assert.equal(read({}).length, 2)
+  assert.equal(read({ knownAt: '2020-01-01' }).length, 0)
+  db.save({ id: 'one', version: 1, body: '# changed' })
+  assert.equal(read({}).length, 0)
+})

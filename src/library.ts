@@ -147,7 +147,11 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
         bodyIndex: body.toLowerCase(),
         excerpt: clip(body, 150).text,
         body,
-        meta: { ...meta, claims: active },
+        meta: {
+          ...meta,
+          claims: active,
+          judgments: active.length === claims.length ? meta.judgments : undefined,
+        },
         stale: claims.length - active.length,
         category: 'wiki',
         edges: [] as string[],
@@ -274,6 +278,7 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
         .map((p) => ({ ...index.get(p.id), score: 0, reason: 'neighbor', from: from.get(p.id) })),
     ]
   }
+  const topicService = topics(ops, snapshot, wiki.evidence, db)
   function read(id: string, version?: number, demand = true) {
     const { byId, rows } = snapshot()
     const p = byId.get(id)
@@ -297,6 +302,7 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
       ...summary(p),
       targets: p.targets,
       manual: p.manual,
+      timeline: p.meta.kind === 'topic' ? topicService.timeline({ id }) : undefined,
       stale: p.stale,
       hash: p.hash,
       body: p.body,
@@ -308,7 +314,7 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
   return {
     jobs,
     files,
-    topics: topics(ops, snapshot, wiki.evidence),
+    topics: topicService,
     ...wiki,
     ...ops,
     libraryId,

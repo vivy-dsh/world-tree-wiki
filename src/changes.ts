@@ -41,6 +41,8 @@ type Meta = {
   locked: boolean
   target?: string
   claims?: any[]
+  judgments?: any[]
+  recordedAt?: string
 }
 const initial = (id: string): Meta => ({ slug: id, aliases: [], folder: '', kind: 'page', locked: false })
 const key = (v: unknown) =>
@@ -93,8 +95,11 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
   const attributes = db.prepare('SELECT data FROM attributes WHERE id=? AND version=?')
   function meta(id: string, v: number): Meta {
     const data = JSON.parse(attributes.get(id, v)?.data ?? JSON.stringify(initial(id)))
-    if (data.claims)
+    if (data.claims) {
+      const before = data.claims.length
       data.claims = data.claims.filter((c) => revision.files.status(c.ref.pageId) !== 'revoked')
+      if (before !== data.claims.length) delete data.judgments
+    }
     return data
   }
   function isolated(id, v) {
@@ -179,7 +184,11 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
     return result
   }
   function store(id, version, data) {
-    db.prepare('INSERT INTO attributes VALUES(?,?,?)').run(id, version, JSON.stringify(data))
+    db.prepare('INSERT INTO attributes VALUES(?,?,?)').run(
+      id,
+      version,
+      JSON.stringify({ ...data, recordedAt: new Date().toISOString() }),
+    )
   }
   function audit(id, version, action, restored, actor: Actor = human) {
     store(id, version, meta(id, restored ?? version - 1))

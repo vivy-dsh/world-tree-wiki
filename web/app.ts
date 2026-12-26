@@ -337,6 +337,11 @@ async function openPage(id) {
         }),
       )
   }
+  if (page.timeline) {
+    const temporal = el('div', '')
+    TreeDecisions.render(temporal, page, api, () => openPage(id))
+    article.prepend(temporal)
+  }
   $('reader').replaceChildren(bar, ...(extras.childElementCount > 1 ? [extras] : []), article)
   $('relations').replaceChildren()
   links('关联页面', page.edges)

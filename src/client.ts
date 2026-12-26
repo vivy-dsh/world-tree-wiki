@@ -243,6 +243,13 @@ declare function createVaultUI(require: any): any
       { id: 'maintenance', label: '草稿与维护' },
       { id: 'activity', label: '变更历史' },
     ]
+    function Decisions({ page, api, done }) {
+      const ref = useRef(null)
+      useEffect(() => {
+        TreeDecisions.render(ref.current, page, api, done)
+      }, [page])
+      return h('div', { ref })
+    }
     function Limits({ budget, busy, save, usage }) {
       const [saved, mark] = useState(false)
       const fields = [
@@ -1164,6 +1171,13 @@ declare function createVaultUI(require: any): any
                   ),
             ),
           h('h2', null, p.title || p.id),
+          p.timeline &&
+            h(Decisions, {
+              page: p,
+              api: (route, params, body) =>
+                body ? post(route, body) : get(route + '?' + new URLSearchParams(params)),
+              done: refresh,
+            }),
           markdown(p),
           p.stale > 0 && note(p.stale + ' 条来源已失效，相关条款已隐藏'),
           claims.length > 0 &&
