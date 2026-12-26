@@ -437,6 +437,34 @@ async function refresh() {
   }
   draw()
   if (large) list.onscroll = draw
+  if (!large && !q && data.pages.length) {
+    const guide = el('details', '')
+    guide.append(el('summary', '项目导览'))
+    for (const p of data.pages
+      .filter((p) => p.stale || p.meta?.kind === 'topic' || p.meta?.recordedAt)
+      .sort(
+        (a, b) =>
+          Number(!!b.stale) - Number(!!a.stale) ||
+          String(b.meta?.recordedAt || '').localeCompare(String(a.meta?.recordedAt || '')),
+      )
+      .slice(0, 10))
+      guide.append(
+        button(
+          (p.stale
+            ? '需复核'
+            : p.meta?.judgments?.length
+              ? '裁决'
+              : p.meta?.kind === 'topic'
+                ? '主题'
+                : '更新') +
+            ' · ' +
+            p.title,
+          () => go(p.id),
+          'row',
+        ),
+      )
+    list.prepend(guide)
+  }
   if (q && mode === 'local')
     $('list').prepend(
       button('探索遗漏线索', async () => {

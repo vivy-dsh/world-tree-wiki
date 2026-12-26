@@ -780,7 +780,15 @@ declare function createVaultUI(require: any): any
             maintenance: 'maintenance',
             settings: 'settings',
           }[tab]
-          const [all, result] = await Promise.all([api('', undefined, s), get(route, s)])
+          const [all, result, audit] = await Promise.all([
+            api('', undefined, s),
+            get(route, s),
+            tab === 'jobs' ? get('settings', s) : null,
+          ])
+          if (!s.aborted)
+            setNotices(
+              audit?.events?.filter((e) => ['navigation', 'topic-skipped'].includes(e.action)) ?? [],
+            )
           if (s.aborted) return
           setLibs(all)
           if (result.pages && !filter)
@@ -1229,6 +1237,25 @@ declare function createVaultUI(require: any): any
       function tasks() {
         return card(
           title('整理任务'),
+          notices.length > 0 &&
+            h(
+              'details',
+              { className: 'wt-fold' },
+              h('summary', null, '最近的任务提示与跳过记录 · ' + notices.length),
+              ...notices.map((e) => {
+                let label = '未发布 · ' + e.detail
+                if (e.action === 'navigation') {
+                  try {
+                    const r = JSON.parse(e.detail)
+                    label =
+                      r.candidates + ' 条线索 · 间接 ' + r.related + ' 条 · 提示 ' + r.bytes + ' 字节'
+                  } catch {
+                    label = '导航提示'
+                  }
+                }
+                return note(e.saved + ' · ' + e.actor + ' · ' + label)
+              }),
+            ),
           note('预览不会修改原文。打开任务可检查依据和发布结果。'),
           ...(!data.length
             ? [
@@ -1397,6 +1424,7 @@ declare function createVaultUI(require: any): any
       }
       const [fileQuery, setFileQuery] = useState('')
       const [relations, setRelations] = useState(null)
+      const [notices, setNotices] = useState([])
       const [concepts, setConcepts] = useState('')
       const [projectRoot, setProjectRoot] = useState('')
       const [folder, setFolder] = useState('')
@@ -1879,6 +1907,49 @@ declare function createVaultUI(require: any): any
                           '×',
                         ),
                     ),
+                    !filter &&
+                      !edit &&
+                      data.pages.length > 0 &&
+                      h(
+                        'details',
+                        { className: 'wt-fold' },
+                        h('summary', null, '项目导览'),
+                        ...['需复核', '近期裁决', '主题知识', '最近更新'].map((label, i) => {
+                          const list = data.pages
+                            .filter(
+                              (p) =>
+                                [
+                                  p.stale,
+                                  p.meta?.judgments?.length,
+                                  p.meta?.kind === 'topic',
+                                  p.meta?.recordedAt,
+                                ][i],
+                            )
+                            .sort((a, b) =>
+                              String(b.meta?.recordedAt || '').localeCompare(
+                                String(a.meta?.recordedAt || ''),
+                              ),
+                            )
+                          return list.length
+                            ? h(
+                                'div',
+                                { key: label },
+                                note(label + ' · ' + list.length),
+                                ...list
+                                  .slice(0, 5)
+                                  .map((p) =>
+                                    pick(
+                                      p.id,
+                                      p.title || p.id,
+                                      p.meta?.recordedAt?.slice(0, 10) || '时间未知',
+                                      () => go(p.id),
+                                    ),
+                                  ),
+                              )
+                            : null
+                        }),
+                        note('各列最多显示最近五项。历史页面的更新时间可能未知。'),
+                      ),
                     filter &&
                       !edit &&
                       h(
