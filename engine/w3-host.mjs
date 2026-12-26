@@ -166,6 +166,82 @@ try {
     assert.notEqual(inverse.actor, winner.actor)
     assert.match(db.read('decision').body, /Both/)
     console.log('concurrent write, peer rollback passed')
+    if (model) {
+      for (const [id, body] of [
+        ['old-rule', 'Effective 2025-06-01 desktop timeout is 30 minutes.'],
+        ['new-rule', 'Effective 2026-08-01 desktop timeout is 15 minutes.'],
+      ])
+        db.save({ id, version: 0, body })
+      const claims = db.topics.prepare({ query: 'timeout', id: 'Timeout' })
+      assert.equal(claims.length, 2)
+      const assess = async (agent, date, expected) => {
+        // Fixture dates are explicit. Only show already effective evidence to the model.
+        const available = claims
+          .map((c, i) => ({ i, quote: c.quote }))
+          .filter((c) => c.quote.split(' ')[1] <= date)
+        const res = await model.request({
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(120000),
+          body: JSON.stringify({
+            model: model.name,
+            temperature: 0,
+            max_tokens: 120,
+            messages: [
+              {
+                role: 'user',
+                content:
+                  'Select the most recent desktop rule effective by ' +
+                  date +
+                  '. The sources are numbered from zero. Return index, from (the selected effective date in YYYY-MM-DD), and a short reason. ' +
+                  available.map(({ i, quote }) => i + ': ' + quote).join('\n'),
+              },
+            ],
+            response_format: {
+              type: 'json_schema',
+              json_schema: {
+                name: 'ruling',
+                strict: true,
+                schema: {
+                  type: 'object',
+                  properties: {
+                    index: { type: 'integer', enum: available.map((c) => c.i) },
+                    from: { type: 'string', maxLength: 10 },
+                    reason: { type: 'string', maxLength: 95 },
+                  },
+                  required: ['index', 'from', 'reason'],
+                  additionalProperties: false,
+                },
+              },
+            },
+          }),
+        })
+        const reply = await res.json()
+        const { index, from, reason } = JSON.parse(reply.choices[0].message.content)
+        console.log('adjudication', date, index, from, reply.usage.total_tokens)
+        assert.ok(claims[index].quote.includes(from) && from.length === 10 && from <= date)
+        await call(agent, 'topic', {
+          request: {
+            id: 'Timeout',
+            claims,
+            decision: { scope: 'desktop', index, from },
+            expected,
+            reason,
+            idempotencyKey: 'rule-' + date,
+          },
+        })
+      }
+      await assess(parent, '2025-12-01', 0)
+      await assess(child, '2026-12-01', 1)
+      for (const [at, value] of [
+        ['2025-12-01', '30 minutes'],
+        ['2026-12-01', '15 minutes'],
+      ]) {
+        const result = await call(parent, 'timeline', { request: { id: 'Timeout', at } })
+        assert.ok(result.current[0]?.selected.quote.includes(value))
+      }
+      console.log('model temporal decisions passed')
+    }
     const read = tools.get('world_tree_read', child)
     await ctx.workingDirectory.set(child, tmpdir())
     await assert.rejects(read.execute({ id: 'decision' }, { agent: child }), { status: 403 })
