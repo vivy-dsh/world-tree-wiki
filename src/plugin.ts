@@ -1,3 +1,4 @@
+import { guidance } from './guidance.ts'
 import { projectCaller } from './project.ts'
 import { resolveSubject } from './vault/shared/subject.mjs'
 import { personalSession } from './vault/wiki/host.mjs'
@@ -120,6 +121,7 @@ export function provider(
   spaces: Spaces,
   active: () => boolean,
   model: import('./extract.ts').Model,
+  flow?: ReturnType<typeof guidance>,
 ) {
   const text = { type: 'string' },
     integer = { type: 'integer', minimum: 0 },
@@ -187,6 +189,12 @@ export function provider(
       'Resolve a topic at a valid time and knowledge cutoff. request: {id, scope?, at?, knownAt?}. Use ISO UTC timestamps.',
       { request: obj },
       'read',
+    ],
+    [
+      'remember',
+      'Queue one verified topic until successful end of current project turn. Same request as world_tree_topic. Do not infer task completion.',
+      { request: obj },
+      'commit',
     ],
     ['history', 'List changes or inspect one operation', { operationId: text }, 'history'],
     [
@@ -304,6 +312,9 @@ export function provider(
             }
             case 'timeline':
               return db.topics.timeline(a.request)
+            case 'remember':
+              if (!flow) fail(403, '未启用项目任务')
+              return flow.defer(exec.agent, db, actor, a.request)
             case 'topic':
               return db.topics.publish(a.request, actor)
             case 'history':
@@ -352,6 +363,7 @@ export function provider(
         try {
           const binding = db.projects.get()
           if (specs[i][0] === 'dependencies' && !binding) return false
+          if (specs[i][0] === 'remember' && (!binding || !flow)) return false
           if (binding) return !!projectCaller(ctx, agent, binding, owner, true)
           if (!owner(ctx, agent, true)) return false
           db.authorize({ id, epoch: db.policy(id).epoch }, cap)
@@ -426,6 +438,20 @@ export function apply(ctx: Host) {
       await handle(req, res)
     },
   })
-  ctx.inject(['tools'], (child) => child.tools.include(provider(ctx, db, () => active, model)))
+  const host = ctx as any
+  const flow = typeof host.on === 'function' ? guidance(ctx, db, owner, subject) : undefined
+  if (flow) {
+    host.on('agent/pre-step', flow.step)
+    host.on('session/event', flow.onEvent)
+    host.inject(['systemPrompt'], (child) =>
+      child.systemPrompt.context({
+        name: 'world-tree:guidance',
+        order: 512,
+        interpolate: false,
+        text: ({ agent }) => flow.hint(agent),
+      }),
+    )
+  }
+  ctx.inject(['tools'], (child) => child.tools.include(provider(ctx, db, () => active, model, flow)))
 }
 export default { name, inject, apply }

@@ -1,3 +1,4 @@
+import { guidance } from '../dist/src/guidance.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
@@ -53,7 +54,7 @@ function setup(t) {
   db.configure('auto', parent.id)
   const bind = () => db.projects.manage({ action: 'bind', root }, subject).project
   const project = bind()
-  return { home, root, spaces, db, child, parent, tools, agent, project, bind }
+  return { ctx, subject, home, root, spaces, db, child, parent, tools, agent, project, bind }
 }
 test('binding persists, rejects unrelated trees, changes of directory identity, foreign subjects and stale grants', async (t) => {
   const { home, root, child, parent, tools, agent, db, project, bind } = setup(t)
@@ -103,4 +104,41 @@ test('source permissions are independent and imports identify source and revisio
   assert.equal(r.history.length, 0)
   change(false)
   await assert.rejects(read(), { status: 403 })
+})
+
+test('project guidance protects excerpts and publishes once only at successful turn end', async (t) => {
+  const { ctx, subject, parent: agent, spaces, db, project } = setup(t)
+  const flow = guidance(
+    ctx,
+    spaces,
+    () => true,
+    () => subject,
+  )
+  const tools = provider(ctx, spaces, () => true, null, flow)
+  db.save({ id: 'facts', body: '# Storage\nSQLite protects history.', version: 0 })
+  const messages = [
+    { source: { kind: 'user', rpcId: 'local' }, content: [{ type: 'text', text: 'SQLite' }] },
+  ]
+  for (const turn of [1, 2, 3]) {
+    await flow.step({ agent, messages, turn }, () => {})
+    assert.match(flow.hint(agent), /candidate pages/)
+    assert.doesNotMatch(flow.hint(agent), /SQLite/)
+    const request = {
+      id: 'article',
+      expected: 0,
+      claims: db.topics.prepare({ query: 'SQLite', id: 'article' }),
+      reason: 'test',
+      idempotencyKey: 'auto' + turn,
+    }
+    const submit = () => tools.get('world_tree_remember', agent).execute({ request }, { agent })
+    await submit()
+    await assert.rejects(submit(), { status: 409 })
+    if (turn === 3) db.projects.manage({ action: 'revoke', id: project.id })
+    flow.onEvent(agent.session, {
+      type: 'turn/end',
+      data: { turn, reason: { kind: turn === 1 ? 'aborted' : 'completed' } },
+    })
+    assert.equal(flow.hint(agent), '')
+    assert.equal(db.snapshot().byId.get('article')?.version, turn === 1 ? undefined : 1)
+  }
 })
