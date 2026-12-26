@@ -318,3 +318,27 @@ test('selection cannot substitute content or invent a source', () => {
   assert.throws(() => render({ handle: 'bogus' }))
   assert.throws(() => render({ handle: 'x', quote: '伪造' }))
 })
+test('source contracts publish without generation, cite exact chunks and disappear on revoke', async (t) => {
+  const { writeFileSync } = await import('node:fs')
+  const dir = () => mkdtempSync(join(tmpdir(), 'wt-contract-'))
+  const { db, model, run } = await setup(t, null, join(dir(), 'test.sqlite'))
+  t.after(() => db.close())
+  model.selectEvidence = true
+  const root = dir()
+  writeFileSync(
+    join(root, 'Rules.md'),
+    '# Service\nDefault is local.\nRemote writes are disallowed.\n::: correct\n',
+  )
+  const [m] = db.files.manage({ action: 'bind', root })
+  const src = db.search('Default is local')[0]
+  const j = await run(request('structured', 'publish', sources(src.id)))
+  assert.equal(j.state, 'completed', j.error)
+  assert.equal(j.calls, 0)
+  assert.equal(j.plan.length, 1)
+  const page = db.read(j.plan[0].id)
+  assert.match(page.body, /约束 · Service/)
+  assert.equal(page.meta.claims.length, 2)
+  for (const c of page.meta.claims) assert(db.resolve(c.ref).text.includes(c.quote))
+  db.files.manage({ action: 'revoke', id: m.id })
+  assert.equal(db.search('Remote writes').length, 0)
+})

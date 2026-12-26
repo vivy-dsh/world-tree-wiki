@@ -1,3 +1,4 @@
+import { policy } from './policy.ts'
 import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fail } from './library.ts'
@@ -277,26 +278,46 @@ export function compiler(db, libraryId: string, ops, snapshot) {
             handle: '',
             ref: ops.ref(p.id, p.version, i + 1),
           }))
-          for (const batch of segments(pieces)) {
+          const scoped =
+            model.selectEvidence && ops.files.status(p.id)
+              ? policy(p.body, ops.files.read(p.id, p.version).path, pieces)
+              : null
+          const before = facts.length
+          if (scoped) {
+            facts.push(...scoped.contracts)
+            j.extraction = 'structured'
+          }
+          const collect = (parsed: Fact[]) => {
+            for (const f of parsed) {
+              if (scoped) {
+                if (facts.slice(before).some((old) => old.quote === f.quote)) continue
+                f.title = scoped.title
+                f.facet = '说明'
+              }
+              facts.push(f)
+            }
+          }
+          for (const batch of segments(scoped ? scoped.narrative : pieces)) {
             guard()
-            const rows = model.selectEvidence && ops.files.status(p.id) ? candidates(batch) : []
+            const rows = scoped ? candidates(batch) : []
+            if (scoped && !rows.length) continue
             const choices = rows.length ? rows : undefined
             const input = choices ? selectionMessages(choices) : messages(batch)
-            if (choices) j.extraction = 'selection'
             const hash = digest(
               JSON.stringify([
-                choices ? promptVersion + '-select-3' : promptVersion,
+                choices ? promptVersion + '-structured-1' : promptVersion,
                 j.epoch,
                 libraryId,
                 model.name,
                 model.url?.href ?? model.cacheKey ?? 'local',
                 p.id,
+                ...(choices ? [choices.map((c) => [c.source, c.title])] : []),
                 input,
               ]),
             )
             const cached = db.prepare('SELECT result FROM steps WHERE hash=?').get(hash)
             if (cached) {
-              facts.push(...parseFacts(cached.result, batch))
+              collect(parseFacts(cached.result, batch, !!choices))
               j.reused++
               continue
             }
@@ -355,11 +376,11 @@ export function compiler(db, libraryId: string, ops, snapshot) {
                 verifyCost()
                 if (result.truncated) fail(502, '模型输出截断')
                 const canonical = choices ? materialize(result.text, choices) : result.text
-                const parsed = parseFacts(canonical, batch)
+                const parsed = parseFacts(canonical, batch, !!choices)
                 db.prepare('INSERT OR REPLACE INTO steps VALUES(?,?)').run(hash, canonical)
                 if (ops.files.status(p.id))
                   db.prepare('INSERT OR IGNORE INTO step_sources VALUES(?,?)').run(p.id, hash)
-                facts.push(...parsed)
+                collect(parsed)
                 success = true
                 save('extracting')
               } catch (e) {
@@ -373,6 +394,7 @@ export function compiler(db, libraryId: string, ops, snapshot) {
               }
             }
           }
+          if (scoped && facts.length === before) fail(502, '未提取到有效条目')
         }
       }
       guard()

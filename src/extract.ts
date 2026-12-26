@@ -8,6 +8,8 @@ export type Fact = {
   kind: string
   quote: string
   ref: any
+  section?: string
+  facet?: string
   scope?: string
   relation?: string
 }
@@ -133,7 +135,7 @@ export function selectionMessages(rows: Candidate[]) {
     },
     {
       role: 'user',
-      content: JSON.stringify(rows.map(({ handle, title, text }) => ({ handle, title, text }))),
+      content: JSON.stringify(rows.map(({ handle, text }) => ({ handle, text }))),
     },
   ]
 }
@@ -203,14 +205,14 @@ export async function infer(model: Model, input, signal: AbortSignal, choices?: 
     usage: result.usage,
   }
 }
-export function parseFacts(text: string, batch: Piece[]): Fact[] {
+export function parseFacts(text: string, batch: Piece[], allowAbstention = false): Fact[] {
   let data
   try {
     data = JSON.parse(text)
   } catch {
     fail(502, '模型未返回 JSON')
   }
-  if (!Array.isArray(data?.items) || !data.items.length || data.items.length > 80)
+  if (!Array.isArray(data?.items) || (!allowAbstention && !data.items.length) || data.items.length > 80)
     fail(502, '未提取到有效条目')
   return data.items.map((x) => {
     const source = batch.find((p) => p.handle === x?.handle)
@@ -262,8 +264,9 @@ const normalize = (x: string) => x.normalize('NFKC').trim().toLowerCase().replac
 export function renderClaims(facts: Fact[]) {
   const lines = new Map<string, { quote: string; refs: Set<string> }>()
   for (const f of facts) {
-    const key = normalize(f.quote)
-    const line = lines.get(key) ?? { quote: f.quote, refs: new Set<string>() }
+    const key = JSON.stringify([f.section, f.facet, normalize(f.quote)])
+    const label = f.facet ? [f.facet, f.section].filter(Boolean).join(' · ') + ' — ' : ''
+    const line = lines.get(key) ?? { quote: label + f.quote, refs: new Set<string>() }
     line.refs.add('[[' + f.ref.pageId + ']] v' + f.ref.revision + ' · ' + f.ref.chunkId)
     lines.set(key, line)
   }
