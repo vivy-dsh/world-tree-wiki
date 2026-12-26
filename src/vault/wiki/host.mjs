@@ -35,7 +35,7 @@ function ownerPrompt(source) {
     typeof source.rpcId === 'string' && !!source.rpcId && source.principal === undefined
 }
 
-function personalSession(ctx, agent, workspace, env, pending) {
+export function personalSession(ctx, agent, workspace, env, pending) {
   const session = agent?.session
   const h = session?.header
   if (!h || h.id !== session.id || agent.id !== session.id || ctx.get('agents')?.get(session.id) !== agent ||

@@ -40,6 +40,7 @@ function limits(data) {
 }
 export function compiler(db, libraryId: string, ops, snapshot) {
   db.exec(`CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,actor TEXT,key TEXT,signature TEXT,data TEXT,lease TEXT,expires INTEGER,UNIQUE(actor,key));
+ CREATE TABLE IF NOT EXISTS step_sources(source TEXT,hash TEXT,PRIMARY KEY(source,hash));
  CREATE TABLE IF NOT EXISTS steps(hash TEXT PRIMARY KEY,result TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS budget(id INTEGER PRIMARY KEY,data TEXT);
  PRAGMA user_version=2;`)
@@ -68,12 +69,15 @@ export function compiler(db, libraryId: string, ops, snapshot) {
       (actor.id !== 'owner' && (row.actor !== actor.id || JSON.parse(row.data).epoch !== actor.epoch))
     )
       fail(404, '任务不存在')
-    return inspect(row)
+    const info = inspect(row)
+    if (info.sources.some((s) => ops.files.status(s.pageId) === 'revoked')) fail(403, '来源授权已撤销')
+    return info
   }
   function list() {
     return db
       .prepare('SELECT * FROM jobs ORDER BY rowid DESC LIMIT 60')
       .all()
+      .filter((r) => !inspect(r).sources.some((s) => ops.files.status(s.pageId) === 'revoked'))
       .map((r) => {
         const { plan, ...summary } = inspect(r)
         return { ...summary, pages: plan?.length ?? 0 }
@@ -109,7 +113,11 @@ export function compiler(db, libraryId: string, ops, snapshot) {
     }
     const job = {
       id: randomUUID(),
-      sources: sources.map(({ pageId, revision }) => ({ pageId, revision })),
+      sources: sources.map(({ pageId, revision }) => ({
+        pageId,
+        revision,
+        ...(ops.files.status(pageId) ? { mountEpoch: ops.files.epoch(pageId) } : {}),
+      })),
       mode,
       reason,
       actor: actor.id,
@@ -218,7 +226,10 @@ export function compiler(db, libraryId: string, ops, snapshot) {
       if (row?.lease !== lease) fail(409, '租约已失效')
       const current = budget()
       if (elapsed() >= Math.min(current.seconds, j.budget.seconds) * 1000) fail(409, '时间预算耗尽')
-      for (const s of j.sources) ops.resolve({ libraryId, ...s })
+      for (const s of j.sources) {
+        if ((s.mountEpoch ?? 0) !== ops.files.epoch(s.pageId)) fail(403, '目录授权已变更')
+        ops.resolve({ libraryId, ...s })
+      }
     }
     try {
       guard()
@@ -229,9 +240,11 @@ export function compiler(db, libraryId: string, ops, snapshot) {
         if (!model) fail(503, '未配置本地模型，离线摘录和手工编辑仍可用')
         for (const s of j.sources) {
           const p = ops.resolve({ libraryId, ...s })
-          const chunks = p.hash
-            ? JSON.parse(db.prepare('SELECT chunks FROM originals WHERE hash=?').get(p.hash).chunks)
-            : [{ text: p.body }]
+          const chunks = ops.files.status(p.id)
+            ? ops.files.pieces(p.id, p.version)
+            : p.hash
+              ? JSON.parse(db.prepare('SELECT chunks FROM originals WHERE hash=?').get(p.hash).chunks)
+              : [{ text: p.body }]
           const pieces: Piece[] = chunks.map((c, i) => ({
             text: c.text,
             handle: '',
@@ -302,6 +315,8 @@ export function compiler(db, libraryId: string, ops, snapshot) {
                 verifyCost()
                 const parsed = parseFacts(result.text, batch)
                 db.prepare('INSERT OR REPLACE INTO steps VALUES(?,?)').run(hash, result.text)
+                if (ops.files.status(p.id))
+                  db.prepare('INSERT OR IGNORE INTO step_sources VALUES(?,?)').run(p.id, hash)
                 facts.push(...parsed)
                 success = true
                 save('extracting')
@@ -315,7 +330,7 @@ export function compiler(db, libraryId: string, ops, snapshot) {
       }
       guard()
       save('resolving')
-      const rows = snapshot().rows
+      const rows = snapshot().rows.filter((p) => !p.storage)
       save('planning')
       const result = await plan(rows, ids, facts, Math.min(budget().pages, j.budget.pages))
       guard()

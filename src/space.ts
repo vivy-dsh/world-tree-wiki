@@ -63,6 +63,8 @@ export function openSpaces(file: string, seed = false) {
       const cloned = new DatabaseSync(location(id))
       try {
         cloned.exec("BEGIN IMMEDIATE;UPDATE policy SET mode='off',epoch=epoch+1; DELETE FROM grants;")
+        if (cloned.prepare("SELECT 1 FROM sqlite_master WHERE name='mounts'").get())
+          cloned.exec("UPDATE mounts SET data=json_set(data,'$.state','revoked','$.access','read')")
         const remap = (s) =>
           JSON.stringify(JSON.parse(s, (key, value) => (key === 'libraryId' ? id : value)))
         for (const row of cloned.prepare('SELECT rowid,data FROM attributes').all())
@@ -109,7 +111,19 @@ export function openSpaces(file: string, seed = false) {
     catalog.close()
   }
   get()
-  return { get, list, create, backup, backups, close }
+  function mounted(id: string) {
+    if (memory || !existsSync(location(id))) return false
+    const check = new DatabaseSync(location(id), { readOnly: true })
+    try {
+      return (
+        !!check.prepare("SELECT 1 FROM sqlite_master WHERE name='mounts'").get() &&
+        !!check.prepare("SELECT 1 FROM mounts WHERE json_extract(data,'$.state')='active'").get()
+      )
+    } finally {
+      check.close()
+    }
+  }
+  return { get, list, create, backup, backups, close, mounted }
 }
 export type Spaces = ReturnType<typeof openSpaces>
 export function migrate(db: DatabaseSync, file: string) {

@@ -191,7 +191,7 @@ export function openHistory({ dir, resolveFile, guard = () => {}, validateRevert
       if (Object.keys(request).some(key => prior[key] !== request[key])) fail('conflict')
       return result(prior)
     }
-    if (after === null && (kind !== 'revert' || before === null)) fail('invalid_operation')
+    if (after === null && ((kind !== 'revert' && kind !== 'remove') || before === null)) fail('invalid_operation')
     if ([before, after, reason, source].some(isSensitiveText)) fail('forbidden')
     for (const text of [before, after]) {
       if (text !== null && (typeof text !== 'string' || !text.isWellFormed() || text.includes('\0'))) fail('invalid_utf8')
@@ -249,7 +249,7 @@ export function openHistory({ dir, resolveFile, guard = () => {}, validateRevert
 
   const diff = args => compare(args).view
 
-  function revert({ operationId }) {
+  function revert({ operationId, actor = 'human' }) {
     checkId(operationId)
     const base = 'revert-' + hash(operationId)
     const requestHash = hash('revert:' + operationId)
@@ -269,7 +269,7 @@ export function openHistory({ dir, resolveFile, guard = () => {}, validateRevert
     if (conflict) fail('conflict')
     if (validateRevert?.(path, preview) === false) fail('conflict')
     return commit({
-      path, before: current, after: preview, actor: 'human', kind: 'revert',
+      path, before: current, after: preview, actor, kind: 'revert',
       operationId: id, requestHash, reason: '撤回修改', source: operationId,
     }, fileId)
   }

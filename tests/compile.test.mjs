@@ -197,3 +197,99 @@ test('managed model without a fixed URL uses versioned checkpoints', async (t) =
   model.cacheKey = 'v2'
   assert.equal((await run('changed')).reused, 0)
 })
+
+test('Markdown compilation binds evidence to live revision and revocation hides derived quotes', async (t) => {
+  const { writeFileSync } = await import('node:fs')
+  const dir = () => mkdtempSync(join(tmpdir(), 'tree26-'))
+  const { db, run } = await setup(t, undefined, join(dir(), 'test.sqlite'))
+  t.after(() => db.close())
+  const root = dir()
+  writeFileSync(join(root, 'source.md'), '部署：使用端口八零八一。')
+  const [m] = db.files.manage({ action: 'bind', root })
+  const p = db.search('八零八一')[0]
+  const j = await run(request('md', 'publish', sources(p.id)))
+  assert.equal(j.state, 'completed', j.error)
+  assert.match(db.read('部署').body, /八零八一/)
+  assert.ok(db.read('部署').edges.includes(p.id))
+  db.files.manage({ action: 'detach', id: m.id })
+  assert.match(db.read('部署').body, /八零八一/)
+  db.files.manage({ action: 'revoke', id: m.id })
+  assert.equal(db.search('八零八一').length, 0)
+  assert.throws(() => db.jobs.read(j.id))
+  assert.throws(() => db.detail(j.operationId))
+})
+
+test('no implicit manual call, automatic incremental refresh and stale publication refusal', async (t) => {
+  const { writeFileSync } = await import('node:fs')
+  const dir = () => mkdtempSync(join(tmpdir(), 'tree-auto-'))
+  let edit = false
+  const root = dir(),
+    path = join(root, 'test.md')
+  const { db, model } = await setup(
+    t,
+    async ([c]) => {
+      if (edit) writeFileSync(path, 'third revision')
+      return [{ quote: c.text, title: 'Deployment', kind: 'concept', handle: c.handle }]
+    },
+    join(dir(), 'test.sqlite'),
+  )
+  t.after(() => db.close())
+  db.files.configure(db.jobs, model)
+  writeFileSync(path, 'Deployment: first revision')
+  const [m] = db.files.manage({ action: 'bind', root })
+  const policy = (strategy) => db.files.manage({ action: 'policy', id: m.id, access: 'read', strategy })
+  policy('manual')
+  const p = db.search('first')[0]
+  db.read(p.id)
+  assert.equal(db.jobs.list().length, 0)
+  policy('auto')
+  assert.equal((await wait(db, db.jobs.list()[0])).state, 'completed')
+  db.files.manage({ action: 'sync' })
+  assert.equal(db.jobs.list().length, 1)
+  writeFileSync(path, 'Deployment: second revision')
+  edit = true
+  db.files.manage({ action: 'sync' })
+  for (let i = 0; i < 200 && db.jobs.list().length === 1; i++) await delay(15)
+  const j = db.jobs.list()[0]
+  assert.equal((await wait(db, j)).state, 'blocked')
+  assert.equal(db.read('Deployment').meta.claims.length, 0)
+})
+
+test('directory reauthorization cannot revive a running job; combined claims retain other evidence', async (t) => {
+  const { writeFileSync } = await import('node:fs')
+  const dir = () => mkdtempSync(join(tmpdir(), 'tree-fence-'))
+  let onCall = () => {}
+  const { db, run } = await setup(
+    t,
+    ([c]) => {
+      onCall()
+      return [{ title: 'Service', quote: c.text, kind: 'concept', handle: c.handle }]
+    },
+    join(dir(), 'test.sqlite'),
+  )
+  t.after(() => db.close())
+  const roots = [dir(), dir()]
+  for (const [i, root] of roots.entries()) {
+    writeFileSync(join(root, 'guide.md'), 'Service: ' + ['red', 'blue'][i])
+    db.files.manage({ action: 'bind', root })
+  }
+  const [m] = db.files.list()
+  const red = db.search('red')[0],
+    blue = db.search('blue')[0]
+  const j = await run(request('two', 'publish', sources(red.id, blue.id)))
+  assert.equal(j.state, 'completed', j.error)
+  assert.equal(db.read('Service').meta.claims.length, 2)
+  db.files.manage({ action: 'revoke', id: m.id })
+  assert.equal(db.read('Service').meta.claims.length, 1)
+  assert.doesNotMatch(db.read('Service').body, /red/)
+  db.files.manage({ action: 'reconnect', id: m.id })
+  writeFileSync(join(roots[0], 'guide.md'), 'Service: green')
+  const p = db.search('green')[0]
+  onCall = () => {
+    db.files.manage({ action: 'detach', id: m.id })
+    db.files.manage({ action: 'reconnect', id: m.id })
+  }
+  const blocked = await run(request('detached', 'publish', [p.ref]))
+  assert.equal(blocked.state, 'blocked')
+  assert.doesNotMatch(db.read('Service').body, /green/)
+})

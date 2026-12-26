@@ -92,14 +92,17 @@ export function createHandler(
       const scoped = /^\/api\/v2\/libraries\/([a-z0-9-]+)\/([a-z-]+)$/.exec(route)
       const libraryId = scoped?.[1] ?? 'default'
       const local = spaces.get(libraryId)
+      local.files.configure(local.jobs, model)
       if (scoped) {
         const action = scoped[2]
         if (req.method === 'GET') {
+          if (action === 'mounts') return send(local.files.list())
           if (action === 'jobs') return send(local.jobs.list())
           if (action === 'job') return send(local.jobs.read(url.searchParams.get('id')))
           if (action === 'settings')
             return send({
               ...local.settings(),
+              mounts: local.files.list(),
               model: model?.name ?? null,
               managed: !!model?.request,
               budget: local.jobs.budget(),
@@ -110,10 +113,23 @@ export function createHandler(
         }
         if (
           req.method === 'POST' &&
-          ['grant', 'backup', 'apply', 'revert', 'resolve', 'compile', 'budget', 'job'].includes(action)
+          [
+            'mounts',
+            'markdown',
+            'grant',
+            'backup',
+            'apply',
+            'revert',
+            'resolve',
+            'compile',
+            'budget',
+            'job',
+          ].includes(action)
         ) {
           if (!req.headers['content-type']?.startsWith('application/json')) fail(415, '请使用 JSON')
           const body = await payload(req)
+          if (action === 'mounts') return send(local.files.manage(body))
+          if (action === 'markdown') return send(local.files.mutate(body))
           if (action === 'budget') return send(local.jobs.budget(body))
           if (action === 'compile') return send(local.jobs.start(body, model))
           if (action === 'job') {
@@ -190,7 +206,7 @@ export function createHandler(
         if (upstream && v !== null) fail(400, '远程版本回读尚未开放')
         const p = upstream
           ? await remote.read(id, signal)
-          : local.read(id, v === null ? undefined : Number(v))
+          : local.read(id, v === null ? undefined : Number(v), params.get('passive') !== '1')
         return send({ ...p, html: md.render(p.body ?? '') })
       }
       if (route === '/api/v1/evidence' && upstream) return send(await remote.evidence(q, signal))

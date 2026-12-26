@@ -138,7 +138,10 @@ async function openPage(id) {
   const bar = el('div', '')
   bar.className = 'bar'
   bar.append(el('small', id + '   /   v' + page.version))
-  if (mode === 'local')
+  if (page.sourceStates?.length)
+    bar.append(el('small', page.sourceStates.includes('detached') ? '部分来源已解绑' : '部分来源离线'))
+  if (page.path) bar.append(el('small', page.path + (page.access === 'read' ? ' · 只读' : ' · 可写')))
+  if (mode === 'local' && page.access !== 'read')
     bar.append(button('编辑页面', () => edit(id, page.manual ?? page.body, page.version)))
   if (mode === 'local' && withKernel)
     bar.append(
@@ -175,21 +178,56 @@ async function openPage(id) {
           showChunks(chunks, $('detail'))
         }),
       )
-    bar.append(
-      button('追加资料', () => pickFile(page, true)),
-      button('替换来源', () => pickFile(page)),
-      button('归档', async () => {
-        if (confirm('归档「' + id + '」？可在知识维护中恢复。')) {
-          await api('transition', {}, { action: 'archive', id, version: page.version })
-          await start()
-        }
-      }),
-    )
+    if (!page.path)
+      bar.append(
+        button('追加资料', () => pickFile(page, true)),
+        button('替换来源', () => pickFile(page)),
+        button('归档', async () => {
+          if (confirm('归档「' + id + '」？可在知识维护中恢复。')) {
+            await api('transition', {}, { action: 'archive', id, version: page.version })
+            await start()
+          }
+        }),
+      )
   }
   if (page.meta)
     bar.append(
       ...(page.meta.claims.length ? [] : [button('编纂知识', () => compilePanel(page))]),
-      button('页面属性', () => propertiesPanel(page)),
+      ...(page.path
+        ? []
+        : [
+            button('页面属性', () => propertiesPanel(page)),
+            button('导出 Markdown', async () => {
+              const mounts = (await api('mounts')).filter(
+                (m) => m.state === 'active' && m.access === 'write',
+              )
+              showDialog('选择输出目录')
+              if (!mounts.length) $('detail').append(el('p', '请先在库设置中授权可写目录'))
+              for (const m of mounts)
+                $('detail').append(
+                  button(m.root, async () => {
+                    const path = prompt('新文件相对路径', page.title + '.md')
+                    if (path) {
+                      await api(
+                        'markdown',
+                        {},
+                        {
+                          action: 'write',
+                          mountId: m.id,
+                          path,
+                          body: page.body,
+                          version: 0,
+                          exported: true,
+                          reason: '导出知识页',
+                        },
+                      )
+                      $('dialog').close()
+                      await refresh()
+                    }
+                  }),
+                )
+            }),
+          ]),
       el(
         'small',
         (page.meta.folder || '未分类') + ' · ' + page.meta.slug + (page.meta.locked ? ' · 已锁定' : ''),
@@ -316,7 +354,8 @@ async function refresh() {
   for (const p of data.pages) {
     catalog.set(p.id, p)
     const b = button(p.title, () => go(p.id), 'row')
-    if (p.meta?.folder) b.append(el('small', p.meta.folder))
+    if (p.path) b.append(el('small', p.path))
+    else if (p.meta?.folder) b.append(el('small', p.meta.folder))
     b.dataset.id = p.id
     if (q)
       b.append(el('small', p.reason === 'neighbor' ? '经 ' + pageName(p.from) + ' 发现' : '直接命中'))
@@ -327,7 +366,13 @@ async function refresh() {
   return data.pages
 }
 async function save(data) {
-  await api('pages', {}, data)
+  if (current?.mountId && current.id === data.id && data.version)
+    await api(
+      'markdown',
+      {},
+      { ...data, mountId: current.mountId, reason: '独立工作台编辑', action: 'write' },
+    )
+  else await api('pages', {}, data)
   finish()
   $('search').value = ''
   await refresh()
@@ -639,6 +684,79 @@ async function settingsPanel() {
     ),
     el('h3', 'Agent 授权'),
   )
+  box.append(el('h3', 'Markdown 目录'))
+  const folder = field(box, '可信目录绝对路径', '')
+  async function manage(data) {
+    await api('mounts', {}, data)
+    await refresh()
+    await settingsPanel()
+  }
+  box.append(button('挂载目录', () => manage({ action: 'bind', root: folder.value })))
+  for (const m of p.mounts ?? []) {
+    const id = m.id
+    box.append(
+      el(
+        'p',
+        m.root +
+          ' · ' +
+          { active: '已连接', offline: '离线', revoked: '已撤权', detached: '已解绑' }[m.state] +
+          ' · ' +
+          m.count +
+          ' 篇',
+      ),
+    )
+    if (m.state === 'active') {
+      const select = document.createElement('select')
+      for (const [k, v] of Object.entries({ demand: '按需编纂', manual: '手动编纂', auto: '自动编纂' }))
+        select.append(new Option(v, k, false, m.strategy === k))
+      select.onchange = () =>
+        run(() => {
+          if (select.value !== 'auto' || confirm('编纂全部现有和新增文档？预算按任务计算。'))
+            return manage({ action: 'policy', id, access: m.access, strategy: select.value })
+          select.value = m.strategy
+        })
+      box.append(
+        select,
+        button(m.access === 'read' ? '允许写回' : '改为只读', () => {
+          if (m.access === 'write' || confirm('授权自治 Agent 创建、修改、删除目录内 Markdown？'))
+            return manage({
+              action: 'policy',
+              id,
+              strategy: m.strategy,
+              access: m.access === 'read' ? 'write' : 'read',
+            })
+        }),
+      )
+      if (m.access === 'write')
+        box.append(
+          button('文件历史', async () => {
+            const items = await api('markdown', {}, { action: 'history', mountId: id })
+            showDialog('文件历史')
+            for (const x of items)
+              $('detail').append(
+                button(x.path + ' · ' + x.reason + ' · ' + x.at + ' · 回滚', async () => {
+                  if (confirm('撤回此次修改？')) {
+                    await api(
+                      'markdown',
+                      {},
+                      { action: 'revert', mountId: id, operationId: x.operationId },
+                    )
+                    await refresh()
+                    await settingsPanel()
+                  }
+                }),
+              )
+          }),
+        )
+    }
+    if (m.state === 'active' || m.state === 'offline')
+      box.append(
+        button('解绑', () => confirm('移除原文索引并保留知识？') && manage({ action: 'detach', id })),
+      )
+    else box.append(button('重新连接', () => manage({ action: 'reconnect', id })))
+    if (m.state !== 'revoked')
+      box.append(button('撤权', () => confirm('隔离相关知识？') && manage({ action: 'revoke', id })))
+  }
   const scope = field(box, '私有会话 ID（* 表示所有私有主会话）', '*')
   const select = field(box, '访问级别', '', 'select')
   for (const [id, title] of Object.entries(policies)) select.add(new Option(title, id))

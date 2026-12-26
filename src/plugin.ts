@@ -1,3 +1,4 @@
+import { personalSession } from './vault/wiki/host.mjs'
 import { attachVault } from './vault/attach.mjs'
 import { managed } from './managed.ts'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -92,6 +93,7 @@ function owner(ctx: Host, agent?: Agent, listing = false) {
     if (source?.principal !== undefined) return false
     if (
       [
+        'agent-instructions',
         'runtime-context',
         'skill-catalog',
         'time-context',
@@ -135,6 +137,12 @@ function provider(ctx: Host, spaces: Spaces, active: () => boolean, model: impor
       'Read, cancel, resume or publish a preview by job id.',
       { id: text, action: text },
       'compile',
+    ],
+    [
+      'markdown',
+      'Manage authorized Markdown files. request: {action: write/delete/history/revert, mountId, id, version, body, reason, path for creation with version 0, operationId for revert}.',
+      { request: obj },
+      'commit',
     ],
     ['history', 'List changes or inspect one operation', { operationId: text }, 'history'],
     [
@@ -181,16 +189,30 @@ function provider(ctx: Host, spaces: Spaces, active: () => boolean, model: impor
         )
           fail(400, '参数无效')
         const db = spaces.get(a.libraryId)
+        const inScope = () =>
+          !db.files.hasMounts() ||
+          (!!exec.agent.ctx?.get &&
+            personalSession(
+              ctx,
+              exec.agent,
+              process.env.DIVA_SUBJECT_CWD ?? process.cwd(),
+              process.env,
+              null,
+            ))
+        if (!inScope()) fail(403, 'Markdown 需要本机私有工作区会话')
         const id = exec.agent.session.id
         const actor = {
           id,
           epoch: db.policy(id).epoch,
           call: String(exec.toolCallId ?? exec.callId ?? randomUUID()),
-          valid,
+          valid: () => valid() && inScope(),
         }
         db.authorize(actor, cap)
+        db.files.configure(db.jobs, model)
         async function run() {
           switch (key) {
+            case 'markdown':
+              return db.files.mutate(a.request, actor.id)
             case 'search':
               if (typeof a.query !== 'string' || a.query.length > 256) fail(400, '查询无效')
               return db.search(a.query).slice(0, 12)
@@ -290,6 +312,11 @@ export function apply(ctx: Host) {
     }
   const model = external ?? runtime
   const db = openSpaces(join(dir, 'world-tree.sqlite'), false)
+  for (const { id } of db.list())
+    if (db.mounted(String(id))) {
+      const lib = db.get(String(id))
+      lib.files.configure(lib.jobs, model)
+    }
   const prefix = '/dsh-world-tree'
   const handle = createHandler(
     db,

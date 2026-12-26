@@ -98,6 +98,7 @@ test('owner-only DSH route and private Agent share one persisted library', async
   agent.session.snapshotEvents = () => [
     ...snapshot(),
     ...[
+      'agent-instructions',
       'runtime-context',
       'skill-catalog',
       'time-context',

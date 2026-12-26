@@ -27,6 +27,7 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate, get
   }
   function check(id: string, version: number) {
     const current = head.get(id)
+    if (current && getOps().isolated(id, current.version)) fail(403, '页面已隔离')
     if ((current?.version ?? 0) !== version) fail(409, '页面版本已改变，请保留草稿并重新核对')
     return current
   }
@@ -49,6 +50,7 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate, get
       const current = check(id, version)
       if (current?.action === 'archive') fail(409, '请先从归档恢复页面')
       if (restore !== undefined) {
+        if (Number.isSafeInteger(restore) && getOps().isolated(id, restore)) fail(403, '版本已隔离')
         const old = Number.isSafeInteger(restore) && revision.get(id, restore)
         if (!old || old.action === 'archive') fail(400, '无效的恢复版本')
         return commit(id, version, old.body, 'restore', old.hash, restore)
@@ -210,11 +212,26 @@ export function lifecycle(db, { snapshot, parse, revision, insert, validate, get
   }
   function evidence(q: string, id?: string | null) {
     const hits = []
+    for (const p of snapshot().rows.filter((x) => x.storage && (!id || x.id === id))) {
+      for (const [i, c] of revision.files.pieces(p.id, p.version).entries()) {
+        if (c.text.toLowerCase().includes(q.toLowerCase()))
+          hits.push({
+            ref: getOps().ref(p.id, p.version, i + 1),
+            id: p.id,
+            version: p.version,
+            hash: p.contentHash,
+            chunk: i + 1,
+            ...c,
+          })
+        if (hits.length === 50) return hits
+      }
+    }
     for (const p of db
       .prepare(
         "SELECT h.id,h.version,h.hash,h.body,o.chunks FROM heads h LEFT JOIN originals o USING(hash) WHERE h.action!='archive' AND (? IS NULL OR id=?) ORDER BY h.saved DESC",
       )
-      .iterate(id, id)) {
+      .iterate(id ?? null, id ?? null)) {
+      if (getOps().isolated(p.id, p.version)) continue
       const chunks = p.chunks ? JSON.parse(p.chunks) : [{ text: p.body }]
       for (const [i, c] of chunks.entries()) {
         if (c.text.toLowerCase().includes(q.toLowerCase()))

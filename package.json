@@ -6,7 +6,7 @@
     "markdown-it",
     "yaml"
   ],
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "engines": {
     "node": ">=24.22.3"
@@ -33,7 +33,7 @@
   "main": "./dist/src/plugin.js",
   "exports": {
     ".": "./dist/src/plugin.js",
-    "./wiki":"./dist/src/vault/wiki/index.mjs",
+    "./wiki": "./dist/src/vault/wiki/index.mjs",
     "./client": "./dist/src/client.js"
   },
   "files": [

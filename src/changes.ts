@@ -84,7 +84,14 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
   const head = db.prepare('SELECT * FROM heads WHERE id=?')
   const attributes = db.prepare('SELECT data FROM attributes WHERE id=? AND version=?')
   function meta(id: string, v: number): Meta {
-    return JSON.parse(attributes.get(id, v)?.data ?? JSON.stringify(initial(id)))
+    const data = JSON.parse(attributes.get(id, v)?.data ?? JSON.stringify(initial(id)))
+    if (data.claims)
+      data.claims = data.claims.filter((c) => revision.files.status(c.ref.pageId) !== 'revoked')
+    return data
+  }
+  function isolated(id, v) {
+    const claims = JSON.parse(attributes.get(id, v)?.data ?? '{}').claims
+    return !!claims?.length && claims.every((c) => revision.files.status(c.ref.pageId) === 'revoked')
   }
   function policy(actor = '*') {
     const p = db.prepare('SELECT mode,epoch FROM policy').get()
@@ -163,10 +170,14 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
   function lookup(operationId: string) {
     const row = db.prepare('SELECT record FROM operations WHERE uid=?').get(operationId)
     if (!row) fail(404, '操作不存在')
-    return JSON.parse(row.record)
+    const record = JSON.parse(row.record)
+    if (record.evidence?.some((r) => revision.files.status(r.pageId) === 'revoked'))
+      fail(403, '来源授权已撤销')
+    return record
   }
   function at(id: string, v: number) {
     if (!v) return null
+    if (isolated(id, v)) fail(403, '此版本已隔离')
     const row = revision.get(id, v)
     if (!row) fail(404, '版本不存在')
     return {
@@ -195,6 +206,7 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
       .prepare('SELECT saved,record FROM operations ORDER BY seq DESC LIMIT 200')
       .all()
       .map((r) => ({ ...JSON.parse(r.record), saved: r.saved, libraryId }))
+      .filter((op) => !op.evidence?.some((r) => revision.files.status(r.pageId) === 'revoked'))
   }
   function ref(id, v, chunk?: number) {
     const row = at(id, v)
@@ -202,11 +214,13 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
     const base = { libraryId, pageId: id, revision: v }
     if (chunk === undefined) return base
     const source = row.hash && db.prepare('SELECT chunks FROM originals WHERE hash=?').get(row.hash)
-    const piece = source
-      ? JSON.parse(source.chunks)[chunk - 1]
-      : chunk === 1
-        ? { text: row.body, start: 0, end: Array.from(row.body).length }
-        : null
+    const piece = revision.files.status(id)
+      ? revision.files.pieces(id, v)[chunk - 1]
+      : source
+        ? JSON.parse(source.chunks)[chunk - 1]
+        : chunk === 1
+          ? { text: row.body, start: 0, end: Array.from(row.body).length }
+          : null
     if (!piece || !Number.isSafeInteger(chunk)) fail(400, '片段无效')
     return {
       ...base,
@@ -221,7 +235,7 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
   function resolve(r, historical = false) {
     if (!r || r.libraryId !== libraryId || !key(r.pageId) || !Number.isSafeInteger(r.revision))
       fail(400, '无效引用')
-    const h = head.get(r.pageId)
+    const h = revision.files.read(r.pageId, r.revision) ?? head.get(r.pageId)
     if (!h || (!historical && (h.version !== r.revision || h.action === 'archive')))
       fail(409, 'STALE_REF · 依据已更新或撤回')
     const p = at(r.pageId, r.revision)
@@ -230,9 +244,11 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
       const expected = ref(p.id, p.version, r.chunkId)
       for (const k of Object.keys(expected))
         if (expected[k] !== r[k]) fail(409, 'STALE_REF · 原文位置不匹配')
-      const chunks = p.hash
-        ? JSON.parse(db.prepare('SELECT chunks FROM originals WHERE hash=?').get(p.hash).chunks)
-        : [{ text: p.body }]
+      const chunks = revision.files.status(p.id)
+        ? revision.files.pieces(p.id, p.version)
+        : p.hash
+          ? JSON.parse(db.prepare('SELECT chunks FROM originals WHERE hash=?').get(p.hash).chunks)
+          : [{ text: p.body }]
       return { ref: r, text: chunks[r.chunkId - 1].text, historical }
     }
     return { ...p, historical }
@@ -291,7 +307,7 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
         .get(actor.id, k)
       if (receipt) {
         if (receipt.signature !== signature) fail(409, 'KEY_REUSED')
-        return JSON.parse(receipt.record)
+        return lookup(JSON.parse(receipt.record).operationId)
       }
       const refs = request.evidence ?? []
       for (const r of [...(request.readSet ?? []), ...refs]) resolve({ libraryId, ...r })
@@ -323,6 +339,7 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
           fail(400, '页面标识重复或版本无效')
         ids.add(id)
         const h = head.get(id)
+        if (h && isolated(id, h.version)) fail(403, '页面已隔离')
         if ((h?.version ?? 0) !== c.expected || (c.op === 'create' && h) || (!h && c.op !== 'create'))
           fail(409, op ? 'REVERT_CONFLICT' : 'VERSION_CONFLICT')
         if (!op && h?.action === 'archive' && c.op !== 'unarchive') fail(409, '请先恢复归档')
@@ -449,6 +466,8 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
     history,
     detail,
     ref,
+    isolated,
+    files: revision.files,
     resolve,
     policy,
     configure,

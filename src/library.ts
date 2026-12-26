@@ -1,3 +1,4 @@
+import { markdown } from './markdown.ts'
 import { migrate, checkedBackup } from './space.ts'
 import { changes } from './changes.ts'
 import { compiler } from './jobs.ts'
@@ -43,8 +44,11 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
     throw e
   }
 
+  const files = markdown(db, file)
   const revision = {
+    files,
     get: (id, v) =>
+      files.read(id, v) ??
       db
         .prepare(
           'SELECT r.*,p.hash,p.action,p.restored FROM revisions r LEFT JOIN publications p USING(id,version) WHERE id=? AND version=?',
@@ -64,6 +68,7 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
   function validate({ id, body, version }: PageInput) {
     if (
       typeof id !== 'string' ||
+      files.status(id) ||
       !/^[-\p{L}\p{N}_. ]{1,100}$/u.test(id) ||
       !id.trim() ||
       typeof body !== 'string' ||
@@ -97,18 +102,26 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
     return wiki.write(input)
   }
   function snapshot() {
-    type Row = { id: string; version: number; body: string; hash: string | null }
-    const heads = all.all() as Row[]
+    const heads: any[] = [...all.all().filter((r) => !ops.isolated(r.id, r.version)), ...files.rows()]
     const versions = new Map(heads.map((r) => [r.id, r.version]))
     const rows = heads.map((row) => {
       const meta = ops.meta(row.id, row.version)
+      if (row.storage)
+        Object.assign(meta, {
+          kind: 'markdown',
+          slug: row.path.replace(/\.md$/i, ''),
+          folder: row.path.split('/').slice(0, -1).join('/'),
+          aliases: [row.path.split('/').pop().replace(/\.md$/i, '')],
+        })
       const claims = meta.claims ?? []
       const active = claims.filter(
-        (c) => c.ref.libraryId === libraryId && versions.get(c.ref.pageId) === c.ref.revision,
+        (c) =>
+          c.ref.libraryId === libraryId &&
+          (versions.get(c.ref.pageId) === c.ref.revision || files.retained(c.ref.pageId, c.ref.revision)),
       )
       const body = row.body + renderClaims(active)
       return {
-        ...parse(row.id, body),
+        ...(row.parsed ?? parse(row.id, body)),
         ...row,
         manual: row.body,
         body,
@@ -119,9 +132,9 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
         missing: [] as string[],
       }
     })
-    const byId = new Map(rows.map((p) => [p.id, p]))
+    const byId = new Map<string, any>(rows.map((p) => [p.id, p]))
     for (const p of rows) {
-      p.edges = []
+      p.edges = (p.meta.claims ?? []).map((c) => c.ref.pageId).filter((id) => byId.has(id))
       p.missing = []
       for (const l of p.links) {
         const key = l.target.split('#')[0].replace(/\.md$/i, '')
@@ -137,9 +150,28 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
     return { rows, byId }
   }
   const summary = (p) => ({
+    evidenceEdges: [
+      ...new Set((p.meta.claims ?? []).map((c) => c.ref.pageId).filter((id) => p.edges.includes(id))),
+    ],
+    ...(p.storage
+      ? {
+          storage: p.storage,
+          mountId: p.mountId,
+          path: p.path,
+          access: p.access,
+          strategy: p.strategy,
+          contentHash: p.contentHash,
+        }
+      : { storage: 'sqlite' }),
+    stale: p.stale,
+    sourceStates: [
+      ...new Set(
+        (p.meta.claims ?? []).map((c) => files.status(c.ref.pageId)).filter((s) => s && s !== 'active'),
+      ),
+    ],
     id: p.id,
     title: p.title,
-    ref: ops.ref(p.id, p.version),
+    ref: p.storage ? { libraryId, pageId: p.id, revision: p.version } : ops.ref(p.id, p.version),
     meta: p.meta,
     version: p.version,
     edges: p.edges,
@@ -183,15 +215,20 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
         .map((p) => ({ ...index.get(p.id), score: 0, reason: 'neighbor', from: from.get(p.id) })),
     ]
   }
-  function read(id: string, version?: number) {
+  function read(id: string, version?: number, demand = true) {
     const { byId, rows } = snapshot()
     const p = byId.get(id)
     if (!p) fail(404, '页面不存在')
+    if (version !== undefined && ops.isolated(id, version)) fail(403, '此版本已隔离')
     if (version !== undefined)
       return (
         (revision.get(id, version) as { id: string; body: string; version: number }) ??
         fail(404, '版本不存在')
       )
+    if (p.storage) {
+      files.read(id, p.version)
+      if (demand) files.pump(id)
+    }
     const related = relatedHits(
       { listPagesReadonly: () => rows, readPage: (key) => byId.get(key) },
       new Set(p.edges),
@@ -222,6 +259,7 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
   }
   return {
     jobs,
+    files,
     ...wiki,
     ...ops,
     libraryId,
@@ -231,6 +269,7 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
     save,
     search,
     close: () => {
+      files.close()
       jobs.close()
       db.close()
     },
