@@ -389,7 +389,14 @@ declare function createVaultUI(require: any): any
     }
     function Spatial({ pages, active, go }) {
       const host = useRef(null)
-      useEffect(() => TreeSpace.mount(host.current, pages, active, go), [pages, active, go])
+      const open = useRef(go)
+      open.current = go
+      // Parent renders recreate page arrays. Keep the camera until the visible graph changes.
+      const graphKey = JSON.stringify(pages.map(({ id, title, edges }) => [id, title, edges]))
+      useEffect(
+        () => TreeSpace.mount(host.current, pages, active, (id) => open.current(id)),
+        [graphKey, active],
+      )
       return h('div', { className: 'wt-space', ref: host })
     }
     function Graph({ pages, go, initial }) {

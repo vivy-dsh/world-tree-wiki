@@ -30,3 +30,16 @@ test('view choice survives reload and unavailable storage falls back to spatial'
   TreeSpace.remember(false)
   assert.equal(TreeSpace.preferred(), true)
 })
+
+test('3D palette follows host background, ink and accent, including non-hex tokens', () => {
+  const resolve = (bg, fg, brand) =>
+    TreeSpace.palette({
+      getPropertyValue: (key) => ({ '--space-bg': bg, '--space-fg': fg, '--space-brand': brand })[key],
+    })
+  const day = resolve('white', 'black', 'rgb(234, 85, 96)')
+  const night = resolve('#071923', '#eefaff', '#49c8eb')
+  assert.equal(day.brand, 'rgb(234, 85, 96)')
+  assert.equal(night.bg, '#071923')
+  for (const name of ['center', 'link', 'edge', 'front', 'back', 'label', 'focus', 'dust'])
+    assert.notEqual(day[name], night[name])
+})

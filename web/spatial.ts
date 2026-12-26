@@ -42,6 +42,33 @@ namespace TreeSpace {
     })
     return { nodes, edges }
   }
+  // Canvas pixels do not inherit CSS variables. Resolve the current skin at paint boundaries.
+  export function palette(style: CSSStyleDeclaration) {
+    const token = (name: string) => style.getPropertyValue('--space-' + name).trim()
+    const bg = token('bg'),
+      fg = token('fg'),
+      brand = token('brand')
+    const mix = (a: string, n: number, b = bg) => 'color-mix(in srgb, ' + a + ' ' + n + '%, ' + b + ')'
+    const accent = mix(brand, 78, fg)
+    return {
+      bg,
+      fg,
+      brand,
+      accent,
+      center: mix(brand, 11),
+      middle: mix(brand, 4),
+      dust: mix(fg, 18),
+      link: mix(accent, 42),
+      edge: mix(accent, 28),
+      faded: mix(fg, 10),
+      front: mix(brand, 84, fg),
+      back: mix(brand, 56, fg),
+      focus: mix(brand, 22),
+      label: mix(bg, 93, 'transparent'),
+      muted: mix(fg, 80),
+    }
+  }
+
   export function mount(host: HTMLElement, pages: Page[], active: string, open: (id: string) => void) {
     const { nodes, edges } = layout(pages, active)
     const canvas = document.createElement('canvas')
@@ -91,17 +118,18 @@ namespace TreeSpace {
       ctx.fillStyle = fill
       ctx.fill()
     }
+    let skin = palette(getComputedStyle(host))
     function draw() {
       points = project()
       const order = points.slice().sort((a, b) => a.depth - b.depth)
       const bg = ctx.createRadialGradient(w * 0.5, h * 0.47, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.69)
-      bg.addColorStop(0, '#193458')
-      bg.addColorStop(0.65, '#101c38')
-      bg.addColorStop(1, '#080e20')
+      bg.addColorStop(0, skin.center)
+      bg.addColorStop(0.65, skin.middle)
+      bg.addColorStop(1, skin.bg)
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, w, h)
       for (let i = 1; i < 180; i++)
-        dot(((i * 0.61803) % 1) * w, ((i * i * 0.317) % 1) * h, i % 4 === 0 ? 0.95 : 0.55, '#bbdcff55')
+        dot(((i * 0.61803) % 1) * w, ((i * i * 0.317) % 1) * h, i % 4 === 0 ? 0.95 : 0.55, skin.dust)
       const near = new Set<number>()
       for (const [i, j] of edges) {
         const a = points[i],
@@ -109,12 +137,12 @@ namespace TreeSpace {
           lit = hot === i || hot === j
         if (lit) near.add(i === hot ? j : i)
         ctx.strokeStyle = lit
-          ? '#9bf5ff'
+          ? skin.accent
           : hot >= 0
-            ? '#7896cc33'
+            ? skin.faded
             : i === 0 || j === 0
-              ? '#89e8ff99'
-              : '#9ebaff65'
+              ? skin.link
+              : skin.edge
         ctx.lineWidth = lit ? 2 : (a.k + b.k) * 0.6
         ctx.beginPath()
         ctx.moveTo(a.x, a.y)
@@ -123,21 +151,22 @@ namespace TreeSpace {
       }
       for (const { i, x, y, r, k, depth } of order) {
         const color = !i
-          ? '#ffba73'
+          ? skin.brand
           : near.has(i) || hot === i
-            ? '#b1ffff'
+            ? skin.accent
             : depth < -0.2
-              ? '#a59aff'
-              : '#55ddea'
+              ? skin.back
+              : skin.front
         ctx.globalAlpha = hot === i || !i || near.has(i) ? 1 : hot >= 0 ? 0.45 : Math.min(1, k * 0.92)
         const glow = ctx.createRadialGradient(x, y, 0, x, y, r * 4)
-        glow.addColorStop(0, color + '99')
-        glow.addColorStop(1, color + '00')
+        // Keep the hue at both ends to avoid a grey fringe on light skins.
+        glow.addColorStop(0, 'color-mix(in srgb, ' + skin.brand + ' 34%, transparent)')
+        glow.addColorStop(1, 'color-mix(in srgb, ' + skin.brand + ' 0.1%, transparent)')
         dot(x, y, r * 4, glow)
         const ball = ctx.createRadialGradient(x - r * 0.34, y - r * 0.4, 0, x, y, r)
         ball.addColorStop(0, 'white')
         ball.addColorStop(0.5, color)
-        ball.addColorStop(1, color + '88')
+        ball.addColorStop(1, color)
         dot(x, y, r, ball)
         if (i === hot || !i) {
           ctx.strokeStyle = color
@@ -171,11 +200,11 @@ namespace TreeSpace {
         if (top === undefined && i !== hot && i !== 0) continue
         const t = top ?? Math.max(2, Math.min(h - 24, y + r + 7))
         occupied.push([left, t, left + width, t + 21])
-        ctx.fillStyle = i === hot ? '#286585' : '#091329d9'
+        ctx.fillStyle = i === hot ? skin.focus : skin.label
         ctx.beginPath()
         ctx.roundRect(left, t, width, 21, 6)
         ctx.fill()
-        ctx.fillStyle = !i ? '#ffd8a6' : priority(i) || depth >= 0 ? '#ecfaff' : '#b3c5e3'
+        ctx.fillStyle = !i ? skin.accent : priority(i) || depth >= 0 ? skin.fg : skin.muted
         ctx.fillText(label, left + 6, t + 15)
       }
     }
@@ -304,6 +333,28 @@ namespace TreeSpace {
       draw()
     })
     observer.observe(canvas)
-    return () => observer.disconnect()
+    // DSH sets the skin on html and applies the selected palette on body.
+    const media = matchMedia('(prefers-color-scheme: dark)')
+    let frame = 0
+    function refresh() {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const next = palette(getComputedStyle(host))
+        if (next.bg === skin.bg && next.fg === skin.fg && next.brand === skin.brand) return
+        skin = next
+        if (w && h) draw()
+      })
+    }
+    const theme = new MutationObserver(refresh)
+    for (const element of [document.documentElement, document.body])
+      theme.observe(element, { attributes: true })
+    media.addEventListener('change', refresh)
+    return () => {
+      observer.disconnect()
+      theme.disconnect()
+      media.removeEventListener('change', refresh)
+      cancelAnimationFrame(frame)
+    }
   }
 }
