@@ -32,6 +32,7 @@ declare function createVaultUI(require: any): any
 .wt-stack{display:flex;flex-direction:column;gap:13px;width:100%;max-width:1060px;margin:0 auto;outline:0}
 .wt-panel{container-type:inline-size}
 /* spatial */
+.wt-panel .wt-community{max-width:100%;width:100%;margin:6px 0}
 .wt-network{width:100%;display:block;background:radial-gradient(var(--wt-line) .7px,transparent .8px) 0 0/16px 16px;border-radius:10px}
 .wt-network g{cursor:pointer}.wt-network .wt-leaf{stroke:var(--wt-line-strong);fill:var(--wt-bg)}.wt-network .wt-hub{fill:var(--wt-brand)}.wt-network g:hover rect,.wt-network g:focus rect{stroke:var(--wt-brand);stroke-width:2}
 .wt-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:12px;margin:14px 0}
@@ -417,16 +418,19 @@ declare function createVaultUI(require: any): any
       const [query, setQuery] = useState(''),
         [focus, choose] = useState(initial),
         [wide, toggle] = useState(false)
-      const hits = pages.filter((p) =>
-        (p.title + ' ' + p.id).toLowerCase().includes(query.trim().toLowerCase()),
+      const atlas: ReturnType<typeof Atlas.build> = React.useMemo(() => Atlas.build(pages), [pages])
+      const [cluster, setCluster] = useState(''),
+        [depth, setDepth] = useState(1),
+        [direction, setDirection] = useState('both')
+      const hits = pages.filter(
+        (p) =>
+          (!cluster || atlas.member(p.id) === cluster) &&
+          (p.title + ' ' + p.id).toLowerCase().includes(query.trim().toLowerCase()),
       )
       if (!pages.length) return card(placeholder('暂无页面，建立页面链接后即可浏览关系。'))
       const center = hits.find((p) => p.id === focus) || hits[0]
-      const neighbors = center
-        ? pages.filter(
-            (p) => p.id !== center.id && (center.edges.includes(p.id) || p.edges.includes(center.id)),
-          )
-        : []
+      const paths = atlas.paths(center?.id, direction, depth)
+      const neighbors = Array.from(paths.keys()).slice(1).map(atlas.page)
       const group = neighbors.slice(0, 16)
       const all = hits.slice(0, 40)
       if (center && !all.includes(center)) all[39] = center
@@ -526,6 +530,21 @@ declare function createVaultUI(require: any): any
             onChange: (e) => setQuery(e.target.value),
             placeholder: '查找页面',
           }),
+          h(
+            'select',
+            {
+              'aria-label': '知识社区',
+              className: 'wt-community',
+              value: cluster,
+              onChange: (e) => {
+                setCluster(e.target.value)
+                setQuery('')
+                toggle(true)
+              },
+            },
+            h('option', { value: '' }, '全部社区 · ' + atlas.groups.length),
+            ...atlas.groups.map((g) => h('option', { key: g.id, value: g.id }, g.title)),
+          ),
           ...windowed(hits, (p) =>
             h(
               'button',
@@ -563,7 +582,36 @@ declare function createVaultUI(require: any): any
                   ' 个反向引用' +
                   (!wide && neighbors.length > 16 ? ' · 图中显示前 16 个，列表显示全部' : ''),
               ),
-              row(mode(true, '立体空间'), mode(false, '经典平面')),
+              row(
+                mode(true, '立体空间'),
+                mode(false, '经典平面'),
+                !wide &&
+                  h(
+                    'select',
+                    {
+                      'aria-label': '关系方向',
+                      value: direction,
+                      onChange: (e) => setDirection(e.target.value),
+                    },
+                    ...Object.entries({
+                      both: '双向关联',
+                      out: '引用',
+                      in: '反向引用',
+                      evidence: '依据',
+                    }).map(([k, v]) => h('option', { key: k, value: k }, v)),
+                  ),
+                !wide &&
+                  h(
+                    'select',
+                    {
+                      'aria-label': '展开层数',
+                      value: depth,
+                      onChange: (e) => setDepth(+e.target.value),
+                    },
+                    ...[1, 2, 3].map((n) => h('option', { key: n, value: n }, n + ' 跳')),
+                  ),
+              ),
+              !wide && note('已找到 ' + neighbors.length + ' 个关联页面'),
               wide &&
                 note(
                   '当前显示 ' +
@@ -598,8 +646,8 @@ declare function createVaultUI(require: any): any
                         ...points.map((p) =>
                           h('line', {
                             key: 'edge-' + p.id,
-                            x1: 360,
-                            y1: 210,
+                            x1: points.find((v) => v.id === paths.get(p.id).at(-2))?.x ?? 360,
+                            y1: points.find((v) => v.id === paths.get(p.id).at(-2))?.y ?? 210,
                             x2: p.x,
                             y2: p.y,
                             stroke: 'var(--wt-line-strong)',
@@ -617,21 +665,27 @@ declare function createVaultUI(require: any): any
                     className: 'wt-pick',
                     onClick: () => {
                       setQuery('')
+                      setCluster('')
                       choose(p.id)
                     },
                   },
                   h(
                     'span',
                     { className: 'wt-chip' },
-                    center.evidenceEdges?.includes(p.id)
-                      ? '依据'
-                      : p.evidenceEdges?.includes(center.id)
-                        ? '支撑'
-                        : center.edges.includes(p.id)
-                          ? p.edges.includes(center.id)
-                            ? '双向'
-                            : '引用'
-                          : '被引用',
+                    paths.get(p.id)?.length > 2
+                      ? paths
+                          .get(p.id)
+                          .map((k) => atlas.page(k).title)
+                          .join(direction === 'in' ? ' ← ' : direction === 'both' ? ' — ' : ' → ')
+                      : center.evidenceEdges?.includes(p.id)
+                        ? '依据'
+                        : p.evidenceEdges?.includes(center.id)
+                          ? '支撑'
+                          : center.edges.includes(p.id)
+                            ? p.edges.includes(center.id)
+                              ? '双向'
+                              : '引用'
+                            : '被引用',
                   ),
                   p.title,
                 ),

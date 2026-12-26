@@ -15,3 +15,5 @@ dsh-knowledge、Basic Memory、skillre/dsh-wiki 仅作为设计参考。未复�
 ## Local Markdown vault
 
 The integrated vault under src/vault and its regression tests adapt vivy-dsh/dsh-wiki at 13e7423 (MIT as declared by its package manifest). Original DSH subject and audience helpers come from diva-dsh/plugins/_shared. Changes include native node:sqlite storage, shared host lifecycle and World Tree tab navigation. fswin 3.25.1108 is bundled for Windows file attribute checks under its MIT license.
+
+W3.1 从 [Tencent/WeKnora wikiGraphLayout.ts](https://github.com/Tencent/WeKnora/blob/b2d3bbe7e2da631fdeea2af72ec5ee961e894cea/frontend/src/views/knowledge/wiki/wikiGraphLayout.ts#L29-L89) 抽取 graphCommunities 至 vendor/weknora/communities.ts，移除模块导出供两套工作台共享。Copyright (C) 2026 Tencent. [MIT 主体声明](vendor/weknora/LICENSE)。

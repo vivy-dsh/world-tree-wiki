@@ -3,7 +3,9 @@ for (const f of ['index.html', 'style.css']) copyFileSync('web/' + f, 'dist/web/
 cpSync('examples', 'dist/examples', { recursive: true })
 
 cpSync('src/vault', 'dist/src/vault', { recursive: true, filter: (path) => !path.endsWith('ui.js') })
-const spatial = readFileSync('dist/web/spatial.js', 'utf8')
+const spatial = ['vendor/weknora/communities', 'web/atlas', 'web/spatial']
+  .map((f) => readFileSync('dist/' + f + '.js', 'utf8'))
+  .join('\n')
 const css = readFileSync('web/spatial.css', 'utf8')
 for (const [path, prefix] of [
   ['dist/web/app.js', spatial],

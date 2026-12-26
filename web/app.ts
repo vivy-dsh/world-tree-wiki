@@ -26,6 +26,7 @@ let library = 'default',
 let withModel = false
 let withKernel = false
 let current,
+  graphPages = [],
   graph = [],
   catalog = new Map(),
   mode = 'local',
@@ -366,6 +367,7 @@ async function refresh() {
   const q = $('search').value
   const data = await api('pages', { q })
   if (seq !== filter) return
+  graphPages = data.pages
   graph = data.graph
   $('count').textContent =
     (q ? '检索结果' : '知识目录') + ' · ' + data.pages.length + (mode === 'weknora' ? '（前 50 页）' : '')
@@ -544,7 +546,22 @@ $('graph').onclick = () => {
     if (space) detachSpace = TreeSpace.mount(holder, graph, current?.id, (id) => run(() => go(id)))
     else holder.replaceChildren(canvas)
   }
-  $('detail').append(...modes, holder)
+  const pages = graphPages
+  const atlas = Atlas.build(pages)
+  const community = document.createElement('select')
+  community.setAttribute('aria-label', '知识社区')
+  community.add(new Option('选择社区查看成员', ''))
+  for (const g of atlas.groups) community.add(new Option(g.title, g.id))
+  const members = el('details', '')
+  community.onchange = () => {
+    const list = pages.filter((p) => atlas.member(p.id) === community.value)
+    members.replaceChildren(
+      el('summary', '社区成员 · ' + list.length),
+      ...list.map((p) => button(p.title, () => go(p.id))),
+    )
+    members.open = true
+  }
+  $('detail').append(...modes, community, holder, members)
   render(TreeSpace.preferred())
 }
 $('evidence').onclick = () =>
@@ -565,6 +582,7 @@ async function start() {
   ticket++
   current = null
   catalog.clear()
+  graphPages = []
   graph = []
   generation++
   mode = $('source').value === 'weknora' ? 'weknora' : 'local'
