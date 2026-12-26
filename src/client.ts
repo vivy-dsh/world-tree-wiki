@@ -31,6 +31,7 @@ declare function createVaultUI(require: any): any
 .wt-body{flex:1;min-height:0;overflow:auto;padding:14px 20px 26px;scrollbar-gutter:stable}
 .wt-stack{display:flex;flex-direction:column;gap:13px;width:100%;max-width:1060px;margin:0 auto;outline:0}
 .wt-panel{container-type:inline-size}
+/* spatial */
 .wt-network{width:100%;display:block;background:radial-gradient(var(--wt-line) .7px,transparent .8px) 0 0/16px 16px;border-radius:10px}
 .wt-network g{cursor:pointer}.wt-network .wt-leaf{stroke:var(--wt-line-strong);fill:var(--wt-bg)}.wt-network .wt-hub{fill:var(--wt-brand)}.wt-network g:hover rect,.wt-network g:focus rect{stroke:var(--wt-brand);stroke-width:2}
 .wt-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:12px;margin:14px 0}
@@ -386,7 +387,26 @@ declare function createVaultUI(require: any): any
     function windowed(rows, render, key = 'rows') {
       return rows.length <= 120 ? rows.map(render) : [h(WindowRows, { key, rows, render })]
     }
+    function Spatial({ pages, active, go }) {
+      const host = useRef(null)
+      useEffect(() => TreeSpace.mount(host.current, pages, active, go), [pages, active, go])
+      return h('div', { className: 'wt-space', ref: host })
+    }
     function Graph({ pages, go, initial }) {
+      const [space, setSpace] = useState(TreeSpace.preferred)
+      const mode = (value, label) =>
+        h(
+          'button',
+          {
+            className: 'wt-btn' + (space === value ? ' wt-btn-primary' : ''),
+            'aria-pressed': space === value,
+            onClick: () => {
+              setSpace(value)
+              TreeSpace.remember(value)
+            },
+          },
+          label,
+        )
       const [query, setQuery] = useState(''),
         [focus, choose] = useState(initial),
         [wide, toggle] = useState(false)
@@ -402,6 +422,7 @@ declare function createVaultUI(require: any): any
         : []
       const group = neighbors.slice(0, 16)
       const all = hits.slice(0, 40)
+      if (center && !all.includes(center)) all[39] = center
       const columns = Math.min(4, Math.ceil(Math.sqrt(all.length)))
       const lines = Math.ceil(all.length / columns)
       const size = Math.max(350, lines * 84 + 60)
@@ -535,47 +556,52 @@ declare function createVaultUI(require: any): any
                   ' 个反向引用' +
                   (!wide && neighbors.length > 16 ? ' · 图中显示前 16 个，列表显示全部' : ''),
               ),
-              wide
-                ? h(
-                    React.Fragment,
-                    null,
-                    note(
-                      '当前显示 ' +
-                        overview.length +
-                        ' / ' +
-                        hits.length +
-                        ' 页，最多 40 页，可搜索缩小范围。',
-                    ),
-                    h(
-                      'svg',
-                      { className: 'wt-network', viewBox: '0 0 720 ' + size, 'aria-label': '全库图谱' },
-                      ...network.flat(),
-                      ...overview.map((p) => node(p, p.x, p.y, p.id === center.id)),
-                    ),
-                  )
-                : !neighbors.length
-                  ? placeholder('暂无关联，在正文中输入 [[页面名称]] 建立链接。')
-                  : h(
-                      'svg',
-                      {
-                        className: 'wt-network',
-                        viewBox: '0 0 720 420',
-                        'aria-label': '当前页面与相邻页面',
-                      },
-                      ...points.map((p) =>
-                        h('line', {
-                          key: 'edge-' + p.id,
-                          x1: 360,
-                          y1: 210,
-                          x2: p.x,
-                          y2: p.y,
-                          stroke: 'var(--wt-line-strong)',
-                          strokeWidth: 1.5,
-                        }),
+              row(mode(true, '立体空间'), mode(false, '经典平面')),
+              wide &&
+                note(
+                  '当前显示 ' +
+                    overview.length +
+                    ' / ' +
+                    hits.length +
+                    ' 页，最多 40 页，可搜索缩小范围。',
+                ),
+              space && (wide || neighbors.length)
+                ? h(Spatial, { pages: wide ? all : [center, ...group], active: center.id, go })
+                : wide
+                  ? h(
+                      React.Fragment,
+                      null,
+
+                      h(
+                        'svg',
+                        { className: 'wt-network', viewBox: '0 0 720 ' + size, 'aria-label': '全库图谱' },
+                        ...network.flat(),
+                        ...overview.map((p) => node(p, p.x, p.y, p.id === center.id)),
                       ),
-                      ...points.map((p) => node(p, p.x, p.y)),
-                      node(center, 360, 210, true),
-                    ),
+                    )
+                  : !neighbors.length
+                    ? placeholder('暂无关联，在正文中输入 [[页面名称]] 建立链接。')
+                    : h(
+                        'svg',
+                        {
+                          className: 'wt-network',
+                          viewBox: '0 0 720 420',
+                          'aria-label': '当前页面与相邻页面',
+                        },
+                        ...points.map((p) =>
+                          h('line', {
+                            key: 'edge-' + p.id,
+                            x1: 360,
+                            y1: 210,
+                            x2: p.x,
+                            y2: p.y,
+                            stroke: 'var(--wt-line-strong)',
+                            strokeWidth: 1.5,
+                          }),
+                        ),
+                        ...points.map((p) => node(p, p.x, p.y)),
+                        node(center, 360, 210, true),
+                      ),
               ...windowed(neighbors, (p) =>
                 h(
                   'button',

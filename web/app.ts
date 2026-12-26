@@ -77,7 +77,16 @@ function links(label, ids) {
   if (!ids.length) section.append(el('span', '暂无关联'))
   $('relations').append(section)
 }
+let detachSpace: (() => void) | undefined
+function clearSpace() {
+  detachSpace?.()
+  detachSpace = undefined
+}
+$('dialog').addEventListener('close', () => {
+  if (!$('dialog').open) clearSpace()
+})
 function showDialog(title) {
+  clearSpace()
   $('heading').textContent = title
   $('detail').replaceChildren()
   $('dialog').showModal()
@@ -517,7 +526,26 @@ $('graph').onclick = () => {
     }
     canvas.append(g)
   }
-  $('detail').append(graph.length ? canvas : el('p', '没有可展示的页面'))
+  if (!graph.length) return $('detail').append(el('p', '没有可展示的页面'))
+  const holder = document.createElement('div')
+  const modes = ['立体空间', '经典平面'].map((label, i) =>
+    button(label, () => {
+      TreeSpace.remember(!i)
+      render(!i)
+    }),
+  )
+  function render(space: boolean) {
+    clearSpace()
+    modes.forEach((b, i) => {
+      b.className = space === !i ? 'active' : ''
+      b.setAttribute('aria-pressed', String(space === !i))
+    })
+    holder.className = space ? 'wt-space' : ''
+    if (space) detachSpace = TreeSpace.mount(holder, graph, current?.id, (id) => run(() => go(id)))
+    else holder.replaceChildren(canvas)
+  }
+  $('detail').append(...modes, holder)
+  render(TreeSpace.preferred())
 }
 $('evidence').onclick = () =>
   run(async () => {

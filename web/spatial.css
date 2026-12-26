@@ -1,0 +1,52 @@
+.wt-space {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0d172e;
+  color: #d1e1fa;
+  margin: 10px 0;
+}
+.wt-space canvas {
+  display: block;
+  width: 100%;
+  height: clamp(310px, 53vh, 580px);
+  cursor: grab;
+  touch-action: none;
+  outline-offset: -3px;
+}
+.wt-space canvas:active {
+  cursor: grabbing;
+}
+.wt-space canvas:focus-visible {
+  outline: 2px solid #73ddfc;
+}
+.wt-camera {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 8px 12px;
+  border-top: 1px solid #ffffff19;
+}
+.wt-camera span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.wt-space .wt-camera button,
+#detail .wt-camera button {
+  height: 31px;
+  min-width: 31px;
+  padding: 0 9px;
+  background: #203453;
+  color: #eefaff;
+  cursor: pointer;
+  border: 1px solid #ffffff27;
+  border-radius: 8px;
+  margin: 0;
+  font-size: 14px;
+}
+.wt-space .wt-camera button:hover {
+  background: #305379;
+}
