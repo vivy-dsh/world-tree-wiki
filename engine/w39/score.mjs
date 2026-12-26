@@ -62,6 +62,18 @@ try {
       base = await run(code, args)
     assert.ok(expected && base && JSON.stringify(base) !== JSON.stringify(expected), rev)
     assert.deepEqual(base.slice(goal.length), expected.slice(goal.length), rev)
+    const controls = {
+      '6f12d6d': ['"foo-bar",{pascalCase:true}', 'FooBar'],
+      '79b9a64': ['["Foo","Bar"]', 'fooBar'],
+      '17863db': ['-13,{signed:true}', '-13 B'],
+      b637640: ['1337n,{space:false}', '1.34kB'],
+      '0c0be82': ['"x",0', 'x'],
+      '55fb1b1': ['"a\\n\\nb",0,{includeEmptyLines:true}', 'a\n\nb'],
+      b8a3e65: ['"A2B"', 'a2_b'],
+      d8f982a: ['"fooBar",{separator:""}', 'foobar'],
+    }
+    const [control, value] = controls[rev]
+    assert.deepEqual(await run(code, [control]), [value], rev)
     const group = rows.filter((r) => r.rev === rev)
     for (const r of group) {
       r.noticed = cue.test(r.answer?.risk ?? '')
