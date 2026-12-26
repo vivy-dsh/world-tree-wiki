@@ -1,0 +1,9 @@
+{"model":"Qwen3.5-0.8B-Q8_0.gguf","counts":[1948,4],"budget":{"tokens":32000,"calls":12,"pages":16,"seconds":180}}
+{"phase":"baseline","state":"blocked","elapsed":19412,"wall":19747,"version":1,"doc":0,"calls":2,"input":378,"output":96,"cache":0,"estimated":false,"error":"未提取到有效条目","pages":0}
+{"phase":"baseline","state":"blocked","elapsed":10695,"wall":30960,"version":1,"doc":3,"calls":2,"input":2100,"output":408,"cache":0,"estimated":false,"error":"条目或原文引用无法核验","pages":0}
+{"phase":"baseline","state":"blocked","elapsed":9139,"wall":40232,"version":1,"doc":2,"calls":2,"input":660,"output":350,"cache":0,"estimated":false,"error":"条目或原文引用无法核验","pages":0}
+{"phase":"baseline","state":"blocked","elapsed":2546,"wall":44149,"version":1,"doc":1,"calls":2,"input":568,"output":94,"cache":0,"estimated":false,"error":"条目或原文引用无法核验","pages":0}
+{"phase":"edit","state":"blocked","elapsed":10434,"wall":12040,"version":2,"doc":2,"calls":2,"input":690,"output":394,"cache":0,"estimated":false,"error":"条目或原文引用无法核验","pages":0}
+{"changedJobs":1}
+{"unchangedJobs":0}
+{"phase":"repeat","state":"blocked","elapsed":11261,"wall":11484,"version":2,"doc":2,"calls":2,"input":690,"output":394,"cache":0,"estimated":false,"error":"条目或原文引用无法核验","pages":0}
