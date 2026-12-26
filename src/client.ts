@@ -1285,6 +1285,7 @@ declare function createVaultUI(require: any): any
           ),
         )
       }
+      const [projectRoot, setProjectRoot] = useState('')
       const [folder, setFolder] = useState('')
       function directories() {
         return card(
@@ -1519,35 +1520,70 @@ declare function createVaultUI(require: any): any
               ),
             ),
           ),
-          group(
-            'Agent 访问权限',
-            '默认' + levels[data.mode] + ' · ' + data.grants.length + ' 个单独授权',
-            note('默认权限 · ' + levels[data.mode] + '。自治会话可以直接发布和撤销。'),
-            ...data.grants.map((g) =>
-              pick(g.actor, g.actor, levels[g.mode], () => {
-                scope(g.actor)
-                level(g.mode)
-              }),
-            ),
-            row(
-              input('私有会话 ID', actor, scope),
-              h(
-                'select',
-                { 'aria-label': '访问级别', value: mode, onChange: (e) => level(e.target.value) },
-                ...Object.entries(levels).map(([k, v]) => h('option', { key: k, value: k }, v)),
+          data.projectCapable &&
+            group(
+              '项目授权',
+              data.project
+                ? data.project.online
+                  ? '已绑定 · 主子 Agent 自治'
+                  : '目录已变化 · 暂停访问'
+                : '未绑定',
+              note(
+                '绑定后，项目根目录内受信任的主会话与委派 Agent 可直接读取本库、发布、裁决和回滚。绑定会清除原有会话授权。不会自动扫描源码或开放 Markdown 写权限。',
               ),
-              btn(
-                '保存授权',
-                async () => {
-                  const id = actor.trim()
-                  if (!id || id === '*') throw Error('请指定一个私有会话 ID')
-                  if (confirm('将 ' + id + ' 权限设为「' + levels[mode] + '」？'))
-                    await change('grant', { actor: id, mode })
-                },
-                true,
+              data.project
+                ? row(
+                    note(data.project.root),
+                    btn('撤销项目授权', async () => {
+                      if (confirm('停止项目访问，保留知识并关闭本库 Agent 权限？'))
+                        await change('project', { action: 'revoke', id: data.project.id })
+                    }),
+                  )
+                : row(
+                    input('项目根目录', projectRoot, setProjectRoot, '输入项目根目录绝对路径'),
+                    btn(
+                      '绑定项目',
+                      async () => {
+                        if (!projectRoot.trim()) throw Error('请填写项目路径')
+                        if (confirm('将本库交给该项目的受信任 Agent 自主管理并清除原有授权？')) {
+                          await change('project', { action: 'bind', root: projectRoot.trim() })
+                          setProjectRoot('')
+                        }
+                      },
+                      true,
+                    ),
+                  ),
+            ),
+          !data.project &&
+            group(
+              'Agent 访问权限',
+              '默认' + levels[data.mode] + ' · ' + data.grants.length + ' 个单独授权',
+              note('默认权限 · ' + levels[data.mode] + '。自治会话可以直接发布和撤销。'),
+              ...data.grants.map((g) =>
+                pick(g.actor, g.actor, levels[g.mode], () => {
+                  scope(g.actor)
+                  level(g.mode)
+                }),
+              ),
+              row(
+                input('私有会话 ID', actor, scope),
+                h(
+                  'select',
+                  { 'aria-label': '访问级别', value: mode, onChange: (e) => level(e.target.value) },
+                  ...Object.entries(levels).map(([k, v]) => h('option', { key: k, value: k }, v)),
+                ),
+                btn(
+                  '保存授权',
+                  async () => {
+                    const id = actor.trim()
+                    if (!id || id === '*') throw Error('请指定一个私有会话 ID')
+                    if (confirm('将 ' + id + ' 权限设为「' + levels[mode] + '」？'))
+                      await change('grant', { actor: id, mode })
+                  },
+                  true,
+                ),
               ),
             ),
-          ),
           group(
             '整理预算',
             '今天还可使用 ' + data.usage.remaining.toLocaleString() + ' Token',

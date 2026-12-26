@@ -63,6 +63,7 @@ export function openSpaces(file: string, seed = false) {
       const cloned = new DatabaseSync(location(id))
       try {
         cloned.exec("BEGIN IMMEDIATE;UPDATE policy SET mode='off',epoch=epoch+1; DELETE FROM grants;")
+        cloned.exec('DROP TABLE IF EXISTS project_binding')
         if (cloned.prepare("SELECT 1 FROM sqlite_master WHERE name='md_index'").get())
           cloned.exec('DELETE FROM md_index')
         if (cloned.prepare("SELECT 1 FROM sqlite_master WHERE name='mounts'").get())

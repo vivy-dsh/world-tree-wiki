@@ -771,7 +771,7 @@ async function settingsPanel() {
         ? '编纂模型 · ' + p.model + (p.managed ? '（本机按需启动）' : '（本机服务）')
         : '未配置编纂模型，仍可手动编辑和检索',
     ),
-    el('small', 'Agent 默认权限 · ' + policies[p.mode]),
+    el('small', p.project ? '项目自治 · ' + p.project.root : 'Agent 默认权限 · ' + policies[p.mode]),
   )
   box.append(
     el('h3', '连接本地文件夹'),
@@ -852,24 +852,55 @@ async function settingsPanel() {
     if (m.state !== 'revoked')
       box.append(button('撤权', () => confirm('隔离相关知识？') && manage({ action: 'revoke', id })))
   }
-  box = group('Agent 访问权限 · ' + policies[p.mode])
-  const scope = field(box, '私有会话 ID（* 表示所有私有主会话）', '*')
-  const select = field(box, '访问级别', '', 'select')
-  for (const [id, title] of Object.entries(policies)) select.add(new Option(title, id))
-  select.value = p.mode
-  const apply = button(
-    '保存授权',
-    async () => {
-      if (!confirm('修改 ' + scope.value + ' 的权限？设置 * 将清除单独授权。自治允许直接改写并撤销。'))
-        return
-      await api('grant', {}, { mode: select.value, actor: scope.value })
-      await updatePolicy()
-      await settingsPanel()
-    },
-    'primary',
-  )
-  box.append(el('p', '新库默认禁止 Agent 访问。自治仅限已授权范围。资料不会自动发送给模型。'), apply)
-  for (const g of p.grants) box.append(el('p', g.actor + ' · ' + policies[g.mode]))
+  if (p.projectCapable) {
+    box = group('项目授权 · ' + (p.project ? (p.project.online ? '已绑定' : '暂停访问') : '未绑定'))
+    box.append(
+      el('p', '受信任的主会话和委派 Agent 可直接发布和撤销。绑定会清除原有会话权限，不自动扫描源码。'),
+    )
+    const project = field(box, '项目根目录', p.project?.root ?? '')
+    project.disabled = !!p.project
+    box.append(
+      button(p.project ? '撤销项目授权' : '绑定项目', async () => {
+        if (
+          !confirm(
+            p.project
+              ? '撤销项目并关闭本库 Agent 访问？'
+              : '允许项目 Agent 自主管理本库并清除现有会话授权？',
+          )
+        )
+          return
+        await api(
+          'project',
+          {},
+          p.project
+            ? { action: 'revoke', id: p.project.id }
+            : { action: 'bind', root: project.value.trim() },
+        )
+        await updatePolicy()
+        await settingsPanel()
+      }),
+    )
+  }
+  if (!p.project) {
+    box = group('Agent 访问权限 · ' + policies[p.mode])
+    const scope = field(box, '私有会话 ID（* 表示所有私有主会话）', '*')
+    const select = field(box, '访问级别', '', 'select')
+    for (const [id, title] of Object.entries(policies)) select.add(new Option(title, id))
+    select.value = p.mode
+    const apply = button(
+      '保存授权',
+      async () => {
+        if (!confirm('修改 ' + scope.value + ' 的权限？设置 * 将清除单独授权。自治允许直接改写并撤销。'))
+          return
+        await api('grant', {}, { mode: select.value, actor: scope.value })
+        await updatePolicy()
+        await settingsPanel()
+      },
+      'primary',
+    )
+    box.append(el('p', '新库默认禁止 Agent 访问。自治仅限已授权范围。资料不会自动发送给模型。'), apply)
+    for (const g of p.grants) box.append(el('p', g.actor + ' · ' + policies[g.mode]))
+  }
   box = group('知识库与备份 · ' + p.backups.length + ' 份')
   const title = field(box, '新库名称')
   async function create(backup?: string) {

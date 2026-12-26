@@ -50,6 +50,7 @@ export function createHandler(
   env: NodeJS.ProcessEnv = {},
   prefix = '',
   model: import('./extract.ts').Model = localModel(env),
+  subject?: () => Promise<string>,
 ) {
   let remote
   try {
@@ -102,6 +103,7 @@ export function createHandler(
           if (action === 'settings')
             return send({
               ...local.settings(),
+              projectCapable: !!subject,
               mounts: local.files.list(),
               model: model?.name ?? null,
               managed: !!model?.request,
@@ -118,6 +120,7 @@ export function createHandler(
             'mounts',
             'markdown',
             'grant',
+            'project',
             'backup',
             'apply',
             'revert',
@@ -139,6 +142,10 @@ export function createHandler(
               return send(local.jobs.resume(body.id, model, undefined, body.action === 'publish'))
             fail(400, '未知任务动作')
           }
+          if (action === 'project')
+            return send(
+              local.projects.manage(body, body?.action === 'bind' ? await subject?.() : undefined),
+            )
           if (action === 'grant') return send(local.configure(body.mode, body.actor))
           if (action === 'backup') return send(spaces.backup(libraryId))
           if (action === 'resolve') return send(local.resolve(body.ref, body.historical === true))

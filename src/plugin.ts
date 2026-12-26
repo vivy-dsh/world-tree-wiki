@@ -1,3 +1,5 @@
+import { projectCaller } from './project.ts'
+import { resolveSubject } from './vault/shared/subject.mjs'
 import { personalSession } from './vault/wiki/host.mjs'
 import { attachVault } from './vault/attach.mjs'
 import { managed } from './managed.ts'
@@ -106,7 +108,19 @@ function owner(ctx: Host, agent?: Agent, listing = false) {
   }
   return local
 }
-function provider(ctx: Host, spaces: Spaces, active: () => boolean, model: import('./extract.ts').Model) {
+async function subject(ctx: Host) {
+  try {
+    return await resolveSubject({ webServer: ctx.webServer, attempts: 1 })
+  } catch {
+    fail(403, '无法核验安装身份，请确认 DSH 主体服务可用')
+  }
+}
+export function provider(
+  ctx: Host,
+  spaces: Spaces,
+  active: () => boolean,
+  model: import('./extract.ts').Model,
+) {
   const text = { type: 'string' },
     integer = { type: 'integer', minimum: 0 },
     obj = { type: 'object' },
@@ -176,20 +190,28 @@ function provider(ctx: Host, spaces: Spaces, active: () => boolean, model: impor
         render: (_, v) => [{ type: 'text', text: v.text }],
       },
       async execute(a, exec) {
+        if (!active() || !exec?.agent?.session) fail(403, '仅限本机私有会话')
+        const db = spaces.get(a?.libraryId)
+        const binding = db.projects.get()
+        const rootAgent = binding ? projectCaller(ctx, exec.agent, binding, owner) : undefined
         const valid = () =>
           active() &&
-          owner(ctx, exec?.agent) &&
+          (binding
+            ? !!rootAgent && projectCaller(ctx, exec.agent, binding, owner) === rootAgent
+            : owner(ctx, exec.agent)) &&
           (!['draft', 'commit', 'revert', 'compile'].includes(cap) ||
             process.env.DIVA_WORK_CONTEXT !== '1')
-        if (!valid()) fail(403, '仅限本机私有会话')
+        if (!valid() || (binding && binding.subject !== (await subject(ctx))))
+          fail(403, '仅限本机私有会话或获授权项目')
+
         if (
           !a ||
           Object.keys(a).some((k) => !Object.hasOwn(properties, k)) ||
           required.some((k) => !Object.hasOwn(a, k))
         )
           fail(400, '参数无效')
-        const db = spaces.get(a.libraryId)
         const inScope = () =>
+          !!binding ||
           !db.files.hasMounts() ||
           (!!exec.agent.ctx?.get &&
             personalSession(
@@ -204,6 +226,8 @@ function provider(ctx: Host, spaces: Spaces, active: () => boolean, model: impor
         const actor = {
           id,
           epoch: db.policy(id).epoch,
+          project: binding?.id,
+          rootAgent,
           call: String(exec.toolCallId ?? exec.callId ?? randomUUID()),
           valid: () => valid() && inScope(),
         }
@@ -276,7 +300,7 @@ function provider(ctx: Host, spaces: Spaces, active: () => boolean, model: impor
     }
   })
   function getAll(agent?: Agent) {
-    if (!active() || (agent?.session && !owner(ctx, agent, true))) return []
+    if (!active()) return []
     if (!agent?.session) return tools
     return tools.filter((_, i) =>
       spaces.list().some((r) => {
@@ -286,6 +310,9 @@ function provider(ctx: Host, spaces: Spaces, active: () => boolean, model: impor
         if (process.env.DIVA_WORK_CONTEXT === '1' && !['read', 'evidence', 'history'].includes(cap))
           return false
         try {
+          const binding = db.projects.get()
+          if (binding) return !!projectCaller(ctx, agent, binding, owner, true)
+          if (!owner(ctx, agent, true)) return false
           db.authorize({ id, epoch: db.policy(id).epoch }, cap)
           return true
         } catch {
@@ -326,6 +353,7 @@ export function apply(ctx: Host) {
     },
     prefix,
     model,
+    () => subject(ctx),
   )
   let active = true
   let dispose: (() => void) | undefined

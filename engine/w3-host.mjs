@@ -1,0 +1,169 @@
+import { createRequire } from 'node:module'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import assert from 'node:assert/strict'
+import { openSpaces } from '../dist/src/space.js'
+import { managed } from '../dist/src/managed.js'
+import { provider } from '../dist/src/plugin.js'
+const base = resolve(process.argv[2] ?? '../diva-dsh/deepseek-harness/packages')
+const dir = join(base, 'subagent/subagent')
+const req = createRequire(join(dir, 'package.json'))
+const load = (name) => import(pathToFileURL(req.resolve('@deepseek-ai/' + name)))
+const file = (name) => import(pathToFileURL(join(base, name)))
+const { Context } = await load('cordis'),
+  { default: Loop } = await load('dsh-agent-loop')
+const { mountAgentLoopTestDependencies } = await load('dsh-agent-loop-testkit')
+const { default: Subs } = await file('subagent/subagent/lib/index.js')
+const spawn = await file('subagent/subagent-spawn-in-process/lib/index.js')
+const { mountWorkingDirectoryFixture } = await file(
+  'subagent/subagent/tests/working-directory-fixture.ts',
+)
+const { MockAdapter } = await file('core/agent-loop/tests/mock-adapter.ts')
+const ctx = new Context()
+const model = process.env.WORLD_TREE_LIVE_CONFIG ? managed(process.env.WORLD_TREE_LIVE_CONFIG) : null
+async function decide(agent, source) {
+  if (!model) return '# Decision\n\n' + agent.id
+  const response = await model.request({
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(90000),
+    body: JSON.stringify({
+      model: model.name,
+      temperature: 0,
+      max_tokens: 128,
+      messages: [
+        {
+          role: 'user',
+          content:
+            'You are ' +
+            agent.id +
+            '. Choose world_tree_apply to publish the exact sentence naming the required database or skip if unsupported. Source: ' +
+            source +
+            ' Copy the sentence after # Policy VERBATIM into body, including the name of the database. Return JSON with keys action and body.',
+        },
+      ],
+      response_format: {
+        type: 'json_schema',
+        json_schema: {
+          name: 'decision',
+          strict: true,
+          schema: {
+            type: 'object',
+            properties: {
+              action: { type: 'string', enum: ['world_tree_apply', 'skip'] },
+              body: { type: 'string' },
+            },
+            required: ['action', 'body'],
+            additionalProperties: false,
+          },
+        },
+      },
+    }),
+  })
+  const reply = await response.json()
+  const result = JSON.parse(reply.choices[0].message.content)
+  console.log(model.name, result.action, reply.usage.total_tokens)
+  assert.equal(result.action, 'world_tree_apply')
+  assert.match(result.body, /sqlite/i)
+  return '# Decision\n\n' + result.body
+}
+const spaces = openSpaces(join(mkdtempSync(join(tmpdir(), 'wt-w3-')), 'library.sqlite'))
+const db = spaces.get()
+process.env.DSH_SUBJECT_ID = 'subject_' + crypto.randomUUID()
+try {
+  await mountAgentLoopTestDependencies(ctx)
+  await ctx.plugin(Loop, {})
+  await mountWorkingDirectoryFixture(ctx)
+  await ctx.plugin(Subs)
+  await ctx.plugin(spawn, { providerName: 'spawn' })
+  ctx.llm.registerAdapter(['mock'], new MockAdapter(['hang']))
+  const parent = await ctx.agentLoop.create(
+    'session-main',
+    { provider: 'mock', model: 'mock' },
+    { cwd: process.cwd() },
+  )
+  parent.session.append(
+    'user/message',
+    { source: { kind: 'user', rpcId: 'local' }, content: [{ type: 'text', text: 'project' }] },
+    { surfaceOp: 'append' },
+  )
+  const controller = new AbortController()
+  const activation = await ctx.subagents.startActivation({
+    provider: 'spawn',
+    label: 'w3',
+    parent,
+    prompt: [{ type: 'text', text: 'verify project' }],
+    signal: controller.signal,
+    delivery: 'caller',
+  })
+  const child = ctx.agents.get(activation.childId)
+  try {
+    console.log(
+      'runtime',
+      parent.session.header.isSeeded,
+      child?.session.header.isSeeded,
+      child?.session.header.origin,
+      ctx.subagents.rootOf(child) === parent,
+    )
+    const tools = provider(ctx, spaces, () => true, null)
+    db.save({ id: 'source', version: 0, body: '# Policy\n\nUse SQLite.' })
+    const { project } = db.projects.manage(
+      { action: 'bind', root: process.cwd() },
+      process.env.DSH_SUBJECT_ID,
+    )
+    const call = async (agent, name, input) => {
+      const t = tools.get('world_tree_' + name, agent)
+      assert.ok(t, 'missing ' + name + ' for ' + agent.id)
+      return JSON.parse((await t.execute(input, { agent })).text)
+    }
+    const evidence = (await call(parent, 'evidence', { query: 'SQLite' }))[0].ref
+    const edit = (agent, expected, id, body) =>
+      call(agent, 'apply', {
+        reason: 'W3 integration',
+        evidence: [evidence],
+        idempotencyKey: id,
+        changes: [
+          {
+            op: expected ? 'update' : 'create',
+            ...(expected ? { pageId: 'decision' } : { slug: 'decision' }),
+            body,
+            expected,
+          },
+        ],
+      })
+    const body = await decide(parent, (await call(parent, 'read', { id: 'source' })).body)
+    const next = (await decide(child, (await call(child, 'read', { id: 'source' })).body)) + '\n\nChild'
+    const first = await edit(parent, 0, 'one', body)
+    const second = await edit(child, 1, 'two', next)
+    assert.equal(second.actor, child.id)
+    assert.equal(second.rootAgent, parent.id)
+    assert.equal((await edit(child, 1, 'two', next)).operationId, second.operationId)
+    await assert.rejects(edit(parent, 1, 'three', 'Stale'), { status: 409 })
+    await edit(parent, 2, 'four', '# Decision\n\nBoth')
+    await assert.rejects(
+      call(child, 'revert', {
+        operationId: first.operationId,
+        reason: 'stale',
+        idempotencyKey: 'rollback',
+      }),
+      { status: 409 },
+    )
+    const read = tools.get('world_tree_read', child)
+    await ctx.workingDirectory.set(child, tmpdir())
+    await assert.rejects(read.execute({ id: 'decision' }, { agent: child }), { status: 403 })
+    await ctx.workingDirectory.set(child, process.cwd())
+    db.projects.manage({ action: 'revoke', id: project.id })
+    await assert.rejects(read.execute({ id: 'decision' }, { agent: child }), { status: 403 })
+    assert.equal(tools.getAll(parent).length, 0)
+    console.log('DSH project checks passed')
+  } finally {
+    controller.abort()
+    await activation.dispose?.()
+  }
+} finally {
+  model?.close()
+  spaces.close()
+  await ctx.fiber.dispose()
+}

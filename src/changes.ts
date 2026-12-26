@@ -1,7 +1,15 @@
+import { projectStore } from './project.ts'
 import { createHash, randomUUID } from 'node:crypto'
 import { fail } from './library.ts'
 export const digest = (s: string) => createHash('sha256').update(s).digest('hex')
-export type Actor = { id: string; epoch: number; call?: string; valid?: () => boolean }
+export type Actor = {
+  id: string
+  epoch: number
+  call?: string
+  valid?: () => boolean
+  project?: string
+  rootAgent?: string
+}
 export const human: Actor = { id: 'owner', epoch: 0 }
 const modes = ['off', 'read', 'draft', 'auto']
 const rank = { read: 1, evidence: 1, draft: 2, history: 3, commit: 3, compile: 3, revert: 3 }
@@ -103,7 +111,9 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
   function event(actor: string, action: string, detail: string) {
     db.prepare('INSERT INTO events(actor,action,detail) VALUES(?,?,?)').run(actor, action, detail)
   }
+  const projects = projectStore(db, tx, event)
   function configure(mode: string, actor = '*') {
+    if (projects.get()) fail(409, '已启用项目授权，请先撤销项目绑定')
     if (!modes.includes(mode) || typeof actor !== 'string' || !actor.trim() || actor.length > 180)
       fail(400, '授权参数无效')
     return tx(() => {
@@ -121,6 +131,18 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
     if (actor === human) return
     if (actor.id === 'owner' || actor.id === 'legacy' || actor.id === '*') fail(403, '无效主体')
     const p = policy(actor.id)
+    const binding = projects.get()
+    if (binding || actor.project) {
+      if (
+        binding &&
+        actor.project === binding.id &&
+        actor.valid &&
+        actor.rootAgent &&
+        actor.epoch === p.epoch
+      )
+        return
+      fail(403, '项目授权无效')
+    }
     if (actor.epoch !== p.epoch || modes.indexOf(p.mode) < rank[cap]) fail(403, '库授权不足或已经变更')
   }
   function record(
@@ -139,6 +161,8 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
       libraryId,
       actor: by,
       call: actor.call,
+      project: actor.project,
+      rootAgent: actor.rootAgent,
       action,
       reason,
       evidence,
@@ -474,7 +498,9 @@ export function changes(db, libraryId: string, { validate, snapshot, revision },
     event,
     authorize,
     validateNames,
+    projects,
     settings: () => ({
+      project: projects.view(),
       ...policy(),
       grants: db.prepare('SELECT * FROM grants').all(),
       events: db.prepare('SELECT * FROM events ORDER BY rowid DESC LIMIT 50').all(),
