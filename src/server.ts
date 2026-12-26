@@ -97,6 +97,7 @@ export function createHandler(
       if (scoped) {
         const action = scoped[2]
         if (req.method === 'GET') {
+          if (action === 'source-map') return send(local.projects.map(url.searchParams.get('q') ?? ''))
           if (action === 'mounts') return send(local.files.list())
           if (action === 'jobs') return send(local.jobs.list())
           if (action === 'job') return send(local.jobs.read(url.searchParams.get('id')))

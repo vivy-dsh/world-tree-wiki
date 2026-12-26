@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
 import { mkdtempSync, renameSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -83,4 +84,23 @@ test('restored knowledge does not inherit project grants', (t) => {
   assert.equal(restored.projects.view(), null)
   assert.equal(restored.policy().mode, 'off')
   assert.equal(db.projects.view().id, project.id)
+})
+
+test('source permissions are independent and imports identify source and revision', async (t) => {
+  const { db, root, project, child, tools } = setup(t)
+  const change = (enabled) =>
+    db.projects.manage({ action: 'sources', kind: 'code', enabled, id: project.id })
+  assert.throws(() => db.projects.map(''), { status: 403 })
+  writeFileSync(join(root, 'entry.ts'), "import {b} from './b.js'\nconst x = require(dynamic)")
+  writeFileSync(join(root, 'b.ts'), 'export const b=1')
+  change(true)
+  const tool = tools.get('world_tree_dependencies', child)
+  const read = async () => JSON.parse((await tool.execute({ query: 'b.ts' }, { agent: child })).text)
+  const r = await read()
+  assert.equal(r.links[0].from, 'entry.ts')
+  assert.equal(r.links[0].line, 1)
+  assert.equal(r.links[0].digest.length, 64)
+  assert.equal(r.history.length, 0)
+  change(false)
+  await assert.rejects(read(), { status: 403 })
 })

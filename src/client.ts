@@ -1285,6 +1285,8 @@ declare function createVaultUI(require: any): any
           ),
         )
       }
+      const [fileQuery, setFileQuery] = useState('')
+      const [relations, setRelations] = useState(null)
       const [projectRoot, setProjectRoot] = useState('')
       const [folder, setFolder] = useState('')
       function directories() {
@@ -1531,10 +1533,59 @@ declare function createVaultUI(require: any): any
               note(
                 '绑定后，项目根目录内受信任的主会话与委派 Agent 可直接读取本库、发布、裁决和回滚。绑定会清除原有会话授权。不会自动扫描源码或开放 Markdown 写权限。',
               ),
+              data.project &&
+                (data.project.code || data.project.git) &&
+                h(
+                  'details',
+                  { className: 'wt-fold' },
+                  h('summary', null, '查看项目关系'),
+                  row(
+                    input('项目文件名', fileQuery, setFileQuery, '例如 auth.ts'),
+                    btn('查找依赖', async () =>
+                      setRelations(await get('source-map?q=' + encodeURIComponent(fileQuery))),
+                    ),
+                  ),
+                  relations &&
+                    note(
+                      relations.files +
+                        ' 个文件 · ' +
+                        relations.total +
+                        ' 个依赖 · 跳过 ' +
+                        relations.skipped +
+                        ' 个文件' +
+                        (relations.limited ? ' · 已达扫描上限' : ''),
+                    ),
+                  ...(relations?.links ?? []).map((x) =>
+                    note(x.from + ' 第 ' + x.line + ' 行 → ' + x.to),
+                  ),
+                  ...(relations?.history ?? []).map((x) =>
+                    note('共同变更线索 ' + x.commit.slice(0, 8) + ' · ' + x.paths.join('、')),
+                  ),
+                ),
               data.project
                 ? row(
                     note(data.project.root),
+                    ...[
+                      ['code', '源码依赖'],
+                      ['git', 'Git 历史'],
+                    ].map(([kind, label]) =>
+                      btn((data.project[kind] ? '关闭' : '启用') + label, async () => {
+                        const enabled = !data.project[kind]
+                        if (
+                          enabled &&
+                          !confirm(
+                            kind === 'git'
+                              ? '只读查看最近 50 个提交的共同变更路径，可能包含已删除文件名。'
+                              : '允许受信任的项目 Agent 按需读取 JS/TS 文件，提取相对依赖和行号？',
+                          )
+                        )
+                          return
+                        setRelations(null)
+                        await change('project', { action: 'sources', id: data.project.id, kind, enabled })
+                      }),
+                    ),
                     btn('撤销项目授权', async () => {
+                      setRelations(null)
                       if (confirm('停止项目访问，保留知识并关闭本库 Agent 权限？'))
                         await change('project', { action: 'revoke', id: data.project.id })
                     }),

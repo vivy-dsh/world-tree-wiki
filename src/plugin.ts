@@ -126,6 +126,12 @@ export function provider(
     obj = { type: 'object' },
     list = { type: 'array', items: obj }
   const specs = [
+    [
+      'dependencies',
+      'Trace local JS/TS imports, reverse dependencies and recent Git co-changes (weak clues only). Query with a file name.',
+      { query: text },
+      'read',
+    ],
     ['search', 'Find pages including explicit neighbors', { query: text }, 'read'],
     [
       'read',
@@ -235,6 +241,8 @@ export function provider(
         db.files.configure(db.jobs, model)
         async function run() {
           switch (key) {
+            case 'dependencies':
+              return db.projects.map(a.query)
             case 'markdown':
               return db.files.mutate(a.request, actor.id)
             case 'search':
@@ -311,6 +319,7 @@ export function provider(
           return false
         try {
           const binding = db.projects.get()
+          if (specs[i][0] === 'dependencies' && !binding) return false
           if (binding) return !!projectCaller(ctx, agent, binding, owner, true)
           if (!owner(ctx, agent, true)) return false
           db.authorize({ id, epoch: db.policy(id).epoch }, cap)

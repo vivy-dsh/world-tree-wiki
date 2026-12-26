@@ -1,3 +1,4 @@
+import { sourceMap } from './source-map.ts'
 import { randomUUID } from 'node:crypto'
 import { realpathSync, statSync } from 'node:fs'
 import { isAbsolute, relative, parse } from 'node:path'
@@ -15,6 +16,11 @@ export function projectStore(db: DatabaseSync, tx, event) {
   db.exec(
     'CREATE TABLE IF NOT EXISTS project_binding(single INTEGER PRIMARY KEY CHECK(single=1),id TEXT,root TEXT,identity TEXT,subject TEXT)',
   )
+  db.exec('CREATE TABLE IF NOT EXISTS project_sources(id TEXT PRIMARY KEY,code INTEGER,git INTEGER)')
+  const flags = (id: string) =>
+    db.prepare('SELECT code,git FROM project_sources WHERE id=?').get(id) as
+      | { code: number; git: number }
+      | undefined
   const get = () =>
     db.prepare('SELECT id,root,identity,subject FROM project_binding').get() as
       | { id: string; root: string; identity: string; subject: string }
@@ -26,7 +32,7 @@ export function projectStore(db: DatabaseSync, tx, event) {
     try {
       online = directory(b.root).identity === b.identity
     } catch {}
-    return { id: b.id, root: b.root, online }
+    return { id: b.id, root: b.root, online, code: !!flags(b.id)?.code, git: !!flags(b.id)?.git }
   }
   function manage(request, subject?: string) {
     return tx(() => {
@@ -43,15 +49,30 @@ export function projectStore(db: DatabaseSync, tx, event) {
         const id = randomUUID()
         db.prepare('INSERT INTO project_binding VALUES(1,?,?,?,?)').run(id, d.root, d.identity, subject)
         event('owner', 'project-bind', id)
+      } else if (request?.action === 'sources' && old && request.id === old.id) {
+        if (!['code', 'git'].includes(request.kind) || typeof request.enabled !== 'boolean')
+          fail(400, '无效的项目来源')
+        const next = { code: 0, git: 0, ...flags(old.id), [request.kind]: Number(request.enabled) }
+        db.prepare('INSERT OR REPLACE INTO project_sources VALUES(?,?,?)').run(
+          old.id,
+          next.code,
+          next.git,
+        )
+        event('owner', 'project-source', old.id + ' ' + request.kind + ' ' + request.enabled)
       } else if (request?.action === 'revoke' && old && old.id === request.id) {
-        db.exec('DELETE FROM project_binding')
+        db.exec('DELETE FROM project_sources;DELETE FROM project_binding')
         event('owner', 'project-revoke', old.id)
       } else fail(409, '项目绑定已变更，请刷新')
       db.exec("UPDATE policy SET mode='off',epoch=epoch+1; DELETE FROM grants")
       return { project: view() }
     })
   }
-  return { get, view, manage }
+  function map(query: string) {
+    const b = view()
+    if (!b?.online) fail(403, '需要有效的项目绑定')
+    return sourceMap(b, query)
+  }
+  return { get, view, manage, map }
 }
 
 // Check the live runtime tree on every use, including queued compilation commits.

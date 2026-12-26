@@ -859,6 +859,46 @@ async function settingsPanel() {
     )
     const project = field(box, '项目根目录', p.project?.root ?? '')
     project.disabled = !!p.project
+    if (p.project) {
+      for (const [kind, title] of [
+        ['code', '源码依赖'],
+        ['git', 'Git 历史'],
+      ]) {
+        const enabled = !p.project[kind]
+        box.append(
+          button((enabled ? '启用' : '关闭') + title, async () => {
+            if (
+              enabled &&
+              !confirm(
+                kind === 'git'
+                  ? '允许查看最近 50 个提交的共同变更路径，包含已删除文件名？'
+                  : '允许只读解析项目 JS/TS 静态依赖？',
+              )
+            )
+              return
+            await api('project', {}, { action: 'sources', id: p.project.id, kind, enabled })
+            await settingsPanel()
+          }),
+        )
+      }
+      if (p.project.code || p.project.git) {
+        const q = field(box, '项目文件名', '')
+        const output = el('div', '')
+        box.append(
+          button('查找依赖', async () => {
+            const r = await api('source-map', { q: q.value })
+            output.replaceChildren(
+              el('p', r.total + ' 个依赖' + (r.limited ? ' · 扫描受限' : '')),
+              ...r.links.map((l) => el('p', l.from + ' 第 ' + l.line + ' 行 → ' + l.to)),
+              ...r.history.map((x) =>
+                el('p', '共同变更线索 ' + x.commit.slice(0, 8) + ' · ' + x.paths.join('、')),
+              ),
+            )
+          }),
+          output,
+        )
+      }
+    }
     box.append(
       button(p.project ? '撤销项目授权' : '绑定项目', async () => {
         if (
