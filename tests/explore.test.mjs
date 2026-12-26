@@ -23,3 +23,24 @@ test('find missing reverse links without losing exact snippet or exceeding respo
   assert.equal(db.explore({ task: 'absentMarker' }).items.length, 0)
   assert.ok(db.explore({ task: 'absentMarker', concepts: ['sessionRefresh'] }).items.length)
 })
+
+test('corpus context bridges distinct names and ambiguous topic merges require specific sources', (t) => {
+  const db = openLibrary(':memory:', false)
+  t.after(() => db.close())
+  for (const [id, body] of [
+    ['one', '# Mercury\nOrbit speed vector rotation'],
+    ['two', '# Mercury\nWeather gauge pressure'],
+    ['three', '# Hermes\nvector rotation motion'],
+    ['four', '# Fourth\nempty'],
+  ])
+    db.save({ id, version: 0, body })
+  const hits = db.explore({ task: 'Orbit', semantic: true })
+  assert.ok(hits.items.find((p) => p.id === 'three').reason.includes('语境'))
+  assert.equal(hits.items.find((p) => p.id === 'one').identity, 'one')
+  const claims = db.topics.prepare({ id: 'summary', query: 'Mercury' })
+  assert.equal(claims.length, 2)
+  const req = { id: 'summary', expected: 0, claims, reason: 'test', idempotencyKey: 'ambiguous' }
+  assert.throws(() => db.topics.publish(req), { status: 409 })
+  db.topics.publish({ ...req, confirmIds: ['one', 'two'] })
+  assert.equal(db.read('summary').meta.claims.length, 2)
+})

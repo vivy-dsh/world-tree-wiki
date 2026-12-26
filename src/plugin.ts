@@ -136,12 +136,14 @@ export function provider(
     ],
     [
       'explore',
-      'Discover missed pages, reverse links and shared references. Supply a short task, optional known page ids, entry, concepts and budget (128-8192). Verify candidates before use.',
+      'Discover missed pages, reverse links and shared references. Supply a short task, optional known page ids, entry, concepts and budget (128-8192). Set semantic=true for local context similarity. Use scope to select a ruling. Verify identities before use.',
       {
         task: text,
         known: { type: 'array', items: text },
         concepts: { type: 'array', items: text },
         entry: text,
+        semantic: { type: 'boolean' },
+        scope: text,
         budget: integer,
       },
       'read',
@@ -180,7 +182,7 @@ export function provider(
     ],
     [
       'topic',
-      'Create or refresh a topic with exact original quotes. request: {id,expected,claims:[{quote,ref}],reason,idempotencyKey,decision?:{index:zeroBasedWinner,scope,from:ISODate,until?:ISODate}}. Re-read after version conflict.',
+      'Create or refresh a topic with exact original quotes. request: {id,expected,claims:[{quote,ref}],reason,idempotencyKey,decision?:{index:zeroBasedWinner,scope,from:ISODate,until?:ISODate}}. On ambiguous names, compare sources and pass confirmIds with verified page ids only. Re-read after version conflict.',
       { request: obj },
       'commit',
     ],
@@ -279,7 +281,12 @@ export function provider(
             case 'markdown':
               return db.files.mutate(a.request, actor.id)
             case 'explore':
-              return db.explore(a)
+              return db.explore({
+                ...a,
+                known: [...new Set([...(a.known ?? []), ...(flow?.ignored(exec.agent, db) ?? [])])].slice(
+                  -32,
+                ),
+              })
             case 'search':
               if (typeof a.query !== 'string' || a.query.length > 256) fail(400, '查询无效')
               return db.search(a.query).slice(0, 12)
@@ -301,8 +308,11 @@ export function provider(
               return db.stage(a, actor)
             case 'evidence':
               return a.ref ? db.resolve(a.ref) : db.evidence(a.query ?? '', null).slice(0, 12)
-            case 'compile':
-              return db.jobs.start(a, model, actor)
+            case 'compile': {
+              const job = await db.jobs.start(a, model, actor)
+              flow?.compiled(exec.agent, db, job.id)
+              return job
+            }
             case 'job': {
               if (a.action === 'read') return db.jobs.read(a.id, actor)
               if (a.action === 'cancel') return db.jobs.cancel(a.id, actor)
@@ -407,6 +417,7 @@ export function apply(ctx: Host) {
     prefix,
     model,
     () => subject(ctx),
+    () => ctx.get('assistantTodo'),
   )
   let active = true
   let dispose: (() => void) | undefined

@@ -28,6 +28,7 @@ function parse(id: string, body: string) {
   }
 }
 
+import { tickets } from './tickets.ts'
 export function openLibrary(file: string, seed = true, libraryId = 'default', legacy = true) {
   const db = new DatabaseSync(file)
   migrate(db, file)
@@ -315,6 +316,7 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
     jobs,
     files,
     topics: topicService,
+    tickets: tickets(db, ops, snapshot),
     ...wiki,
     ...ops,
     libraryId,

@@ -169,13 +169,26 @@ async function openPage(id) {
         if (!claims.length) return $('detail').append(el('p', '未找到可发布的原句'))
         $('detail').append(
           el('p', '更换来源后，原裁决仅保留在历史中。'),
-          ...claims.map((x) => el('p', pageName(x.ref.pageId) + ' v' + x.ref.revision + ' · ' + x.quote)),
+          ...claims.map((x) =>
+            el(
+              'p',
+              pageName(x.ref.pageId) +
+                (x.identity ? ' · 同名 ' + x.identity : '') +
+                ' v' +
+                x.ref.revision +
+                ' · ' +
+                x.quote,
+            ),
+          ),
           button('发布并替换来源列表', async () => {
+            const confirmIds = claims.filter((x) => x.identity).map((x) => x.ref.pageId)
+            if (confirmIds.length > 1 && !confirm('确定合并这些同名来源？')) return
             await api(
               'topic',
               {},
               {
                 id,
+                confirmIds,
                 expected: page.meta.kind === 'topic' ? page.version : 0,
                 claims,
                 reason: '工作台主题编纂',
@@ -476,6 +489,7 @@ async function refresh() {
           {},
           {
             task: q,
+            semantic: true,
             known: data.pages
               .filter((p) => p.reason === 'direct')
               .slice(0, 3)
@@ -486,7 +500,11 @@ async function refresh() {
         $('detail').append(
           el('p', r.items.length ? '共享引用只表示线索，请查阅原文。' : '没有发现新的线索'),
           ...r.items.map((x) =>
-            button(x.title + ' · ' + x.reason + ' · ' + x.excerpt, () => go(x.id), 'row'),
+            button(
+              x.title + (x.identity ? ' · ' + x.identity : '') + ' · ' + x.reason + ' · ' + x.excerpt,
+              () => go(x.id),
+              'row',
+            ),
           ),
         )
       }),

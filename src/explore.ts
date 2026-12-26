@@ -1,3 +1,4 @@
+import { relatedContexts, ambiguous } from './semantic.ts'
 import { fail } from './library.ts'
 import { tokenizeQuery } from '../vendor/understand/search-tokenizer.ts'
 
@@ -13,9 +14,22 @@ export function snippet(body: string, terms: string[]) {
       .trim()
   )
 }
-type Question = { task: string; known?: string[]; concepts?: string[]; budget?: number; entry?: string }
-export function explore(library, { task, known = [], concepts = [], budget = 1600, entry }: Question) {
+type Question = {
+  task: string
+  known?: string[]
+  concepts?: string[]
+  budget?: number
+  entry?: string
+  semantic?: boolean
+  scope?: string
+}
+export function explore(
+  library,
+  { task, known = [], concepts = [], budget = 1600, entry, semantic = false, scope }: Question,
+) {
   if (
+    typeof semantic !== 'boolean' ||
+    (scope !== undefined && (typeof scope !== 'string' || scope.length > 120)) ||
     typeof task !== 'string' ||
     !task.trim() ||
     task.length > 256 ||
@@ -79,15 +93,23 @@ export function explore(library, { task, known = [], concepts = [], budget = 160
         if (other !== id) push(other, [id, target], weight - 37, '共享引用，待核验')
     }
   }
+  if (semantic)
+    for (const hit of relatedContexts(rows, roots, task))
+      push(hit.id, [hit.root], 62 + 20 * hit.score, '语境相近，待核验 · ' + hit.terms.join('、'))
+  const collisions = ambiguous(rows)
   const terms = tokenizeQuery(task)
   const items = []
   // UTF-8 byte length is a conservative cap for byte-backed tokenizers, not metered usage.
   const size = () => Buffer.byteLength(JSON.stringify(items))
   for (const c of [...candidates.values()].sort((a, b) => b.score - a.score)) {
     const p = byId.get(c.id)
-    const current = p.meta.judgments?.length ? library.topics.timeline({ id: p.id }).current : []
-    const decision = current[0]
+    const current = p.meta.judgments?.length ? library.topics.timeline({ id: p.id, scope }).current : []
+    const decision = current.length === 1 ? current[0] : undefined
     items.push({
+      ...(collisions.has(p.id)
+        ? { identity: p.path || [p.meta.folder, p.id].filter(Boolean).join('/') }
+        : {}),
+      ...(current.length > 1 ? { scopes: current.length, scopeRequired: true } : {}),
       ...(decision
         ? {
             ruling: {

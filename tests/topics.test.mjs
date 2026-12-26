@@ -59,7 +59,12 @@ test('effective time, knowledge cutoff, concurrent scopes and superseding decisi
   assert.equal(read({}).length, 2)
   const clue = db.explore({ task: 'Storage', entry: id }).items.find((x) => x.id === id)
   assert.equal(clue.scopes, 2)
-  assert.equal(clue.ruling.quote, input.claims[1].quote)
+  assert.equal(clue.scopeRequired, true)
+  assert.equal(clue.ruling, undefined)
+  assert.equal(
+    db.explore({ task: 'Storage', scope: 'desktop' }).items.find((x) => x.id === id).ruling.quote,
+    input.claims[1].quote,
+  )
   assert.equal(read({ knownAt: '2020-01-01' }).length, 0)
   db.topics.publish({
     ...input,

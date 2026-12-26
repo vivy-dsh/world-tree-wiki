@@ -51,6 +51,7 @@ export function createHandler(
   prefix = '',
   model: import('./extract.ts').Model = localModel(env),
   subject?: () => Promise<string>,
+  todo?: () => any,
 ) {
   let remote
   try {
@@ -97,6 +98,7 @@ export function createHandler(
       if (scoped) {
         const action = scoped[2]
         if (req.method === 'GET') {
+          if (action === 'tickets') return send(await local.tickets.view(todo?.()))
           if (action === 'source-map') return send(local.projects.map(url.searchParams.get('q') ?? ''))
           if (action === 'mounts') return send(local.files.list())
           if (action === 'timeline')
@@ -126,6 +128,7 @@ export function createHandler(
             'project',
             'topic',
             'topic-preview',
+            'tickets',
             'explore',
             'backup',
             'apply',
@@ -138,6 +141,7 @@ export function createHandler(
         ) {
           if (!req.headers['content-type']?.startsWith('application/json')) fail(415, '请使用 JSON')
           const body = await payload(req)
+          if (action === 'tickets') return send(await local.tickets.manage(todo?.(), body))
           if (action === 'topic') return send(local.topics.publish(body))
           if (action === 'topic-preview') return send(local.topics.prepare(body))
           if (action === 'explore') return send(local.explore(body))

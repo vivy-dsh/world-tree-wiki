@@ -48,6 +48,24 @@ try {
   ])
   ctx.llm.registerAdapter(['mock'], adapter)
   ctx.provide('webServer', { register: () => () => {} })
+  const { createAssistantTodo } = await import(
+    pathToFileURL(resolve(base, '../../plugins/dsh-assistant/todo/index.js'))
+  )
+  const board = createAssistantTodo({ root: home })
+  const { item } = await board.upsert({
+    domain: 'work',
+    goalId: 'goal_123456abcdef',
+    lane: 'agent',
+    title: 'W3 fixture',
+  })
+  assert.ok(item)
+  ctx.provide('assistantTodo', board)
+  await db.tickets.manage(board, {
+    action: 'link',
+    project: db.projects.view().id,
+    root: 'tree-turn',
+    ticket: item.id,
+  })
   await ctx.plugin(apply)
   const agent = await ctx.agentLoop.create(
     'tree-turn',
@@ -70,6 +88,14 @@ try {
     }),
   )
   await idle
+  const summary = (await db.tickets.view(board)).items[0]
+  console.log('board receipts', summary.cycles[0])
+  assert.equal(summary.cycles[0].calls, 2)
+  assert.equal(summary.pages[0].id, 'guide')
+  const done = await board.move({ id: item.id, status: 'done', expectedVersion: item.version })
+  assert.equal((await db.tickets.view(board)).items[0].open, false)
+  await board.move({ id: item.id, status: 'doing', expectedVersion: done.item.version })
+  assert.equal((await db.tickets.view(board)).items[0].cycle, 2)
   const events = agent.session.snapshotEvents()
   console.log(
     'turn',

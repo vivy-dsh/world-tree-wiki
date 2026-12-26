@@ -780,16 +780,18 @@ declare function createVaultUI(require: any): any
             maintenance: 'maintenance',
             settings: 'settings',
           }[tab]
-          const [all, result, audit] = await Promise.all([
+          const [all, result, audit, work] = await Promise.all([
             api('', undefined, s),
             get(route, s),
             tab === 'jobs' ? get('settings', s) : null,
+            tab === 'jobs' ? get('tickets', s) : null,
           ])
           if (!s.aborted)
             setNotices(
               audit?.events?.filter((e) => ['navigation', 'topic-skipped'].includes(e.action)) ?? [],
             )
           if (s.aborted) return
+          setWork(work)
           setLibs(all)
           if (result.pages && !filter)
             known.current = new Map(result.pages.map((p) => [p.id, p.title || p.path || p.id]))
@@ -804,6 +806,7 @@ declare function createVaultUI(require: any): any
             if (!s.aborted) show(p)
           }
           if (tab === 'jobs' && result.some(running)) timer = setTimeout(refresh, 2400)
+          else if (tab === 'jobs' && work?.items?.length) timer = setTimeout(refresh, 12000)
         }
         fetchTab()
           .catch((e) => {
@@ -1183,6 +1186,7 @@ declare function createVaultUI(require: any): any
                       : '新增') +
                       ' · ' +
                       pageName(x.ref.pageId) +
+                      (x.identity ? ' · 同名 ' + x.identity : '') +
                       ' v' +
                       x.ref.revision +
                       ' · ' +
@@ -1198,8 +1202,15 @@ declare function createVaultUI(require: any): any
                 : btn(
                     '发布主题',
                     async () => {
+                      const confirmIds = detail.claims.filter((x) => x.identity).map((x) => x.ref.pageId)
+                      if (
+                        confirmIds.length > 1 &&
+                        !confirm('这些同名来源确实属于同一主题吗？请核对后再合并。')
+                      )
+                        return
                       await post('topic', {
                         id: detail.id,
+                        confirmIds,
                         expected: detail.expected,
                         claims: detail.claims,
                         reason: '工作台主题编纂',
@@ -1269,6 +1280,89 @@ declare function createVaultUI(require: any): any
       function tasks() {
         return card(
           title('整理任务'),
+          work &&
+            h(
+              'details',
+              { className: 'wt-fold' },
+              h('summary', null, 'DIVA 工单 · ' + work.items.length),
+              note(
+                '每个主会话关联一张工作域工单，包含受托子会话。用量仅含关联期间 DSH 返回的会话回执，整理模型另计。重开后另起一轮。',
+              ),
+              row(
+                btn('关联工单', async () => {
+                  const ticket = prompt('工作域工单 ID（todo_…）')?.trim()
+                  if (!ticket) return
+                  const root = prompt('主会话 ID')?.trim()
+                  if (root)
+                    await change('tickets', { action: 'link', project: work.project, ticket, root })
+                }),
+                btn('同步状态', refresh),
+              ),
+              ...work.items.map((t) => {
+                const update = (action, extra = {}) =>
+                  change('tickets', {
+                    action,
+                    root: t.root,
+                    ticket: t.ticket,
+                    cycle: t.cycle,
+                    project: work.project,
+                    ...extra,
+                  })
+                return h(
+                  'section',
+                  { key: t.ticket },
+                  title(
+                    t.ticket +
+                      ' · ' +
+                      (t.offline
+                        ? '暂不可用'
+                        : { open: '待处理', doing: '进行中', done: '已完成', dismissed: '已取消' }[
+                            t.status
+                          ] || t.status),
+                  ),
+                  note('主会话 ' + t.root),
+                  ...(t.cycles ?? []).map((c) =>
+                    note(
+                      '第 ' +
+                        c.cycle +
+                        ' 轮 · ' +
+                        c.calls +
+                        ' 次调用 · 输入 ' +
+                        c.input +
+                        ' / 输出 ' +
+                        c.output +
+                        ' Token · 编纂 ' +
+                        (c.estimated ? '约 ' : '') +
+                        c.compilation +
+                        ' Token' +
+                        (c.missing ? ' · 缺失 ' + c.missing + ' 份回执' : ''),
+                    ),
+                  ),
+                  ...(t.pages ?? []).map((x) =>
+                    h(
+                      'div',
+                      { key: x.id },
+                      pick(x.id, x.title, x.reason + ' · v' + x.revision, () => go(x.id)),
+                      x.feedback
+                        ? note({ known: '已知', ignore: '已忽略', wrong: '已标记不相关' }[x.feedback])
+                        : t.open &&
+                            row(
+                              ...Object.entries({
+                                known: '已知',
+                                ignore: '本轮忽略',
+                                wrong: '不相关',
+                              }).map(([value, label]) =>
+                                btn(label, () =>
+                                  update('feedback', { id: x.id, revision: x.revision, value }),
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
+                  btn('解除关联', () => update('unlink')),
+                )
+              }),
+            ),
           notices.length > 0 &&
             h(
               'details',
@@ -1459,7 +1553,9 @@ declare function createVaultUI(require: any): any
       }
       const [fileQuery, setFileQuery] = useState('')
       const [relations, setRelations] = useState(null)
+      const [work, setWork] = useState(null)
       const [notices, setNotices] = useState([])
+      const [semantic, setSemantic] = useState(false)
       const [concepts, setConcepts] = useState('')
       const [projectRoot, setProjectRoot] = useState('')
       const [folder, setFolder] = useState('')
@@ -1993,11 +2089,22 @@ declare function createVaultUI(require: any): any
                         h('summary', null, '探索遗漏线索'),
                         note('沿反向引用和共同依据查找。共享引用不一定表示依赖。'),
                         input('补充同义词', concepts, setConcepts, '可选，用逗号分隔'),
+                        h(
+                          'label',
+                          null,
+                          h('input', {
+                            type: 'checkbox',
+                            checked: semantic,
+                            onChange: (e) => setSemantic(e.target.checked),
+                          }),
+                          ' 扩展相近语境',
+                        ),
                         btn('查找线索', async () =>
                           inspect({
                             key: 'explore',
                             value: await post('explore', {
                               task: filter,
+                              semantic,
                               concepts: concepts.split(/[,，]/).filter(Boolean),
                               known: data.pages
                                 .filter((p) => p.reason === 'direct')
@@ -2032,6 +2139,8 @@ declare function createVaultUI(require: any): any
                                     (x.ruling ? x.ruling.scope + ' · ' + x.ruling.quote : x.excerpt),
                                   () => go(x.id),
                                 ),
+                                x.identity && note('同名资料 · ' + x.identity),
+                                x.scopeRequired && note('多个适用范围，请打开主题核对'),
                                 x.via.length > 0 && note([...x.via, x.id].map(pageName).join(' → ')),
                                 row(
                                   ...['已知', '忽略'].map((action) =>

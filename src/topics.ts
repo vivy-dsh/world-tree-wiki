@@ -1,4 +1,5 @@
 import { fail } from './library.ts'
+import { ambiguous } from './semantic.ts'
 import { human } from './changes.ts'
 function instant(x) {
   if (
@@ -25,7 +26,11 @@ export function topics(ops, snapshot, evidence, db) {
       seen.add(hit.id)
       if (out.length >= 12) break
     }
-    return out
+    const { rows, byId } = snapshot()
+    const conflicts = ambiguous(rows)
+    return out.map((x) =>
+      conflicts.has(x.ref.pageId) ? { ...x, identity: byId.get(x.ref.pageId)?.path || x.ref.pageId } : x,
+    )
   }
   function publish(input, actor = human) {
     ops.authorize(actor, 'commit')
@@ -52,7 +57,18 @@ export function topics(ops, snapshot, evidence, db) {
         fail(409, '请直接引用原文，不能引用衍生主题或改写原句')
       return { ref: ops.ref(ref.pageId, ref.revision, ref.chunkId), quote }
     })
-    const old = snapshot().byId.get(id)
+    const { byId } = snapshot()
+    const old = byId.get(id)
+    const ids = [...new Set<string>(facts.map((f) => f.ref.pageId))]
+    const collisions = ambiguous(ids.map((id) => byId.get(id)).filter(Boolean))
+    if (
+      collisions.size &&
+      ![...collisions].every((k) =>
+        old?.meta.claims?.some((c) => c.ref.pageId === k && c.ref.revision === byId.get(k)?.version),
+      ) &&
+      (!Array.isArray(input.confirmIds) || ![...collisions].every((k) => input.confirmIds.includes(k)))
+    )
+      fail(409, '存在同名资料，请核对具体来源 ID 后通过 confirmIds 明确选择，或移除无关来源')
     if (old && (old.meta.kind !== 'topic' || old.storage)) fail(409, '存在同名非主题页，请另选名称')
     const same = (a, b) =>
       a.quote === b.quote &&

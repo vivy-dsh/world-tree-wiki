@@ -182,3 +182,58 @@ test('delegated guidance requires the same live trusted project tree', async (t)
   flow.onEvent(child.session, { type: 'turn/end', data: { turn: 2, reason: { kind: 'completed' } } })
   assert.equal(db.read(request.id).version, 1)
 })
+
+test('work tickets record each model receipt once, honor feedback and isolate reopened work', async (t) => {
+  const { ctx, spaces, subject, parent, db, project } = setup(t)
+  const ticket = 'todo_123456',
+    root = parent.id
+  let item = { id: ticket, domain: 'work', status: 'doing', version: 1 }
+  const host = { get: async () => ({ item }) }
+  const orig = ctx.get
+  ctx.get = (k) => (k === 'assistantTodo' ? host : orig(k))
+  const flow = guidance(
+    ctx,
+    spaces,
+    () => true,
+    () => subject,
+  )
+  const req = { ticket, root, project: project.id }
+  const manage = (action, args = {}) => db.tickets.manage(host, { ...req, action, ...args })
+  const view = async () => (await db.tickets.view(host)).items[0]
+  await manage('link')
+  const start = (turn) =>
+    flow.step(
+      {
+        agent: parent,
+        turn,
+        messages: [{ source: { kind: 'user', rpcId: 'r' }, content: [{ type: 'text', text: 'Source' }] }],
+      },
+      () => {},
+    )
+  await start(1)
+  assert.match(flow.hint(parent), /candidate/)
+  for (let n = 0; n < 2; n++)
+    await flow.onEvent(parent.session, {
+      seq: 12,
+      type: 'assistant/message',
+      data: { usage: { inputTokens: 17, outputTokens: 9 } },
+    })
+  const old = await view()
+  assert.equal(old.cycles[0].input, 17)
+  assert.equal(old.pages[0].id, 'source')
+  await manage('feedback', { cycle: 1, id: 'source', revision: 1, value: 'wrong' })
+  await start(2)
+  assert.equal(flow.hint(parent), '')
+  item = { ...item, status: 'done', version: 2 }
+  assert.equal((await view()).open, false)
+  item = { ...item, status: 'doing', version: 3 }
+  await start(3)
+  assert.match(flow.hint(parent), /candidate/)
+  assert.equal((await view()).cycle, 2)
+  assert.equal((await view()).cycles[0].input, 0)
+  await assert.rejects(manage('unlink', { cycle: 1 }), { status: 409 })
+  db.save({ id: 'source', version: 1, body: '# New' })
+  assert.equal((await view()).pages.length, 0)
+  db.projects.manage({ action: 'revoke', id: project.id })
+  assert.equal(await db.tickets.view(host), null)
+})

@@ -2,6 +2,7 @@ import { projectCaller } from './project.ts'
 import { fail } from './library.ts'
 
 type Run = {
+  link?: any
   turn: unknown
   agent: any
   seen: Set<string>
@@ -25,7 +26,7 @@ export function guidance(ctx, spaces, owner, subject) {
       projectCaller(ctx, run.agent, b, owner, true)
     )
   }
-  function prepare(agent, db, turn, task) {
+  function prepare(agent, db, turn, task, link) {
     const b = db.projects.get()
     if (!b) return
     const run: Run = {
@@ -34,7 +35,8 @@ export function guidance(ctx, spaces, owner, subject) {
       db,
       binding: b.id,
       epoch: db.policy().epoch,
-      seen: new Set(),
+      link,
+      seen: new Set(db.tickets.ignored(link)),
       hint: '',
       steps: 0,
       changed: false,
@@ -55,6 +57,12 @@ export function guidance(ctx, spaces, owner, subject) {
     run.hint = ''
     if (!fresh.length) return
     run.steps++
+    run.db.tickets.record(
+      run.link,
+      JSON.stringify([run.agent.id, run.turn, 'suggest', run.steps]),
+      'suggest',
+      { pages: fresh.map(({ id, revision, reason }) => ({ id, revision, reason })) },
+    )
     const related = fresh.filter((x) => x.via.length).length
     run.hint =
       'World Tree: ' +
@@ -112,7 +120,11 @@ export function guidance(ctx, spaces, owner, subject) {
               signal?.aborted
             )
               continue
-            prepare(agent, db, turn, text)
+            const root = projectCaller(ctx, agent, b, owner, true)
+            const link = await db.tickets.sync(ctx.get('assistantTodo'), root)
+            if (link && !db.tickets.valid(link)) continue
+            if (signal?.aborted || db.projects.get()?.id !== b.id) continue
+            prepare(agent, db, turn, text, link)
             break
           }
         }
@@ -120,6 +132,13 @@ export function guidance(ctx, spaces, owner, subject) {
         if (run.db.projects.get()?.subject !== (await subject(ctx))) {
           runs.delete(agent.session)
           return next()
+        }
+        if (run.link) {
+          const latest = await run.db.tickets.sync(ctx.get('assistantTodo'), run.link.root)
+          if (!latest || !run.db.tickets.valid(run.link)) {
+            runs.delete(agent.session)
+            return next()
+          }
         }
         run.changed = false
         run.hint = ''
@@ -162,9 +181,24 @@ export function guidance(ctx, spaces, owner, subject) {
     run.pending = { actor, request: structuredClone(request) }
     return { state: 'pending', id: request.id }
   }
-  function onEvent(session, event) {
+  async function onEvent(session, event) {
     const run = runs.get(session)
     if (!run) return
+    if (event.type === 'assistant/message' && run.link) {
+      const u = event.data?.usage
+      try {
+        run.db.tickets.record(
+          run.link,
+          JSON.stringify([run.agent.id, run.turn, 'usage', event.seq ?? event.data.step]),
+          'usage',
+          {
+            input: u?.inputTokens ?? 0,
+            output: u?.outputTokens ?? 0,
+            missing: !Number.isFinite(u?.inputTokens) || !Number.isFinite(u?.outputTokens),
+          },
+        )
+      } catch {}
+    }
     if (event.type === 'tool/result') run.changed = true
     if (event.type === 'working-directory/change') {
       runs.delete(session)
@@ -175,7 +209,12 @@ export function guidance(ctx, spaces, owner, subject) {
     if (run.turn !== event.data.turn || !run.pending) return
     const { actor, request } = run.pending
     try {
-      if (event.data.reason?.kind !== 'completed' || !current(run)) {
+      if (run.link) await run.db.tickets.sync(ctx.get('assistantTodo'), run.link.root)
+      if (
+        event.data.reason?.kind !== 'completed' ||
+        !current(run) ||
+        (run.link && !run.db.tickets.valid(run.link))
+      ) {
         run.db.event(actor.id, 'topic-skipped', '未完成或授权变化')
         return
       }
@@ -186,5 +225,13 @@ export function guidance(ctx, spaces, owner, subject) {
       } catch {}
     }
   }
-  return { step, hint, defer, onEvent }
+  function ignored(agent, db) {
+    const r = runs.get(agent.session)
+    return r?.db === db ? db.tickets.ignored(r.link) : []
+  }
+  function compiled(agent, db, id) {
+    const r = runs.get(agent.session)
+    if (r?.db === db && r.link) db.tickets.record(r.link, 'compile:' + id, 'compile', { id })
+  }
+  return { step, hint, defer, onEvent, ignored, compiled }
 }
