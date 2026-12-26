@@ -1,3 +1,4 @@
+import { explore, snippet } from './explore.ts'
 import { posix } from 'node:path'
 import { markdown } from './markdown.ts'
 import { migrate, checkedBackup } from './space.ts'
@@ -235,7 +236,13 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
       const count = (value) => terms.filter((t) => value.includes(t)).length
       const headline = count(head)
       const body = count(text)
-      return { ...summary(p), headline, body, excerpt: p.excerpt }
+      return {
+        ...summary(p),
+        headline,
+        body,
+        excerpt: body ? snippet(p.body, terms) : p.excerpt,
+        match: headline && body ? '标题和正文' : headline ? '标题或标签' : body ? '正文' : '',
+      }
     })
     if (!q.trim()) return scored.map(({ headline, body, ...p }) => ({ ...p, score: 0, reason: 'direct' }))
     // Fuse independent title/tag and body rankings, then follow explicit links once.
@@ -304,6 +311,7 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
     ...ops,
     libraryId,
     snapshot,
+    explore: (input: Parameters<typeof explore>[1]) => explore({ search, snapshot }, input),
     backup: (path: string) => checkedBackup(db, path),
     read,
     save,

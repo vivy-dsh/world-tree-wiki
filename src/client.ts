@@ -1341,6 +1341,7 @@ declare function createVaultUI(require: any): any
       }
       const [fileQuery, setFileQuery] = useState('')
       const [relations, setRelations] = useState(null)
+      const [concepts, setConcepts] = useState('')
       const [projectRoot, setProjectRoot] = useState('')
       const [folder, setFolder] = useState('')
       function directories() {
@@ -1474,9 +1475,9 @@ declare function createVaultUI(require: any): any
               p.id,
               p.title || p.id,
               p.reason === 'neighbor'
-                ? '相关页面'
+                ? '来自 ' + pageName(p.from)
                 : filter && p.excerpt
-                  ? p.excerpt
+                  ? (p.match ? p.match + ' · ' : '') + p.excerpt
                   : p.path || p.meta?.folder || '',
               () => go(p.id),
               doc?.id === p.id && !edit,
@@ -1822,6 +1823,43 @@ declare function createVaultUI(require: any): any
                           '×',
                         ),
                     ),
+                    filter &&
+                      !edit &&
+                      h(
+                        'details',
+                        { className: 'wt-fold', key: filter },
+                        h('summary', null, '探索遗漏线索'),
+                        note('沿反向引用和共同依据查找。共享引用不一定表示依赖。'),
+                        input('补充同义词', concepts, setConcepts, '可选，用逗号分隔'),
+                        btn('查找线索', async () =>
+                          inspect({
+                            key: 'explore',
+                            value: await post('explore', {
+                              task: filter,
+                              concepts: concepts.split(/[,，]/).filter(Boolean),
+                              known: data.pages
+                                .filter((p) => p.reason === 'direct')
+                                .slice(0, 3)
+                                .map((p) => p.id),
+                            }),
+                          }),
+                        ),
+                        detail?.key === 'explore' &&
+                          note(
+                            detail.value.items.length
+                              ? '已选 ' +
+                                  detail.value.items.length +
+                                  ' 条 · ' +
+                                  detail.value.bytes +
+                                  ' 字节'
+                              : '没有发现新的线索',
+                          ),
+                        ...(detail?.key === 'explore'
+                          ? detail.value.items.map((x) =>
+                              pick(x.id, x.title, x.reason + ' · ' + x.excerpt, () => go(x.id)),
+                            )
+                          : []),
+                      ),
                     h(
                       'div',
                       { className: 'wt-line' },

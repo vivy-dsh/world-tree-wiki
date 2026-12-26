@@ -392,7 +392,12 @@ async function refresh() {
       else if (p.meta?.folder) b.append(el('small', p.meta.folder))
       b.dataset.id = p.id
       if (q)
-        b.append(el('small', p.reason === 'neighbor' ? '经 ' + pageName(p.from) + ' 发现' : '直接命中'))
+        b.append(
+          el(
+            'small',
+            p.reason === 'neighbor' ? '经 ' + pageName(p.from) + ' 发现' : p.match || '直接命中',
+          ),
+        )
       children.push(b)
     }
     list.replaceChildren(...children, spacer(data.pages.length - first - rows.length))
@@ -400,6 +405,29 @@ async function refresh() {
   }
   draw()
   if (large) list.onscroll = draw
+  if (q && mode === 'local')
+    $('list').prepend(
+      button('探索遗漏线索', async () => {
+        const r = await api(
+          'explore',
+          {},
+          {
+            task: q,
+            known: data.pages
+              .filter((p) => p.reason === 'direct')
+              .slice(0, 3)
+              .map((p) => p.id),
+          },
+        )
+        showDialog('探索遗漏线索')
+        $('detail').append(
+          el('p', r.items.length ? '共享引用只表示线索，请查阅原文。' : '没有发现新的线索'),
+          ...r.items.map((x) =>
+            button(x.title + ' · ' + x.reason + ' · ' + x.excerpt, () => go(x.id), 'row'),
+          ),
+        )
+      }),
+    )
   if (!data.pages.length) $('list').append(el('p', q ? '没有匹配的页面' : '还没有页面'))
   if (!data.pages.length && q)
     $('list').append(

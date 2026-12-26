@@ -132,6 +132,18 @@ export function provider(
       { query: text },
       'read',
     ],
+    [
+      'explore',
+      'Discover missed pages, reverse links and shared references. Supply a short task, optional known page ids, entry, concepts and budget (128-8192). Verify candidates before use.',
+      {
+        task: text,
+        known: { type: 'array', items: text },
+        concepts: { type: 'array', items: text },
+        entry: text,
+        budget: integer,
+      },
+      'read',
+    ],
     ['search', 'Find pages including explicit neighbors', { query: text }, 'read'],
     [
       'read',
@@ -183,6 +195,7 @@ export function provider(
     const required = Object.keys(props).filter(
       (k) =>
         !['ref', 'readSet', 'evidence'].includes(k) &&
+        !(key === 'explore' && k !== 'task') &&
         !(key === 'read' && k === 'revision') &&
         key !== 'history' &&
         key !== 'evidence',
@@ -245,6 +258,8 @@ export function provider(
               return db.projects.map(a.query)
             case 'markdown':
               return db.files.mutate(a.request, actor.id)
+            case 'explore':
+              return db.explore(a)
             case 'search':
               if (typeof a.query !== 'string' || a.query.length > 256) fail(400, '查询无效')
               return db.search(a.query).slice(0, 12)
