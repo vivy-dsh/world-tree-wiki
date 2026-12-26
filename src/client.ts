@@ -1075,6 +1075,17 @@ declare function createVaultUI(require: any): any
                   '整理知识会提取文中的规则和要点，生成可核对的预览。原文保持不变，可能消耗模型额度。',
                 ),
               row(
+                btn('汇集多篇原文', async () => {
+                  const key = prompt(
+                    '从多篇原文中查找哪个关键词？',
+                    p.meta.kind === 'topic' ? p.id : filter || p.title,
+                  )
+                  if (!key) return
+                  const id = p.meta.kind === 'topic' ? p.id : prompt('新主题页名称', key)
+                  if (!id) return
+                  const claims = await post('topic-preview', { query: key, id })
+                  inspect({ key: 'topic', id, expected: p.meta.kind === 'topic' ? p.version : 0, claims })
+                }),
                 !claims.length && btn('整理知识', () => compile(p), true),
                 !p.path && btn('导出 Markdown', () => exportNote(p)),
                 p.access === 'write' &&
@@ -1120,6 +1131,37 @@ declare function createVaultUI(require: any): any
                     })
                 }),
               ),
+            ),
+          detail?.key === 'topic' &&
+            h(
+              'div',
+              { className: 'wt-detail' },
+              title('主题预览 · ' + detail.id),
+              note('按关键词抽取原句。发布后替换此主题的来源列表，保留手写正文。'),
+              ...detail.claims.map((x, i) =>
+                row(
+                  note(pageName(x.ref.pageId) + ' · ' + x.quote),
+                  btn('移除', () =>
+                    inspect({ ...detail, claims: detail.claims.filter((_, j) => i !== j) }),
+                  ),
+                ),
+              ),
+              !detail.claims.length
+                ? note('没有可发布的原句')
+                : btn(
+                    '发布主题',
+                    async () => {
+                      await post('topic', {
+                        id: detail.id,
+                        expected: detail.expected,
+                        claims: detail.claims,
+                        reason: '工作台主题编纂',
+                        idempotencyKey: crypto.randomUUID(),
+                      })
+                      go(detail.id)
+                    },
+                    true,
+                  ),
             ),
           h('h2', null, p.title || p.id),
           markdown(p),

@@ -122,6 +122,8 @@ export function createHandler(
             'markdown',
             'grant',
             'project',
+            'topic',
+            'topic-preview',
             'explore',
             'backup',
             'apply',
@@ -134,6 +136,8 @@ export function createHandler(
         ) {
           if (!req.headers['content-type']?.startsWith('application/json')) fail(415, '请使用 JSON')
           const body = await payload(req)
+          if (action === 'topic') return send(local.topics.publish(body))
+          if (action === 'topic-preview') return send(local.topics.prepare(body))
           if (action === 'explore') return send(local.explore(body))
           if (action === 'mounts') return send(local.files.manage(body))
           if (action === 'markdown') return send(local.files.mutate(body))

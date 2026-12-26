@@ -176,6 +176,12 @@ export function provider(
       { request: obj },
       'commit',
     ],
+    [
+      'topic',
+      'Create or refresh a topic with exact original quotes. request: {id,expected,claims:[{quote,ref}],reason,idempotencyKey}. Re-read after version conflict.',
+      { request: obj },
+      'commit',
+    ],
     ['history', 'List changes or inspect one operation', { operationId: text }, 'history'],
     [
       'apply',
@@ -289,6 +295,8 @@ export function provider(
                 return db.jobs.resume(a.id, model, actor, a.action === 'publish')
               fail(400, '未知任务动作')
             }
+            case 'topic':
+              return db.topics.publish(a.request, actor)
             case 'history':
               return a.operationId ? db.detail(a.operationId) : db.history().slice(0, 20)
             case 'revert':

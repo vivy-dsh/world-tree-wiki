@@ -159,6 +159,33 @@ async function openPage(id) {
   extras.append(el('summary', '更多操作'))
   if (mode === 'local' && withKernel)
     extras.append(
+      button('汇集多篇原文', async () => {
+        const query = prompt('检索原文关键词', page.title)
+        if (!query) return
+        const id = page.meta.kind === 'topic' ? page.id : prompt('新主题页名称', query)
+        if (!id) return
+        const claims = await api('topic-preview', {}, { query, id })
+        showDialog('主题预览 · ' + id)
+        if (!claims.length) return $('detail').append(el('p', '未找到可发布的原句'))
+        $('detail').append(
+          ...claims.map((x) => el('p', pageName(x.ref.pageId) + ' · ' + x.quote)),
+          button('发布并替换来源列表', async () => {
+            await api(
+              'topic',
+              {},
+              {
+                id,
+                expected: page.meta.kind === 'topic' ? page.version : 0,
+                claims,
+                reason: '工作台主题编纂',
+                idempotencyKey: crypto.randomUUID(),
+              },
+            )
+            await refresh()
+            await go(id)
+          }),
+        )
+      }),
       button('查看分块', async () => {
         const result = await api('passages', { id, version: page.version, q: $('search').value })
         if (current !== page || editing) return

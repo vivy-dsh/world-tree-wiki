@@ -1,4 +1,5 @@
 import { explore, snippet } from './explore.ts'
+import { topics } from './topics.ts'
 import { posix } from 'node:path'
 import { markdown } from './markdown.ts'
 import { migrate, checkedBackup } from './space.ts'
@@ -307,6 +308,7 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
   return {
     jobs,
     files,
+    topics: topics(ops, snapshot, wiki.evidence),
     ...wiki,
     ...ops,
     libraryId,
