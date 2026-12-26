@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync, readFileSync, renameSync, existsSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync, readFileSync, renameSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { openSpaces } from '../src/space.ts'
@@ -68,4 +68,21 @@ test('directory capability, CAS, write, rollback, delete and create', (t) => {
   assert.throws(() => files.mutate({ ...req, id: undefined, version: 0, path: '../bad.md' }))
   files.manage({ action: 'revoke', id: m.id })
   assert.throws(() => files.mutate({ ...req, action: 'history' }))
+})
+test('relative links use their own folder, reject traversal, and refresh after edits', (t) => {
+  const { db, root, doc } = setup(t)
+  mkdirSync(join(root, 'sub'))
+  writeFileSync(
+    join(root, 'sub', 'Guide.md'),
+    '# OtherGuide\n[read](../A%20B.md#part) [ignored](../../Guide.md)',
+  )
+  writeFileSync(join(root, 'A B.md'), '# Destination\nUniqueTarget884')
+  const target = db.search('UniqueTarget884')[0]
+  const sub = db.search('OtherGuide')[0]
+  assert.deepEqual(db.read(sub.id).edges, [target.id])
+  assert.notEqual(sub.id, doc.id)
+  assert.equal(db.search('UniqueTarget888').length, 0)
+  writeFileSync(join(root, 'A B.md'), '# Destination\nUniqueTarget888')
+  assert.equal(db.search('UniqueTarget888')[0].id, target.id)
+  assert.equal(db.search('UniqueTarget884').length, 0)
 })

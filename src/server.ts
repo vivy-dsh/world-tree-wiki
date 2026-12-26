@@ -106,6 +106,7 @@ export function createHandler(
               model: model?.name ?? null,
               managed: !!model?.request,
               budget: local.jobs.budget(),
+              usage: local.jobs.usage(),
               backups: spaces.backups(libraryId),
             })
           if (action === 'operations') return send(local.history())

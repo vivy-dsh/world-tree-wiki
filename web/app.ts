@@ -270,6 +270,12 @@ async function openPage(id) {
     a.rel = 'noopener noreferrer'
   }
   if (!article.querySelector('h1')) article.prepend(el('h1', page.title))
+  for (const a of article.querySelectorAll('a[href]')) {
+    const key = a.getAttribute('href').split('#')[0].replace(/\.md$/i, '')
+    const target = page.targets?.[key]
+    if (typeof target === 'string' && page.edges.includes(target))
+      a.replaceWith(button(a.textContent, () => go(target), 'link'))
+  }
   const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT)
   const texts = []
   while (walker.nextNode()) texts.push(walker.currentNode)
@@ -350,17 +356,35 @@ async function refresh() {
   graph = data.graph
   $('count').textContent =
     (q ? '检索结果' : '知识目录') + ' · ' + data.pages.length + (mode === 'weknora' ? '（前 50 页）' : '')
-  $('list').replaceChildren()
-  for (const p of data.pages) {
-    catalog.set(p.id, p)
-    const b = button(p.title, () => go(p.id), 'row')
-    if (p.path) b.append(el('small', p.path))
-    else if (p.meta?.folder) b.append(el('small', p.meta.folder))
-    b.dataset.id = p.id
-    if (q)
-      b.append(el('small', p.reason === 'neighbor' ? '经 ' + pageName(p.from) + ' 发现' : '直接命中'))
-    $('list').append(b)
+  const list = $('list')
+  list.onscroll = null
+  list.scrollTop = 0
+  for (const p of data.pages) catalog.set(p.id, p)
+  const large = data.pages.length > 120
+  list.classList.toggle('windowed', large)
+  function draw() {
+    const first = large ? Math.max(0, Math.floor(list.scrollTop / 60) - 4) : 0
+    const rows = large ? data.pages.slice(first, first + 24) : data.pages
+    const spacer = (n) => {
+      const d = el('div', '')
+      d.style.height = n * 60 + 'px'
+      return d
+    }
+    const children = [spacer(first)]
+    for (const p of rows) {
+      const b = button(p.title, () => go(p.id), 'row')
+      if (p.path) b.append(el('small', p.path))
+      else if (p.meta?.folder) b.append(el('small', p.meta.folder))
+      b.dataset.id = p.id
+      if (q)
+        b.append(el('small', p.reason === 'neighbor' ? '经 ' + pageName(p.from) + ' 发现' : '直接命中'))
+      children.push(b)
+    }
+    list.replaceChildren(...children, spacer(data.pages.length - first - rows.length))
+    highlight()
   }
+  draw()
+  if (large) list.onscroll = draw
   if (!data.pages.length) $('list').append(el('p', '没有匹配的页面'))
   highlight()
   return data.pages
@@ -791,9 +815,22 @@ async function settingsPanel() {
   )
   for (const b of p.backups)
     box.append(button('恢复为新库 · ' + b.saved + ' UTC', () => create(b.id), 'row'))
-  box.append(el('h3', '单任务预算'))
+  box.append(
+    el('h3', '编纂预算'),
+    el(
+      'p',
+      '今日已用 ' +
+        p.usage.used +
+        ' · 预留 ' +
+        p.usage.held +
+        ' · 剩余 ' +
+        p.usage.remaining +
+        ' Token（UTC 零点重置）。其余上限按任务计量。',
+    ),
+  )
   const inputs = Object.entries({
-    tokens: 'Token 上限',
+    dailyTokens: '全库每日 Token',
+    tokens: '单任务 Token',
     pages: '页面上限',
     calls: '调用次数',
     seconds: '运行秒数',

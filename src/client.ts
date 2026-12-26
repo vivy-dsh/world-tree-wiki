@@ -44,6 +44,10 @@ declare function createVaultUI(require: any): any
 .wt-panel .wt-list{padding:10px;position:sticky;top:0;max-height:calc(100vh - 220px);overflow:auto}
 .wt-panel .wt-list .wt-btn{padding:0 7px;height:27px}
 .wt-panel .wt-list .wt-subhead{margin:0}
+.wt-panel .wt-window{height: min(52vh,480px);overflow:auto;overflow-anchor:none}
+.wt-panel .wt-window .wt-pick{height:48px;overflow:hidden;white-space:nowrap}
+.wt-panel .wt-window .wt-pick>*{overflow:hidden;text-overflow:ellipsis}
+@container(max-width:680px){.wt-panel .wt-list .wt-window{height:144px}}
 .wt-panel .wt-list input[type=text]{width:100%;margin-bottom:10px}
 .wt-panel .wt-pick{display:flex;align-items:center;gap:9px;border:0;background:none;color:var(--wt-fg);width:100%;padding:9px 10px;border-radius:8px;text-align:left;cursor:pointer;font:inherit;overflow-wrap:anywhere}
 .wt-pick svg,.wt-btn svg{flex:none}
@@ -193,10 +197,11 @@ declare function createVaultUI(require: any): any
       { id: 'maintenance', label: '知识维护' },
       { id: 'settings', label: '库设置' },
     ]
-    function Limits({ budget, busy, save }) {
+    function Limits({ budget, busy, save, usage }) {
       const [saved, mark] = useState(false)
       const fields = [
-        ['tokens', 'Token 上限', 500000],
+        ['dailyTokens', '全库每日 Token', 100000000],
+        ['tokens', '单任务 Token', 500000],
         ['calls', '调用次数', 100],
         ['pages', '页面上限', 100],
         ['seconds', '运行秒数', 1800],
@@ -206,7 +211,16 @@ declare function createVaultUI(require: any): any
       ] as const
       return card(
         title('编纂预算'),
-        note('按任务计量。金额与单价可留空，限定金额时需要同时填写两种单价。'),
+        note(
+          '今日已用 ' +
+            usage.used +
+            ' · 预留 ' +
+            usage.held +
+            ' · 剩余 ' +
+            usage.remaining +
+            ' Token（UTC 零点重置）',
+        ),
+        note('每日上限由全库共享，其余上限按任务计量。金额与单价可留空。'),
         h(
           'form',
           {
@@ -309,6 +323,24 @@ declare function createVaultUI(require: any): any
               ),
             ),
       )
+    }
+    function WindowRows({ rows, render }) {
+      const [start, set] = useState(0)
+      const first = Math.min(start, Math.max(0, rows.length - 18))
+      const end = Math.min(first + 18, rows.length)
+      return h(
+        'div',
+        {
+          className: 'wt-window',
+          onScroll: (e) => set(Math.max(0, Math.floor(e.currentTarget.scrollTop / 48) - 4)),
+        },
+        h('div', { style: { height: first * 48 } }),
+        ...rows.slice(first, end).map(render),
+        h('div', { style: { height: (rows.length - end) * 48 } }),
+      )
+    }
+    function windowed(rows, render, key = 'rows') {
+      return rows.length <= 120 ? rows.map(render) : [h(WindowRows, { key, rows, render })]
     }
     function Graph({ pages, go, initial }) {
       const [query, setQuery] = useState(''),
@@ -422,7 +454,7 @@ declare function createVaultUI(require: any): any
             onChange: (e) => setQuery(e.target.value),
             placeholder: '查找页面',
           }),
-          ...hits.map((p) =>
+          ...windowed(hits, (p) =>
             h(
               'button',
               {
@@ -500,7 +532,7 @@ declare function createVaultUI(require: any): any
                       ...points.map((p) => node(p, p.x, p.y)),
                       node(center, 360, 210, true),
                     ),
-              ...neighbors.map((p) =>
+              ...windowed(neighbors, (p) =>
                 h(
                   'button',
                   {
@@ -757,6 +789,12 @@ declare function createVaultUI(require: any): any
           if (tag === 'img') return n.alt
           if (tag === 'pre' || tag === 'code') return h(tag, null, n.textContent)
           const children = Array.from(n.childNodes).map(render)
+          if (tag === 'a') {
+            const key = (n.getAttribute('href') ?? '').split('#')[0].replace(/\.md$/i, '')
+            const target = p.targets?.[key]
+            if (typeof target === 'string' && p.edges.includes(target))
+              return h('button', { className: 'wt-link', onClick: () => go(target) }, ...children)
+          }
           if (tag === 'a' && /^https?:\/\//i.test(n.getAttribute('href') || ''))
             return h(
               'a',
@@ -953,7 +991,7 @@ declare function createVaultUI(require: any): any
                     j.actor +
                       ' · ' +
                       j.calls +
-                      ' 次调用 · 输入 ' +
+                      (j.extraction === 'selection' ? ' 次调用 · 选句编纂 · 输入 ' : ' 次调用 · 输入 ') +
                       j.input +
                       ' / 输出 ' +
                       j.output +
@@ -1150,7 +1188,9 @@ declare function createVaultUI(require: any): any
                         const strategy = e.target.value
                         if (
                           strategy !== 'auto' ||
-                          confirm('开始用本机模型编纂目录内的现有和新增文档？预算按任务计算。')
+                          confirm(
+                            '开始用本机模型编纂目录内的现有和新增文档？受单任务和全库每日预算限制。',
+                          )
                         )
                           act(() => updateMount('policy', { strategy, access: m.access }))
                       },
@@ -1195,6 +1235,7 @@ declare function createVaultUI(require: any): any
           }),
         )
       }
+      const [folded, fold] = useState(new Set())
       function tree(items) {
         const entries = (items) =>
           items.map((p) =>
@@ -1206,12 +1247,44 @@ declare function createVaultUI(require: any): any
               doc?.id === p.id && !edit,
             ),
           )
-        if (filter || !items.some((p) => p.path)) return entries(items)
+        if (filter || !items.some((p) => p.path)) return windowed(items, (p) => entries([p])[0], filter)
         const groups = new Map<string, any[]>()
         for (const p of items) {
           const key = p.path ? p.mountId + ' / ' + p.meta.folder : '库内页面'
           if (!groups.has(key)) groups.set(key, [])
           groups.get(key).push(p)
+        }
+        if (items.length > 120) {
+          const rows = []
+          for (const [key, group] of groups) {
+            rows.push({
+              groupKey: key,
+              label:
+                (group[0].path ? group[0].meta.folder || group[0].mountId.slice(0, 6) : key) +
+                ' (' +
+                group.length +
+                ')',
+            })
+            if (!folded.has(key)) rows.push(...group)
+          }
+          return windowed(rows, (p) =>
+            p.groupKey
+              ? h(
+                  'button',
+                  {
+                    key: p.groupKey,
+                    className: 'wt-pick',
+                    'aria-expanded': !folded.has(p.groupKey),
+                    onClick: () => {
+                      const next = new Set(folded)
+                      if (!next.delete(p.groupKey)) next.add(p.groupKey)
+                      fold(next)
+                    },
+                  },
+                  (folded.has(p.groupKey) ? '▸ ' : '▾ ') + p.label,
+                )
+              : entries([p])[0],
+          )
         }
         return [...groups].map(([key, group]) =>
           h(
@@ -1291,6 +1364,7 @@ declare function createVaultUI(require: any): any
           ),
           h(Limits, {
             budget: data.budget,
+            usage: data.usage,
             busy,
             save: (payload, done) =>
               act(async () => {

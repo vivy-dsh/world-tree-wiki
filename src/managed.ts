@@ -82,7 +82,7 @@ export function managed(file = new URL('../../llama.local.json', import.meta.url
     throw Error('本地模型启动失败')
   }
   return {
-    name: basename(weights),
+    selectEvidence:true,name: basename(weights),
     cacheKey: JSON.stringify([weights, statSync(weights).mtimeMs, statSync(binary).mtimeMs]),
     close() {
       closed = true

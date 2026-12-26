@@ -63,6 +63,8 @@ export function openSpaces(file: string, seed = false) {
       const cloned = new DatabaseSync(location(id))
       try {
         cloned.exec("BEGIN IMMEDIATE;UPDATE policy SET mode='off',epoch=epoch+1; DELETE FROM grants;")
+        if (cloned.prepare("SELECT 1 FROM sqlite_master WHERE name='md_index'").get())
+          cloned.exec('DELETE FROM md_index')
         if (cloned.prepare("SELECT 1 FROM sqlite_master WHERE name='mounts'").get())
           cloned.exec("UPDATE mounts SET data=json_set(data,'$.state','revoked','$.access','read')")
         const remap = (s) =>

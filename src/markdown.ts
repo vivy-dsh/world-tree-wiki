@@ -48,6 +48,36 @@ export function markdown(db, file: string) {
     db.prepare('INSERT OR REPLACE INTO mounts VALUES(?,?)').run(m.id, JSON.stringify(m))
   const live = new Map<string, any>(),
     locations = new Map<string, { m: Mount; e: Entry }>()
+  // The durable index contains navigation metadata only. Validate live bytes before reusing a parse.
+  db.exec(
+    'CREATE TABLE IF NOT EXISTS md_index(mount TEXT,path TEXT,rev TEXT,data TEXT,PRIMARY KEY(mount,path))',
+  )
+  const cachedParse = db.prepare('SELECT data FROM md_index WHERE mount=? AND path=? AND rev=?')
+  const putParse = db.prepare('INSERT OR REPLACE INTO md_index VALUES(?,?,?,?)')
+  const dropParse = db.prepare('DELETE FROM md_index WHERE mount=?')
+  let generation = 0
+  const dirty = new Set<string>()
+  const events = new Map<string, Set<string> | null>()
+  const directories = new Map<string, Map<string, string>>()
+  const stamps = (s: fs.BigIntStats) =>
+    [s.dev, s.ino, s.birthtimeNs, s.size, s.ctimeNs, s.mtimeNs].join(':')
+  function changed(m: Mount) {
+    if (dirty.has(m.id) || offline.has(m.id) || !directories.has(m.id)) return true
+    try {
+      root(m)
+      // Catch replacements before asynchronous watcher delivery, including same-mtime edits.
+      for (const [path, stamp] of directories.get(m.id)!)
+        if (stamps(fs.lstatSync(path, { bigint: true })) !== stamp) return true
+      for (const e of m.entries) {
+        if (e.missing) continue
+        const row = live.get(e.id)
+        if (!row || stamps(fs.lstatSync(row.absolute, { bigint: true })) !== row.stamp) return true
+      }
+      return false
+    } catch {
+      return true
+    }
+  }
   const watchers = new Map<string, fs.FSWatcher>()
   const journals = new Map<string, ReturnType<typeof openHistory>>()
   const offline = new Set<string>()
@@ -75,32 +105,60 @@ export function markdown(db, file: string) {
     return journals.get(m.id)!
   }
   function forget(m) {
+    generation++
+    directories.delete(m.id)
+    dirty.delete(m.id)
     watchers.get(m.id)?.close()
     watchers.delete(m.id)
     journals.get(m.id)?.close()
     journals.delete(m.id)
     for (const e of m.entries) live.delete(e.id)
   }
-  function refresh(m: Mount) {
+  function refresh(m: Mount, only?: Set<string>) {
     if (disposed || m.state !== 'active') return
+    generation++
+    dirty.delete(m.id)
     const before = JSON.stringify(m)
+    const writes: any[] = []
     try {
       const v = root(m)
       if (!watchers.has(m.id)) {
-        const watcher = fs.watch(m.root, { recursive: true, persistent: false }, () => {
+        const watcher = fs.watch(m.root, { recursive: true, persistent: false }, (event, name) => {
+          if (disposed || m.state !== 'active') return
+          const path = name?.replaceAll('\\', '/')
+          if (path?.split('/').some((s) => s.startsWith('.'))) return
+          dirty.add(m.id)
+          if (event === 'change' && path && m.entries.some((e) => e.path === path && !e.missing)) {
+            if (!events.has(m.id)) events.set(m.id, new Set())
+            events.get(m.id)?.add(path)
+          } else events.set(m.id, null)
           clearTimeout(pending)
-          pending = setTimeout(sync, 300)
+          pending = setTimeout(() => {
+            if (disposed) return
+            for (const current of mounts)
+              if (dirty.has(current.id)) refresh(current, events.get(current.id) ?? undefined)
+            events.clear()
+            pump()
+          }, 300)
           pending.unref()
         })
         watcher.on('error', () => {
           watcher.close()
           watchers.delete(m.id)
+          dirty.add(m.id)
           offline.add(m.id)
         })
         watchers.set(m.id, watcher)
       }
       if (m.access === 'write') history(m)
-      const paths = new Set<string>(v.walk()),
+      const directoryStamps = new Map<string, string>()
+      const paths =
+          only ??
+          new Set<string>(
+            v.walk('', (absolute: string) =>
+              directoryStamps.set(absolute, stamps(fs.lstatSync(absolute, { bigint: true }))),
+            ),
+          ),
         seen = new Set<string>()
       const byPath = new Map(m.entries.map((e) => [e.path, e]))
       const movedById = new Map<string, Entry[]>()
@@ -116,7 +174,24 @@ export function markdown(db, file: string) {
           const cached = live.get(byPath.get(path)?.id)
           const { text, rev } =
             cached?.stamp === stamp ? { text: cached.body, rev: cached.contentHash } : v.readFile(path)
-          const parsed = cached?.contentHash === rev ? cached.parsed : parsePage(path, text)
+          let parsed = cached?.contentHash === rev ? cached.parsed : null
+          if (!parsed) {
+            const cachedRow = cachedParse.get(m.id, path, rev)
+            if (cachedRow)
+              try {
+                parsed = JSON.parse(cachedRow.data)
+              } catch {}
+            if (!parsed) {
+              const { title, aliases, tags, links } = parsePage(path, text)
+              parsed = {
+                title,
+                aliases,
+                tags,
+                links: links.map(({ wiki, target }) => ({ wiki, target })),
+              }
+              writes.push([m.id, path, rev, JSON.stringify(parsed)])
+            }
+          }
           let e = byPath.get(path)
           if (!e) {
             const moved = movedById.get(inode) ?? []
@@ -142,6 +217,7 @@ export function markdown(db, file: string) {
             hash: null,
             parsed,
             stamp,
+            absolute: f,
             storage: 'markdown',
             mountId: m.id,
             path,
@@ -154,12 +230,26 @@ export function markdown(db, file: string) {
         }
       }
       for (const e of m.entries)
-        if (!seen.has(e.id)) {
+        if ((!only || only.has(e.path)) && !seen.has(e.id)) {
           e.missing = true
           live.delete(e.id)
         }
       offline.delete(m.id)
-      if (before !== JSON.stringify(m)) save(m)
+      if (!only) directories.set(m.id, directoryStamps)
+      if (before !== JSON.stringify(m) || writes.length) {
+        db.exec('SAVEPOINT md_refresh')
+        try {
+          save(m)
+          for (const args of writes) putParse.run(...args)
+          db.prepare(
+            "DELETE FROM md_index WHERE mount=? AND path NOT IN (SELECT json_extract(value,'$.path') FROM json_each(?, '$.entries') WHERE NOT json_extract(value,'$.missing'))",
+          ).run(m.id, JSON.stringify(m))
+          db.exec('RELEASE md_refresh')
+        } catch (error) {
+          db.exec('ROLLBACK TO md_refresh; RELEASE md_refresh')
+          throw error
+        }
+      }
     } catch {
       forget(m)
       offline.add(m.id)
@@ -190,7 +280,7 @@ export function markdown(db, file: string) {
       : null
   }
   function rows() {
-    for (const m of mounts) if (m.state === 'active') refresh(m)
+    for (const m of mounts) if (m.state === 'active' && changed(m)) refresh(m)
     return [...live.values()]
   }
   function list() {
@@ -266,6 +356,7 @@ export function markdown(db, file: string) {
           )
           for (const e of m.entries) clean.run(e.id)
         }
+        dropParse.run(m.id)
         m.state = a.action === 'detach' ? 'detached' : 'revoked'
         m.access = 'read'
         forget(m)
@@ -340,6 +431,7 @@ export function markdown(db, file: string) {
   }
   let wait: NodeJS.Timeout, running: string, jobs: any, model: any
   const requested = new Set<string>()
+  let paused
   function pump(demand?: string) {
     const entry = locations.get(demand)
     if (entry?.m.strategy === 'demand' && entry.e.version !== entry.e.queued) requested.add(demand)
@@ -347,7 +439,9 @@ export function markdown(db, file: string) {
     if (running) {
       let state
       try {
-        state = jobs.read(running).state
+        const last = jobs.read(running)
+        state = last.state
+        if (last.error?.includes('每日 Token')) paused = jobs.usage()
       } catch {
         running = null
       }
@@ -361,6 +455,11 @@ export function markdown(db, file: string) {
         return
       }
       running = null
+    }
+    if (paused) {
+      const current = jobs.usage()
+      if (current.day === paused.day && current.remaining <= paused.remaining) return
+      paused = null
     }
     for (const { m, e } of locations.values()) {
       if (
@@ -399,7 +498,7 @@ export function markdown(db, file: string) {
   for (const m of mounts) for (const e of m.entries) locations.set(e.id, { m, e })
   sync()
   const retry = setInterval(() => {
-    for (const m of mounts) if (offline.has(m.id)) refresh(m)
+    for (const m of mounts) if (m.state === 'active' && (offline.has(m.id) || changed(m))) refresh(m)
     pump()
   }, 30000)
   retry.unref()
@@ -407,6 +506,7 @@ export function markdown(db, file: string) {
     epoch(id) {
       return locations.get(id)?.m.epoch ?? 0
     },
+    generation: () => generation,
     hasMounts: () => !!mounts.length,
     retained(id, v) {
       const e = locations.get(id)?.e

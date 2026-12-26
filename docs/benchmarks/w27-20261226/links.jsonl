@@ -1,0 +1,7 @@
+{"rows":1952,"count":{"sensitive":43,"large":4,"hidden":1,"relativeResolved":9743,"noExactTarget":1833,"otherLink":5269},"distinctMissingPairs":0,"relativePairs":7970,"resolvedPairs":7970}
+{"q":"zznomatch97531","tokens":["zznomatch97531"],"hit":0,"direct":0,"exact":0,"ms":23}
+{"q":"ZzNoMatch97531","tokens":["zznomatch97531","zz","no","match97531"],"hit":0,"direct":0,"exact":0,"ms":20}
+{"q":"oakvaultkestrel","tokens":["oakvaultkestrel"],"hit":0,"direct":0,"exact":0,"ms":25}
+{"q":"session","tokens":["session"],"hit":1255,"direct":1253,"exact":1248,"ms":22}
+{"q":"websocket","tokens":["websocket"],"hit":26,"direct":25,"exact":25,"ms":25}
+{"refresh":23,"snapshot":225,"zznomatch97531":23,"ZzNoMatch97531":20,"oakvaultkestrel":25,"session":22,"websocket":25}

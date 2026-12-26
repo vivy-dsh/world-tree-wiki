@@ -164,6 +164,19 @@ nav .bar {
   padding: 11px 10px;
   overflow-wrap: anywhere;
 }
+#list.windowed {
+  height: min(55vh, 640px);
+  overflow: auto;
+  overflow-anchor: none;
+}
+#list.windowed .row {
+  height: 60px;
+  margin: 0;
+  box-sizing: border-box;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
 .row.active {
   font-weight: 600;
 }

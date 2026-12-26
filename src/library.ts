@@ -1,3 +1,4 @@
+import { posix } from 'node:path'
 import { markdown } from './markdown.ts'
 import { migrate, checkedBackup } from './space.ts'
 import { changes } from './changes.ts'
@@ -101,8 +102,13 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
     }
     return wiki.write(input)
   }
+  let cached: { tag: string; state: { rows: any[]; byId: Map<string, any> } } | undefined
   function snapshot() {
-    const heads: any[] = [...all.all().filter((r) => !ops.isolated(r.id, r.version)), ...files.rows()]
+    const mounted = files.rows()
+    const current = all.all()
+    const tag = JSON.stringify([files.generation(), current.map((r) => [r.id, r.version])])
+    if (!db.isTransaction && cached?.tag === tag) return cached.state
+    const heads: any[] = [...current.filter((r) => !ops.isolated(r.id, r.version)), ...mounted]
     const versions = new Map(heads.map((r) => [r.id, r.version]))
     const rows = heads.map((row) => {
       const meta = ops.meta(row.id, row.version)
@@ -124,6 +130,20 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
         ...(row.parsed ?? parse(row.id, body)),
         ...row,
         manual: row.body,
+        targets: Object.create(null),
+        headlineIndex: [
+          row.id,
+          meta.slug,
+          meta.folder,
+          ...meta.aliases,
+          row.parsed?.title,
+          ...(row.parsed?.aliases ?? []),
+          ...(row.parsed?.tags ?? []),
+        ]
+          .join(' ')
+          .toLowerCase(),
+        bodyIndex: body.toLowerCase(),
+        excerpt: clip(body, 150).text,
         body,
         meta: { ...meta, claims: active },
         stale: claims.length - active.length,
@@ -133,21 +153,46 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
       }
     })
     const byId = new Map<string, any>(rows.map((p) => [p.id, p]))
+    const names = new Map<string, Set<string>>(),
+      paths = new Map<string, string>()
+    for (const p of rows) {
+      if (p.path) paths.set(p.mountId + '/' + p.path, p.id)
+      for (const key of [p.title, p.meta.slug, ...p.meta.aliases, ...p.aliases]) {
+        if (!names.has(key)) names.set(key, new Set())
+        names.get(key).add(p.id)
+      }
+    }
     for (const p of rows) {
       p.edges = (p.meta.claims ?? []).map((c) => c.ref.pageId).filter((id) => byId.has(id))
       p.missing = []
-      for (const l of p.links) {
-        const key = l.target.split('#')[0].replace(/\.md$/i, '')
+      for (const link of p.links) {
+        const raw = link.target.split('#')[0]
+        const key = raw.replace(/\.md$/i, '')
         if (!key) continue
-        const matches = byId.has(key)
-          ? [byId.get(key)]
-          : rows.filter((r) => [r.title, r.meta.slug, ...r.meta.aliases, ...r.aliases].includes(key))
-        if (matches.length === 1) p.edges.push(matches[0].id)
-        else p.missing.push(key)
+        let target: string | undefined
+        if (p.path && !link.wiki) {
+          let rel = ''
+          try {
+            rel = decodeURIComponent(raw.split('?')[0])
+          } catch {}
+          if (rel && !/^(?:[\\/]|[a-z][\w+.-]*:)/i.test(rel)) {
+            const path = posix.normalize(posix.join(posix.dirname(p.path), rel))
+            if (path !== '..' && !path.startsWith('../')) target = paths.get(p.mountId + '/' + path)
+          }
+        } else {
+          const match = names.get(key)
+          target = byId.has(key) ? key : match?.size === 1 ? match.values().next().value : undefined
+        }
+        if (target) {
+          p.edges.push(target)
+          p.targets[key] = target
+        } else p.missing.push(key)
       }
       p.edges = [...new Set(p.edges)]
     }
-    return { rows, byId }
+    const state = { rows, byId }
+    if (!db.isTransaction) cached = { tag, state }
+    return state
   }
   const summary = (p) => ({
     evidenceEdges: [
@@ -179,16 +224,18 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
   })
   function search(q = '') {
     const { rows } = snapshot()
-    const terms = tokenizeQuery(q)
+    const needle = q.trim().toLowerCase()
+    const identifier = /^[a-zA-Z0-9_.$:/-]+$/.test(needle) && /[A-Z][a-z]|[0-9_.$:/-]/.test(q.trim())
+    const terms = identifier ? [needle] : tokenizeQuery(q)
     const scored = rows.map((p) => {
-      const head = [p.id, p.meta.slug, p.meta.folder, ...p.meta.aliases, p.title, ...p.aliases, ...p.tags]
-        .join(' ')
-        .toLowerCase()
-      const text = p.body.toLowerCase()
+      const head = p.storage
+        ? p.headlineIndex
+        : [p.headlineIndex, p.title, ...p.aliases, ...p.tags].join(' ').toLowerCase()
+      const text = p.bodyIndex
       const count = (value) => terms.filter((t) => value.includes(t)).length
       const headline = count(head)
       const body = count(text)
-      return { ...summary(p), headline, body, excerpt: clip(p.body, 150).text }
+      return { ...summary(p), headline, body, excerpt: p.excerpt }
     })
     if (!q.trim()) return scored.map(({ headline, body, ...p }) => ({ ...p, score: 0, reason: 'direct' }))
     // Fuse independent title/tag and body rankings, then follow explicit links once.
@@ -198,13 +245,17 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
         .sort((a, b) => b[key] - a[key])
         .map((p) => ({ id: p.id, category: 'wiki', matchedBy: key, snippet: p.excerpt }))
     const fused = fuseSeedRanks(rank('headline'), rank('body')).sort((a, b) => b.rrf - a.rrf)
-    const index = new Map(scored.map(({ headline, body, ...p }) => [p.id, p]))
+    const index = new Map<string, any>(scored.map(({ headline, body, ...p }) => [p.id, p]))
     const direct = fused.map((hit) => ({
       ...index.get(hit.id),
       score: hit.rrf,
       reason: 'direct',
       channels: hit.sources,
     }))
+    if (identifier)
+      direct.sort(
+        (a, b) => Number(b.title.toLowerCase() === needle) - Number(a.title.toLowerCase() === needle),
+      )
     const from = new Map()
     for (const p of direct.slice(0, 3)) for (const id of p.edges) if (!from.has(id)) from.set(id, p.id)
     return [
@@ -236,18 +287,7 @@ export function openLibrary(file: string, seed = true, libraryId = 'default', le
     )
     return {
       ...summary(p),
-      targets: Object.fromEntries(
-        p.links.map((l) => {
-          const name = l.target.split('#')[0].replace(/\.md$/i, '')
-          return [
-            name,
-            p.edges.find((e) => {
-              const t = byId.get(e)
-              return t && [e, t.title, t.meta.slug, ...t.aliases, ...t.meta.aliases].includes(name)
-            }),
-          ]
-        }),
-      ),
+      targets: p.targets,
       manual: p.manual,
       stale: p.stale,
       hash: p.hash,

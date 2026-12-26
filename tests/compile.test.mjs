@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { setTimeout as delay } from 'node:timers/promises'
 import { openLibrary } from '../src/library.ts'
-import { segments, parseFacts } from '../src/extract.ts'
+import { segments, parseFacts, materialize } from '../src/extract.ts'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -43,7 +43,12 @@ async function setup(t, respond, file = ':memory:') {
         )
     res.end(
       JSON.stringify({
-        choices: [{ message: { content: JSON.stringify({ items }) } }],
+        choices: [
+          {
+            finish_reason: items === 'truncated' ? 'length' : 'stop',
+            message: { content: JSON.stringify({ items }) },
+          },
+        ],
         usage: { prompt_tokens: 200, completion_tokens: 51 },
       }),
     )
@@ -103,7 +108,7 @@ test('bad evidence, locked pages and tight budgets cannot publish', async (t) =>
   ])
   const bad = await run(request('a'))
   assert.equal(bad.state, 'blocked')
-  assert.equal(bad.calls, 2)
+  assert.equal(bad.calls, 1)
   db.jobs.budget({ calls: 1, tokens: 10, pages: 2, seconds: 30 })
   const low = await run(request('b'))
   assert.equal(low.calls, 0)
@@ -292,4 +297,24 @@ test('directory reauthorization cannot revive a running job; combined claims ret
   const blocked = await run(request('detached', 'publish', [p.ref]))
   assert.equal(blocked.state, 'blocked')
   assert.doesNotMatch(db.read('Service').body, /green/)
+})
+test('truncation is charged once and usage carries over to the next job', async (t) => {
+  const { db, run } = await setup(t, () => 'truncated')
+  const j = await run(request('cut'))
+  assert.match(j.error, /截断/)
+  assert.equal(j.calls, 1)
+  assert.equal(db.jobs.usage().used, 251)
+  assert.equal(db.jobs.usage().held, 0)
+  db.jobs.budget({ ...db.jobs.budget(), dailyTokens: 251 })
+  const second = await run(request('again'))
+  assert.match(second.error, /每日/)
+  assert.equal(second.calls, 0)
+  assert.equal(db.jobs.usage().remaining, 0)
+})
+test('selection cannot substitute content or invent a source', () => {
+  const rows = [{ handle: 'x', source: 'a', text: '原句', title: '标题' }]
+  const render = (item) => JSON.parse(materialize(JSON.stringify({ items: [item] }), rows)).items[0]
+  assert.equal(render({ handle: 'x' }).quote, '原句')
+  assert.throws(() => render({ handle: 'bogus' }))
+  assert.throws(() => render({ handle: 'x', quote: '伪造' }))
 })

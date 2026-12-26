@@ -4,7 +4,7 @@
 
 ## DSH 插件
 
-将 dsh-world-tree-0.6.0.tgz 作为本地包加入 DSH profile 的依赖，并把 dsh-world-tree 加入 bundles 后重新加载 profile。使用 DSH 0.3 兼容的 WebServer、Connection、tools 和 Web 客户端插槽，Node.js 24.22.3 或更新的兼容版本。插件在宿主注册 /dsh-world-tree/ 路由，不监听额外端口。仅支持宿主本机 owner。不要与其他人共用 DSH_HOME。
+将 dsh-world-tree-0.7.0.tgz 作为本地包加入 DSH profile 的依赖，并把 dsh-world-tree 加入 bundles 后重新加载 profile。使用 DSH 0.3 兼容的 WebServer、Connection、tools 和 Web 客户端插槽，Node.js 24.22.3 或更新的兼容版本。插件在宿主注册 /dsh-world-tree/ 路由，不监听额外端口。仅支持宿主本机 owner。不要与其他人共用 DSH_HOME。
 
 **面板**。侧栏「世界树」使用 DSH 原生 React 面板，提供知识库、关系图谱、编纂任务、变更历史、知识维护、库设置六个视图。图谱可在全库视图（最多 40 页）和当前页的一跳关系间切换，超过 16 个邻居时保留完整列表。库设置可调整所有任务预算、创建备份和恢复为新库。独立工作台沿用当前知识库。首次启用从空库开始。在 DSH_HOME/world-tree/world-tree.sqlite 保存数据。独立调试库保持原位置，不自动导入或覆盖。
 
@@ -80,3 +80,13 @@ src/library.ts 负责版本与链接，src/weknora.ts 负责远端适配，src/s
 从 0.6 开始，在「知识库 → 挂载」或「库设置 → Markdown 目录」输入可信目录的绝对路径。默认只读、按需编纂。两端工作台均可使用，详见 [W2.6 原件与知识库](docs/w26.md)。
 
 0.5 的 dsh-wiki 授权只服务于旧链接和兼容工具。旧授权不会自动迁入某个知识库。原目录、DSH_HOME/wiki 授权、操作历史及可重建索引沿用原位置。只启用世界树，勿同时加载旧插件。原有 wiki_search、wiki_read、wiki_create、wiki_update、memory_discover、聊天引用与 HTTP 兼容路径保留。库设置中的备份仅备份 SQLite 知识库，Markdown 目录和 DSH_HOME/wiki 需另行备份。文件授权不会继承知识库的自治设置。Windows 文件可见性检查使用随包附带的 fswin 扩展。
+
+## W2.7 大库与本地编纂
+
+SQLite 持久化 Markdown 的导航元数据。启动时复查原件，日常读取复用已解析的正文和图谱，仍逐文件检查变动。普通相对链接按同一挂载目录解析。标识符使用完整子串匹配。原生目录、图谱列表和独立工作台的页面列表超过 120 行时分窗口渲染。
+
+自管本地模型处理 Markdown 时优先从原文候选句中选取证据，标题由程序提取。无候选句时仍走原有生成协议。选句可能遗漏上下文或生成笼统标题，请先用预览检查。外接模型与库内页面保留原有协议。
+
+单库编纂每日默认 100,000 Token，按 UTC 日期记账，可在库设置修改。请求前保守预留，收到用量后结算，截断也计费。连接中断等无法确认消耗的请求保留预留至次日。每日额度不足会暂停自动队列，次日或调高限额后继续检查，已拦截的任务请在任务页检查后重试。该上限不含其他 DSH 会话和独立问答。
+
+[同批 2,000 篇文档回归报告](docs/benchmarks/w27-20261226/README.md)

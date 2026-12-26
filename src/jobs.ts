@@ -4,6 +4,9 @@ import { fail } from './library.ts'
 import { digest, human, type Actor } from './changes.ts'
 import {
   infer,
+  candidates,
+  selectionMessages,
+  materialize,
   messages,
   parseFacts,
   plan,
@@ -15,7 +18,7 @@ import {
   type Piece,
 } from './extract.ts'
 
-const defaults = { tokens: 32000, calls: 12, pages: 16, seconds: 180 }
+const defaults = { dailyTokens: 100000, tokens: 32000, calls: 12, pages: 16, seconds: 180 }
 const max = { tokens: 500000, calls: 100, pages: 100, seconds: 1800 }
 const terminal = ['completed', 'no_change', 'cancelled']
 type Input = {
@@ -28,11 +31,15 @@ function limits(data) {
   for (const [key, cap] of Object.entries(max))
     if (!Number.isSafeInteger(data?.[key]) || data[key] < 1 || data[key] > cap)
       fail(400, '预算值不合法 · ' + key)
+  const dailyTokens = data.dailyTokens ?? defaults.dailyTokens
+  if (!Number.isSafeInteger(dailyTokens) || dailyTokens < 1 || dailyTokens > 100000000)
+    fail(400, '每日 Token 上限无效')
   const { money = null, inputPrice = null, outputPrice = null } = data
   if ([money, inputPrice, outputPrice].some((v) => v !== null && (!Number.isFinite(v) || v < 0)))
     fail(400, '费用配置无效')
   return {
     ...Object.fromEntries(Object.keys(max).map((k) => [k, data[k]])),
+    dailyTokens,
     money,
     inputPrice,
     outputPrice,
@@ -42,6 +49,7 @@ export function compiler(db, libraryId: string, ops, snapshot) {
   db.exec(`CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,actor TEXT,key TEXT,signature TEXT,data TEXT,lease TEXT,expires INTEGER,UNIQUE(actor,key));
  CREATE TABLE IF NOT EXISTS step_sources(source TEXT,hash TEXT,PRIMARY KEY(source,hash));
  CREATE TABLE IF NOT EXISTS steps(hash TEXT PRIMARY KEY,result TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS daily_usage(day TEXT PRIMARY KEY,used INTEGER NOT NULL,held INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS budget(id INTEGER PRIMARY KEY,data TEXT);
  PRAGMA user_version=2;`)
   const active = new Map<string, { controller: AbortController; lease: string }>()
@@ -49,9 +57,28 @@ export function compiler(db, libraryId: string, ops, snapshot) {
   function budget(data?) {
     if (data !== undefined)
       db.prepare('INSERT OR REPLACE INTO budget VALUES(1,?)').run(JSON.stringify(limits(data)))
-    return JSON.parse(
-      db.prepare('SELECT data FROM budget WHERE id=1').get()?.data ?? JSON.stringify(defaults),
-    )
+    return {
+      ...defaults,
+      ...JSON.parse(db.prepare('SELECT data FROM budget WHERE id=1').get()?.data ?? '{}'),
+    }
+  }
+  function usage() {
+    const day = new Date().toISOString().slice(0, 10)
+    const values = db.prepare('SELECT used,held FROM daily_usage WHERE day=?').get(day) ?? {
+      used: 0,
+      held: 0,
+    }
+    return { day, ...values, remaining: Math.max(0, budget().dailyTokens - values.used - values.held) }
+  }
+  function reserve(amount: number, limit: number) {
+    const day = new Date().toISOString().slice(0, 10)
+    db.prepare('INSERT OR IGNORE INTO daily_usage VALUES(?,0,0)').run(day)
+    const changed = db
+      .prepare('UPDATE daily_usage SET held=held+? WHERE day=? AND used+held+?<=?')
+      .run(amount, day, amount, limit)
+    if (!changed.changes) fail(409, '知识库每日 Token 预算不足')
+    return (used: number) =>
+      db.prepare('UPDATE daily_usage SET held=held-?,used=used+? WHERE day=?').run(amount, used, day)
   }
   function inspect(row) {
     const job = JSON.parse(row.data)
@@ -252,10 +279,13 @@ export function compiler(db, libraryId: string, ops, snapshot) {
           }))
           for (const batch of segments(pieces)) {
             guard()
-            const input = messages(batch)
+            const rows = model.selectEvidence && ops.files.status(p.id) ? candidates(batch) : []
+            const choices = rows.length ? rows : undefined
+            const input = choices ? selectionMessages(choices) : messages(batch)
+            if (choices) j.extraction = 'selection'
             const hash = digest(
               JSON.stringify([
-                promptVersion,
+                choices ? promptVersion + '-select-3' : promptVersion,
                 j.epoch,
                 libraryId,
                 model.name,
@@ -274,13 +304,19 @@ export function compiler(db, libraryId: string, ops, snapshot) {
             for (let i = 0; i < 2 && !success; i++) {
               guard()
               const cap = budget()
-              const estimate = Buffer.byteLength(JSON.stringify(input)) + 1200
+              const maxOutput = choices ? 240 : 1200
+              const estimate = Buffer.byteLength(JSON.stringify(input)) + maxOutput
               verifyCost(estimate)
               if (
                 j.calls >= Math.min(j.budget.calls, cap.calls) ||
                 j.input + j.output + j.reserved + estimate > Math.min(j.budget.tokens, cap.tokens)
               )
                 fail(409, '调用或 Token 预算不足')
+              const settle = reserve(
+                estimate,
+                Math.min(j.budget.dailyTokens ?? cap.dailyTokens, cap.dailyTokens),
+              )
+              const priorTokens = j.input + j.output
               j.calls++
               j.reserved += estimate
               save('extracting')
@@ -293,6 +329,7 @@ export function compiler(db, libraryId: string, ops, snapshot) {
                     controller.signal,
                     AbortSignal.timeout(Math.max(1, Math.min(90000, remaining))),
                   ]),
+                  choices,
                 )
                 const actual = result.usage
                 j.reserved -= estimate
@@ -306,22 +343,32 @@ export function compiler(db, libraryId: string, ops, snapshot) {
                   j.output += actual.completion_tokens
                 } else {
                   j.estimated = true
-                  j.input += estimate - 1200
+                  j.input += estimate - maxOutput
                   j.output += Buffer.byteLength(String(result.text))
                 }
+                if (closed) return
+                settle(j.input + j.output - priorTokens)
+                if (usage().used > budget().dailyTokens) fail(409, '知识库每日 Token 预算耗尽')
                 guard()
                 if (j.input + j.output + j.reserved > Math.min(j.budget.tokens, cap.tokens))
                   fail(409, 'Token 预算耗尽')
                 verifyCost()
-                const parsed = parseFacts(result.text, batch)
-                db.prepare('INSERT OR REPLACE INTO steps VALUES(?,?)').run(hash, result.text)
+                if (result.truncated) fail(502, '模型输出截断')
+                const canonical = choices ? materialize(result.text, choices) : result.text
+                const parsed = parseFacts(canonical, batch)
+                db.prepare('INSERT OR REPLACE INTO steps VALUES(?,?)').run(hash, canonical)
                 if (ops.files.status(p.id))
                   db.prepare('INSERT OR IGNORE INTO step_sources VALUES(?,?)').run(p.id, hash)
                 facts.push(...parsed)
                 success = true
                 save('extracting')
               } catch (e) {
-                if (e.status === 409 || e.status === 403 || i > 0) throw e
+                if (
+                  i > 0 ||
+                  (e.status && !/^模型 HTTP (429|5\d\d)$/.test(e.message)) ||
+                  controller.signal.aborted
+                )
+                  throw e
                 await delay(150, undefined, { signal: controller.signal })
               }
             }
@@ -395,5 +442,5 @@ export function compiler(db, libraryId: string, ops, snapshot) {
     }
     closed = true
   }
-  return { start, cancel, resume, read, list, budget, close }
+  return { start, cancel, resume, read, list, budget, usage, close }
 }

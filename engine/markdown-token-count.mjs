@@ -6,7 +6,7 @@ import { createServer } from 'node:net'
 import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
-import { messages, segments } from '../dist/src/extract.js'
+import { messages, segments, candidates, selectionMessages } from '../dist/src/extract.js'
 import { split } from '../dist/src/split.js'
 const [folder, conf, mode] = process.argv.slice(2)
 if (!folder || !conf) throw Error('Pass stress result directory and trusted local llama configuration')
@@ -62,7 +62,7 @@ async function count(raw) {
   const totals = []
   for (const b of batches) {
     const { prompt } = await post('/apply-template', {
-      messages: messages(b),
+      messages: candidates(b).length ? selectionMessages(candidates(b)) : messages(b),
       add_generation_prompt: true,
       enable_thinking: false,
     })

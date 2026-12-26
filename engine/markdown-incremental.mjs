@@ -42,7 +42,15 @@ async function wait(n, phase, start) {
     for (const j of jobs.slice(0, Math.max(0, jobs.length - n)).reverse()) {
       if (printed.has(j.id) || busy.includes(j.state)) continue
       printed.add(j.id)
+      const detail = db.jobs.read(j.id)
+      const evidence = detail.plan.flatMap((p) => p.items ?? [])
+      const verified = evidence.filter(
+        (f) => db.resolve(f.ref).text.includes(f.quote) && f.quote.includes(f.title),
+      )
       log({
+        extraction: detail.extraction ?? 'direct',
+        claims: evidence.length,
+        verified: verified.length,
         phase,
         state: j.state,
         elapsed: j.elapsed,
@@ -81,6 +89,13 @@ model.request = async (options) => {
         missingTitle = 0,
         missingQuote = 0,
         invalidName = 0
+      if (JSON.parse(options.body).response_format.type === 'json_schema') {
+        log({
+          selected: items.length,
+          invalidIds: items.filter((i) => !batch.some((c) => c.handle === i.handle)).length,
+        })
+        return res
+      }
       for (const f of items) {
         const c = batch.find((c) => c.handle === f.handle)
         if (!c) missingHandle++

@@ -89,14 +89,15 @@ export function vaultFiles(root, home) {
     } finally { fs.closeSync(descriptor) }
   }
 
-  function *walk(folder = '') {
+  function *walk(folder = '', onDirectory = undefined) {
     const abs = resolve(base, folder)
     verifyRoot()
     check(relative(abs, fs.realpathSync.native(abs)) === '')
+    onDirectory?.(abs)
     for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
       if (entry.isSymbolicLink() || invalid(entry.name)) continue
       const path = folder ? folder + '/' + entry.name : entry.name
-      if (entry.isDirectory() && visible(resolve(abs, entry.name))) yield* walk(path)
+      if (entry.isDirectory() && visible(resolve(abs, entry.name))) yield* walk(path,onDirectory)
       else if (entry.isFile() && /\.md$/i.test(entry.name)) yield path
     }
   }
