@@ -7,7 +7,14 @@ import { tasks } from './tasks.mjs'
 import { checks } from './checks.mjs'
 const { chromium } = createRequire(import.meta.url)(process.env.PW_PATH || 'playwright')
 const root = process.argv[2],
-  file = join(root, process.argv.includes('--review') ? 'review.jsonl' : 'answers.jsonl')
+  file = join(
+    root,
+    process.argv.includes('--text')
+      ? 'text.jsonl'
+      : process.argv.includes('--review')
+        ? 'review.jsonl'
+        : 'answers.jsonl',
+  )
 const rows = existsSync(file)
   ? readFileSync(file, 'utf8')
       .trim()
@@ -15,6 +22,14 @@ const rows = existsSync(file)
       .filter(Boolean)
       .map((x) => JSON.parse(x))
   : []
+if (process.argv.includes('--text'))
+  rows.push(
+    ...readFileSync(join(root, 'review.jsonl'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((x) => JSON.parse(x))
+      .filter((r) => r.arm === 'prior'),
+  )
 const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true })
 try {
   const ctx = await browser.newContext({ offline: true, serviceWorkers: 'block' })
@@ -121,7 +136,14 @@ try {
   }
   if (rows.length)
     writeFileSync(
-      join(root, process.argv.includes('--review') ? 'regraded.json' : 'graded.json'),
+      join(
+        root,
+        process.argv.includes('--text')
+          ? 'textgraded.json'
+          : process.argv.includes('--review')
+            ? 'regraded.json'
+            : 'graded.json',
+      ),
       JSON.stringify(rows, null, 2),
     )
 } finally {

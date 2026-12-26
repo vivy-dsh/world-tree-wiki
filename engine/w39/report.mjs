@@ -6,7 +6,13 @@ const dir = process.argv[2],
   out = process.argv[3] || 'docs/benchmarks/w39-20261226'
 const load = (n) => JSON.parse(readFileSync(join(dir, n + '.json'), 'utf8'))
 const cases = load('inputs'),
-  rows = load(process.argv.includes('--review') ? 'regraded' : 'graded')
+  rows = load(
+    process.argv.includes('--text')
+      ? 'textgraded'
+      : process.argv.includes('--review')
+        ? 'regraded'
+        : 'graded',
+  )
 mkdirSync(out, { recursive: true })
 const arms = ['A', 'B', 'C', 'D', 'E']
 const digest = (x) => createHash('sha256').update(JSON.stringify(x)).digest('hex')
