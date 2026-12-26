@@ -142,3 +142,43 @@ test('project guidance protects excerpts and publishes once only at successful t
     assert.equal(db.snapshot().byId.get('article')?.version, turn === 1 ? undefined : 1)
   }
 })
+
+test('delegated guidance requires the same live trusted project tree', async (t) => {
+  const { ctx, spaces, subject, child, parent, db } = setup(t)
+  const flow = guidance(
+    ctx,
+    spaces,
+    () => true,
+    () => subject,
+  )
+  async function send(senderSessionId, turn) {
+    await flow.step(
+      {
+        agent: child,
+        turn,
+        messages: [
+          {
+            source: { kind: 'agent-message', form: 'relay', senderSessionId },
+            content: [{ type: 'text', text: 'Source' }],
+          },
+        ],
+      },
+      () => {},
+    )
+  }
+  await send('foreign', 1)
+  assert.equal(flow.hint(child), '')
+  await send(parent.id, 2)
+  assert.match(flow.hint(child), /candidate pages/)
+  const tools = provider(ctx, spaces, () => true, null, flow)
+  const request = {
+    id: 'ChildKnowledge',
+    expected: 0,
+    claims: db.topics.prepare({ query: 'Source', id: 'ChildKnowledge' }),
+    idempotencyKey: 'post',
+    reason: 'test',
+  }
+  await tools.get('world_tree_remember', child).execute({ request }, { agent: child })
+  flow.onEvent(child.session, { type: 'turn/end', data: { turn: 2, reason: { kind: 'completed' } } })
+  assert.equal(db.read(request.id).version, 1)
+})

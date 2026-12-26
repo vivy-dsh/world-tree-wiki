@@ -74,8 +74,15 @@ export function guidance(ctx, spaces, owner, subject) {
     try {
       if (!agent || signal?.aborted || process.env.DIVA_WORK_CONTEXT === '1') return next()
       const run = runs.get(agent.session)
-      const message = messages?.findLast((m) => m.source?.kind === 'user' || m.source?.kind === 'retry')
-      if (message && (!message.source.rpcId || message.source.principal !== undefined)) {
+      const child = agent.session.header?.origin === 'subagent'
+      const message = messages?.findLast(
+        (m) =>
+          m.source?.kind === 'user' ||
+          m.source?.kind === 'retry' ||
+          (child && m.source?.kind === 'agent-message'),
+      )
+      const relay = message?.source.kind === 'agent-message' && message.source.form === 'relay'
+      if (message && ((!relay && !message.source.rpcId) || message.source.principal !== undefined)) {
         runs.delete(agent.session)
         return next()
       }
@@ -93,6 +100,14 @@ export function guidance(ctx, spaces, owner, subject) {
             if (
               !b ||
               !projectCaller(ctx, agent, b, owner, true) ||
+              (relay &&
+                projectCaller(
+                  ctx,
+                  ctx.get('agents')?.get(message.source.senderSessionId),
+                  b,
+                  owner,
+                  true,
+                ) !== projectCaller(ctx, agent, b, owner, true)) ||
               b.subject !== (await subject(ctx)) ||
               signal?.aborted
             )

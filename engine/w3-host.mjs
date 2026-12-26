@@ -99,6 +99,7 @@ try {
     delivery: 'caller',
   })
   const child = ctx.agents.get(activation.childId)
+
   try {
     console.log(
       'runtime',
@@ -150,6 +151,21 @@ try {
       }),
       { status: 409 },
     )
+    const race = await Promise.allSettled([
+      edit(parent, 3, 'parent-race', '# Parent'),
+      edit(child, 3, 'child-race', '# Child'),
+    ])
+    assert.equal(race.filter((r) => r.status === 'fulfilled').length, 1)
+    assert.equal(race.find((r) => r.status === 'rejected').reason.status, 409)
+    const winner = race.find((r) => r.status === 'fulfilled').value
+    const inverse = await call(winner.actor === child.id ? parent : child, 'revert', {
+      operationId: winner.operationId,
+      reason: 'peer rollback',
+      idempotencyKey: 'peer-revert',
+    })
+    assert.notEqual(inverse.actor, winner.actor)
+    assert.match(db.read('decision').body, /Both/)
+    console.log('concurrent write, peer rollback passed')
     const read = tools.get('world_tree_read', child)
     await ctx.workingDirectory.set(child, tmpdir())
     await assert.rejects(read.execute({ id: 'decision' }, { agent: child }), { status: 403 })
