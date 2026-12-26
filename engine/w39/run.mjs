@@ -3,7 +3,10 @@ import { readFileSync, existsSync, appendFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 const [, , dir, config] = process.argv
-const file = join(dir, 'answers.jsonl'),
+import { drafts, diagnose } from './review.mjs'
+const review = process.argv.includes('--review'),
+  draft = review ? drafts(dir) : null
+const file = join(dir, review ? 'review.jsonl' : 'answers.jsonl'),
   cases = JSON.parse(readFileSync(join(dir, 'inputs.json')))
 const seen = new Set(
   existsSync(file)
@@ -66,13 +69,33 @@ await local(
           content += ' .'.repeat(size - n)
           if ((await enc(content)).length !== size) throw Error('padding')
         }
+        const prev = review ? draft(rev, arm) : null
+        if (review && arm === 'prior')
+          content =
+            before +
+            'Without viewing any project files, predict three specific existing API options, edge cases or interactions that the maintainer should test for regressions. Name exact behaviors. Do not rate severity.'
+        if (review && arm !== 'prior') {
+          if (prev.context !== context) throw Error('different evidence')
+          const note =
+            '\nReview your draft against the numbered source. Return an empty edits array to keep the draft, or a complete replacement set of edits against the original. Keep or correct risk and quote. Parser result: ' +
+            diagnose(code, prev.answer) +
+            ' Draft: ' +
+            JSON.stringify(prev.answer?.edits ?? [])
+          content += '\n' + (await dec((await enc(note)).slice(0, 445))) + '\nEnd review.'
+          const pad = size + 455 - (await enc(content)).length
+          if (pad < 0) throw Error('review too long')
+          content += ' .'.repeat(pad)
+          if ((await enc(content)).length !== size + 455) throw Error('review budget mismatch')
+        }
         const props =
           arm === 'prior'
-            ? { risk }
+            ? review
+              ? { behaviors: { type: 'string', maxLength: 230 } }
+              : { risk }
             : {
                 risk,
                 quote: { type: 'string', maxLength: 110 },
-                edits: { type: 'array', items: patch, minItems: 1, maxItems: 7 },
+                edits: { type: 'array', items: patch, minItems: review ? 0 : 1, maxItems: 7 },
               }
         const start = Date.now()
         const r = await post('/v1/chat/completions', {
@@ -100,7 +123,11 @@ await local(
         try {
           answer = JSON.parse(result.message.content)
         } catch {}
+        const kept = review && arm !== 'prior' && answer?.edits?.length === 0
+        if (kept) answer.edits = prev.answer?.edits ?? []
+        if (review && arm === 'prior' && answer) answer.risk = answer.behaviors
         const row = {
+          ...(review ? { kept } : {}),
           rev,
           repo,
           arm,

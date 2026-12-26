@@ -7,7 +7,7 @@ import { tasks } from './tasks.mjs'
 import { checks } from './checks.mjs'
 const { chromium } = createRequire(import.meta.url)(process.env.PW_PATH || 'playwright')
 const root = process.argv[2],
-  file = join(root, 'answers.jsonl')
+  file = join(root, process.argv.includes('--review') ? 'review.jsonl' : 'answers.jsonl')
 const rows = existsSync(file)
   ? readFileSync(file, 'utf8')
       .trim()
@@ -107,7 +107,11 @@ try {
       group.map((x) => x.arm + ':' + Number(!!x.pass)).join(' '),
     )
   }
-  if (rows.length) writeFileSync(join(root, 'graded.json'), JSON.stringify(rows, null, 2))
+  if (rows.length)
+    writeFileSync(
+      join(root, process.argv.includes('--review') ? 'regraded.json' : 'graded.json'),
+      JSON.stringify(rows, null, 2),
+    )
 } finally {
   await browser.close()
 }
